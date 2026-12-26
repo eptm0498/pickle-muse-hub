@@ -26,6 +26,9 @@ jobs:
     steps:
       - name: 저장소 체크아웃
         uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
 
       - name: Python 설정
         uses: actions/setup-python@v5
@@ -45,7 +48,12 @@ jobs:
           git add data/status.json sitemap.xml
           if ! git diff --cached --quiet; then
             git commit -m "chore(status): 피클 초대장 상태 자동 점검 — Pickle AI 비서"
-            git push
+            if git pull --rebase origin main; then
+              git push origin HEAD:main
+            else
+              git rebase --abort || true
+              echo "rebase 충돌 — 저장소 커밋은 건너뛰고 배포는 계속합니다"
+            fi
           else
             echo "변경 없음 — 커밋 생략"
           fi
