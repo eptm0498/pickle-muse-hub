@@ -7,6 +7,12 @@
     <priority>1.0</priority>
   </url>
   <url>
+    <loc>https://eptm0498.github.io/pickle-muse-hub/feed.xml</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://eptm0498.github.io/pickle-muse-hub/data/events.json</loc>
     <lastmod>2026-12-27</lastmod>
     <changefreq>daily</changefreq>
