@@ -1,0 +1,15 @@
+{
+  "pickle": {
+    "url": "https://pickle.com/i/6YGG9CQRK5BB",
+    "code": "6YGG9CQRK5BB",
+    "accepting": true,
+    "http_status": 200,
+    "checked_at": "2026-12-27T02:33:52+09:00",
+    "last_ok_at": "2026-12-27T02:33:52+09:00",
+    "status": "open"
+  },
+  "muse": {
+    "code": "OOCCS3",
+    "join_url": "https://muse.ai/join"
+  }
+}

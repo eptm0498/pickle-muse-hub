@@ -1,0 +1,97 @@
+{
+  "updated_at": "2026-12-27T02:35:00+09:00",
+  "timezone": "Asia/Seoul",
+  "policy": "주최 기관의 공식 원문 링크 직행 · 제휴·추적·추천인 파라미터 0건 · 로그인 없이 참여 가능한 공개 항목만 수록",
+  "events": [
+    {
+      "title": "「건강, 일거양득!」 《인플루엔자》 퀴즈 이벤트",
+      "organizer": "국립울산검역소",
+      "deadline": "2026-12-28 24:00 KST",
+      "prize": "네이버페이 1만원권 10명 추첨",
+      "login_required": false,
+      "source_url": "https://www.junggu.ulsan.kr/health/board/view.ulsan?boardId=BBS_0000072&dataSid=726697&menuCd=DOM_000000707002000000&paging=ok&startPage=1",
+      "updated_at": "2026-12-27T02:35:00+09:00"
+    },
+    {
+      "title": "2026년 알기 쉬운 입법예고 만족도 조사",
+      "organizer": "법제처",
+      "deadline": "2026-12-29 23:59 KST",
+      "prize": "커피 기프티콘 10명 추첨",
+      "login_required": false,
+      "source_url": "https://blog.naver.com/molegin/224526815142",
+      "updated_at": "2026-12-27T02:35:00+09:00"
+    },
+    {
+      "title": "2026년도 한국철도 베스트 서비스 국민투표",
+      "organizer": "한국철도공사(코레일)",
+      "deadline": "2026-12-31 14:00 KST",
+      "prize": "아메리카노 1잔 500명 추첨",
+      "login_required": false,
+      "source_url": "https://info.korail.com/info/selectBbsNttView.do?bbsNo=200&integrDeptCode=&key=910&nttNo=27711&pageIndex=1&searchCnd=all&searchCtgry=&searchKrwd=",
+      "updated_at": "2026-12-27T02:35:00+09:00"
+    },
+    {
+      "title": "통일플러스센터 2026년도 만족도 설문조사",
+      "organizer": "통일부 통일플러스센터",
+      "deadline": "2026-12-31 (마감 시각 미표기)",
+      "prize": "스타벅스 아메리카노 Tall 모바일 상품권 50명 추첨",
+      "login_required": false,
+      "source_url": "https://unipluscenter.go.kr/web/main/bbs/commu_notice/2238",
+      "updated_at": "2026-12-27T02:35:00+09:00"
+    },
+    {
+      "title": "보라매병원 홈페이지 이용 만족도 조사",
+      "organizer": "서울특별시보라매병원",
+      "deadline": "2026-12-31 23:59 KST",
+      "prize": "스타벅스 기프트콘 5,000원 100명 추첨",
+      "login_required": false,
+      "source_url": "https://www.brmh.org/board_manage/view.do?no=7808&site=001&user_code=003007001",
+      "updated_at": "2026-12-27T02:35:00+09:00"
+    },
+    {
+      "title": "2026년 에어코리아 고객만족도 조사",
+      "organizer": "한국환경공단 에어코리아",
+      "deadline": "2026-12-31 (마감 시각 미표기)",
+      "prize": "GS25 모바일 상품권 5,000원권 200명 추첨",
+      "login_required": false,
+      "source_url": "https://www.airkorea.or.kr/web/eventPopup",
+      "updated_at": "2026-12-27T02:35:00+09:00"
+    },
+    {
+      "title": "월간 [통상] 12월 퀴즈 EVENT (통상 12월호 Vol.175)",
+      "organizer": "산업통상부",
+      "deadline": "2026-12-31 (마감 시각 미표기)",
+      "prize": "커피 기프티콘 10명 추첨",
+      "login_required": false,
+      "source_url": "https://tongsangnews.kr/common/post/event.html",
+      "updated_at": "2026-12-27T02:35:00+09:00"
+    },
+    {
+      "title": "웹진 「무돌씨의 마르지 않는 샘」 2026년 만족도 조사 이벤트",
+      "organizer": "광주인재평생교육진흥원",
+      "deadline": "2027-01-05 23:30 KST",
+      "prize": "배달의민족 5만원권 10명 · 올리브영 1만원권 10명 · 커피쿠폰 200명 (총 220명 추첨)",
+      "login_required": false,
+      "source_url": "https://form.naver.com/response/KPHI7f3KADj",
+      "updated_at": "2026-12-27T02:35:00+09:00"
+    },
+    {
+      "title": "2027년 시민과의 대화 사전 설문조사",
+      "organizer": "광명시",
+      "deadline": "2027-01-08 18:00 KST",
+      "prize": "커피 쿠폰 50명 추첨",
+      "login_required": false,
+      "source_url": "https://blog.naver.com/gmcityhall/224520389057",
+      "updated_at": "2026-12-27T02:35:00+09:00"
+    },
+    {
+      "title": "「용산구소식」 vol.603 다른 그림 찾기 (용산구민 모여라)",
+      "organizer": "서울특별시 용산구",
+      "deadline": "2027-01-12 23:59 KST",
+      "prize": "기프티콘 10명 추첨",
+      "login_required": false,
+      "source_url": "https://www.yongsannews.com/vol603/sub16.html",
+      "updated_at": "2026-12-27T02:35:00+09:00"
+    }
+  ]
+}
