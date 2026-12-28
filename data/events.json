@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28T10:25:00+09:00",
+  "updated_at": "2026-12-28T20:20:00+09:00",
   "timezone": "Asia/Seoul",
   "policy": "주최 기관의 공식 원문 링크 직행 · 제휴·추적·추천인 파라미터 0건 · 로그인 없이 참여 가능한 공개 항목만 수록",
   "events": [
@@ -67,21 +67,30 @@
       "updated_at": "2026-12-27T20:15:00+09:00"
     },
     {
-      "title": "통일플러스센터 2026년도 만족도 설문조사",
-      "organizer": "통일부 통일플러스센터",
-      "deadline": "2026-12-31 (마감 시각 미표기)",
-      "prize": "스타벅스 아메리카노 Tall 모바일 상품권 50명 추첨",
-      "login_required": false,
-      "source_url": "https://unipluscenter.go.kr/web/main/bbs/commu_notice/2238",
-      "updated_at": "2026-12-27T02:35:00+09:00"
-    },
-    {
       "title": "보라매병원 홈페이지 이용 만족도 조사",
       "organizer": "서울특별시보라매병원",
       "deadline": "2026-12-31 23:59 KST",
       "prize": "스타벅스 기프트콘 5,000원 100명 추첨",
       "login_required": false,
       "source_url": "https://www.brmh.org/board_manage/view.do?no=7808&site=001&user_code=003007001",
+      "updated_at": "2026-12-27T02:35:00+09:00"
+    },
+    {
+      "title": "솔의 삶 — 2027 노션 다이어리 커스텀 이벤트 (맞춤 제작 2명 선정)",
+      "organizer": "솔의 삶 (한국 노션 크리에이터 유튜브 채널)",
+      "deadline": "2026-12-31 23:59 KST (선정 2명 · 발표 2027-01-04 오전)",
+      "prize": "맞춤 제작 커스텀 노션 다이어리 (핵심 기능 1가지·신규 DB 최대 3개 · 2명 선정)",
+      "login_required": false,
+      "source_url": "https://docs.google.com/forms/d/e/1FAIpQLScvAgzvh-E7CZKkAzM5Se9lkKIG7FDvhA4l7tHb8F9nk9JnJw/viewform",
+      "updated_at": "2026-12-28T20:20:00+09:00"
+    },
+    {
+      "title": "통일플러스센터 2026년도 만족도 설문조사",
+      "organizer": "통일부 통일플러스센터",
+      "deadline": "2026-12-31 (마감 시각 미표기)",
+      "prize": "스타벅스 아메리카노 Tall 모바일 상품권 50명 추첨",
+      "login_required": false,
+      "source_url": "https://unipluscenter.go.kr/web/main/bbs/commu_notice/2238",
       "updated_at": "2026-12-27T02:35:00+09:00"
     },
     {
@@ -166,6 +175,24 @@
       "updated_at": "2026-12-27T20:15:00+09:00"
     },
     {
+      "title": "대구광역시 동구 — 「팔공메아리」 2027년 1월호 독자 퀴즈",
+      "organizer": "대구광역시 동구",
+      "deadline": "2027-01-10 (마감 시각 미표기 · 당첨자 발표 2027-01-25)",
+      "prize": "소정의 선물(상품권) 추첨 (인원 미표기)",
+      "login_required": false,
+      "source_url": "https://dong.daegu.kr/portal/quiz/quizView.do?mid=0201041000",
+      "updated_at": "2026-12-28T20:20:00+09:00"
+    },
+    {
+      "title": "대구광역시 북구 — 「행복나눔」 2027년 1월호 퀴즈퀴즈 '부키의 돋보기'",
+      "organizer": "대구광역시 북구",
+      "deadline": "2027-01-11 00:00 KST (발표 2027년 2월호 지면)",
+      "prize": "문화상품권 1만원 상당 (10명 추첨)",
+      "login_required": false,
+      "source_url": "https://form.naver.com/response/CGHggrazAZM",
+      "updated_at": "2026-12-28T20:20:00+09:00"
+    },
+    {
       "title": "「용산구소식」 vol.603 다른 그림 찾기 (용산구민 모여라)",
       "organizer": "서울특별시 용산구",
       "deadline": "2027-01-12 23:59 KST",
@@ -182,6 +209,15 @@
       "login_required": false,
       "source_url": "https://www.labor21.kr/2027/01/event.php",
       "updated_at": "2026-12-27T20:15:00+09:00"
+    },
+    {
+      "title": "광주환경공단 — 제82호 '함께 green 광주' 겨울호 퀴즈 이벤트",
+      "organizer": "광주환경공단",
+      "deadline": "2027-02-26 (마감 시각 미표기 · 당첨자 2027년 3월 중 개별 문자)",
+      "prize": "아메리카노 기프티콘 (30명 추첨)",
+      "login_required": false,
+      "source_url": "https://webzine.eco-g.or.kr/index.do?command=view&contentId=52a0edbf7b0d31458afc521585810ba2042591da45d9171f48db002c73f11c41&wr_id=8592",
+      "updated_at": "2026-12-28T20:20:00+09:00"
     }
   ]
 }
