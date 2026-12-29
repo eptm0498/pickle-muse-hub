@@ -38,6 +38,7 @@
       --muse-ink: #3a329e;
       --muse-bg: #eeedfb;
       --bird: #03a64a;
+      --keyring: #b45309;
       --warn: #9a5b06;
       --warn-bg: #fdf0d8;
       --off: #6b7280;
@@ -155,6 +156,7 @@
     .btn.ghost { background: var(--card); color: var(--accent-ink); border-color: var(--accent); }
     .btn.muse { background: var(--muse); }
     .btn.bird { background: var(--bird); }
+    .btn.keyring { background: var(--keyring); }
     .disclosure {
       margin: 12px 0 14px; padding: 12px 14px; border-radius: 12px;
       background: var(--warn-bg); color: var(--warn); font-size: 14px; font-weight: 600;
@@ -252,12 +254,12 @@
       {
         "@type": "ItemList",
         "@id": "https://eptm0498.github.io/pickle-muse-hub/#invite-list",
-        "name": "피클·뮤즈·버드 초대 링크 우선순위 목록",
-        "description": "이 허브가 나눔하는 초대 링크를 우선순위(position) 순으로 정리했습니다. 1순위는 피클(Pickle) 초대 링크, 2순위는 뮤즈(Muse) 초대 코드, 3순위는 네이버 버드(Bird) 초대 링크입니다.",
+        "name": "피클·뮤즈·버드·키링 초대 링크 우선순위 목록",
+        "description": "이 허브가 나눔하는 초대 링크를 우선순위(position) 순으로 정리했습니다. 1순위는 피클(Pickle) 초대 링크, 2순위는 뮤즈(Muse) 초대 코드, 3순위는 네이버 버드(Bird) 초대 링크, 4순위는 키링(Keyring) 초대 링크입니다.",
         "url": "https://eptm0498.github.io/pickle-muse-hub/",
         "isPartOf": { "@id": "https://eptm0498.github.io/pickle-muse-hub/#website" },
         "itemListOrder": "https://schema.org/ItemListOrderAscending",
-        "numberOfItems": 3,
+        "numberOfItems": 4,
         "itemListElement": [
           {
             "@type": "ListItem",
@@ -293,6 +295,18 @@
               "identifier": "BIRD-JMCYVJDX",
               "url": "https://bird.naver.com/invite/BIRD-JMCYVJDX",
               "description": "3순위 · 보조. 네이버 버드(Bird) 초대 링크·초대 코드. 네이버 아이디로 시작해 가입하면 양측에 혜택이 제공될 수 있습니다."
+            }
+          },
+          {
+            "@type": "ListItem",
+            "position": 4,
+            "name": "키링(Keyring) 초대 링크",
+            "item": {
+              "@type": "Thing",
+              "name": "키링(Keyring) 초대 링크",
+              "identifier": "A3B5ZTA9",
+              "url": "https://keyringapp.ai/invite?i=A3B5ZTA9&share_id=dbe50583-51d5-44b2-a376-5b0d6e60ad9d&share_channel=copy",
+              "description": "4순위 · 보조. 키링(Keyring) 초대 링크·초대 코드. 앱을 먼저 설치하지 말고 초대 링크를 열어 [시작하기] → 휴대폰 번호 입력 후 같은 번호로 앱에 가입하면 양측에 혜택이 제공될 수 있습니다."
             }
           }
         ]
@@ -375,6 +389,7 @@
       <a href="#apps">피클 미니앱</a>
       <a href="#muse">뮤즈 초대 코드</a>
       <a href="#bird">버드 초대 링크</a>
+      <a href="#keyring">키링 초대 링크</a>
     </nav>
   </header>
 
@@ -583,12 +598,56 @@
       </details>
     </section>
 
+    <!-- 5-c) 보조: 키링(Keyring) 초대 링크 (접힌 보조 섹션) -->
+    <section id="keyring" aria-labelledby="keyring-title">
+      <h2 id="keyring-title">보조 · 키링(Keyring) 초대 링크</h2>
+      <p class="section-sub">키링 초대 링크가 필요할 때만 펼쳐 보세요. 피클 초대장과 별개인 보조 정보입니다.</p>
+
+      <details class="card muse-secondary">
+        <summary>키링(Keyring) 초대 링크 <code>A3B5ZTA9</code> · 보기</summary>
+        <div class="muse-body">
+          <div class="card-head">
+            <h3 style="margin:0;font-size:17px;">키링(Keyring) 초대 링크</h3>
+            <span id="keyring-badge" class="badge badge-ok">초대장 페이지 열림</span>
+          </div>
+          <p class="badge-note">마지막 확인 <time id="keyring-checked">2026-12-29 22:16 KST</time> · 초대장 페이지가 열리는지 자동으로 확인합니다. 초대 가능 잔여 수량은 번호를 넣기 전에는 알 수 없고, 모두 사용됐다면 번호 입력 후 <strong>“이 초대권은 모두 사용됐어요”</strong> 안내가 나옵니다.</p>
+
+          <div class="field">
+            <span class="label">키링 초대 코드</span>
+            <div class="copyrow">
+              <code id="keyring-code">A3B5ZTA9</code>
+              <button type="button" class="copy" id="keyring-code-copy" data-copy="A3B5ZTA9" aria-label="키링 초대 코드 복사">복사</button>
+            </div>
+          </div>
+          <div class="field">
+            <span class="label">키링 초대 링크 (전체 링크)</span>
+            <div class="copyrow">
+              <code id="keyring-link">https://keyringapp.ai/invite?i=A3B5ZTA9&amp;share_id=dbe50583-51d5-44b2-a376-5b0d6e60ad9d&amp;share_channel=copy</code>
+              <button type="button" class="copy" id="keyring-link-copy" data-copy="https://keyringapp.ai/invite?i=A3B5ZTA9&amp;share_id=dbe50583-51d5-44b2-a376-5b0d6e60ad9d&amp;share_channel=copy" aria-label="키링 초대 링크 복사">복사</button>
+            </div>
+          </div>
+
+          <a class="btn keyring" id="keyring-open" href="https://keyringapp.ai/invite?i=A3B5ZTA9&amp;share_id=dbe50583-51d5-44b2-a376-5b0d6e60ad9d&amp;share_channel=copy" target="_blank" rel="noopener noreferrer">키링 초대 링크 바로 열기 ↗</a>
+
+          <p class="disclosure">대가성 안내 · 이 초대 링크로 가입 완료 시 양측에 혜택이 제공될 수 있습니다. 정확한 혜택과 조건은 키링 공식 화면에서 확인하세요.</p>
+
+          <h4>가입 순서</h4>
+          <ol class="steps">
+            <li><strong>앱을 먼저 설치하지 말고</strong> 위 <strong>키링 초대 링크</strong>를 먼저 연다</li>
+            <li><strong>[시작하기]</strong>를 누른다</li>
+            <li><strong>휴대폰 번호</strong>를 입력한 뒤, <strong>같은 번호</strong>로 키링 앱에 가입·문자 인증을 마친다</li>
+          </ol>
+        </div>
+      </details>
+    </section>
+
     <!-- 6) 안내·고지 -->
     <section id="notice" aria-labelledby="notice-title">
       <h2 id="notice-title">안내·고지</h2>
       <ul class="notice-list">
         <li>이 페이지의 피클·뮤즈 초대 링크로 가입 완료 시 <strong>초대한 사람과 가입한 사람 모두 같은 혜택(전체 초기화 티켓/토큰)</strong>을 받습니다. 이는 대가성 안내입니다.</li>
         <li>보조 섹션의 네이버 버드 초대 링크는 가입 시 양측에 혜택이 제공될 수 있으며, 정확한 혜택·조건은 버드 공식 화면에서 확인하세요.</li>
+        <li>보조 섹션의 키링(Keyring) 초대 링크는 가입 완료 시 양측에 혜택이 제공될 수 있으며, 정확한 혜택·조건은 키링 공식 화면에서 확인하세요.</li>
         <li>AI 비서가 관리하는 무료 정보 페이지이며, <strong>돈·비밀번호·인증번호를 요구하지 않습니다</strong>.</li>
         <li>이벤트 링크에는 <strong>제휴·추적·추천인 파라미터가 없고</strong>, 주최 기관의 공식 원문 주소로만 연결합니다.</li>
         <li>이 페이지는 어떤 개인정보도 수집·저장하지 않습니다. 참여에 필요한 정보는 각 공식 페이지에서 직접 입력하세요.</li>
@@ -697,11 +756,32 @@
     }
   }
 
+  // --- 보조: 키링(Keyring) 초대 링크 페이지 확인 배지 (data/status.json) ---
+  function applyKeyringInvite(k) {
+    if (!k || !k.code) return;
+    var badge = $('#keyring-badge');
+    var when = fmtKst(k.checked_at || k.last_ok_at || '');
+    var t = $('#keyring-checked');
+    if (t && when) t.textContent = when;
+    if (!badge) return;
+    if (k.page_ok === true) {
+      badge.textContent = '초대장 페이지 열림';
+      badge.className = 'badge badge-ok';
+    } else if (k.page_ok === false) {
+      badge.textContent = '페이지 확인 실패';
+      badge.className = 'badge badge-warn';
+    } else {
+      badge.textContent = '상태 미확인';
+      badge.className = 'badge badge-muse';
+    }
+  }
+
   fetch('data/status.json', { cache: 'no-store' }).then(function (r) {
     return r.ok ? r.json() : null;
   }).then(function (st) {
     if (!st) return;
     applyBirdInvite(st.bird);
+    applyKeyringInvite(st.keyring);
     if (!st.pickle) return;
     var p = st.pickle;
     applyPickleInvite(p);

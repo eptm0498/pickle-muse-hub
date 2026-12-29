@@ -8,6 +8,10 @@
   후보별 결과는 candidates 배열에 남긴다. 모두 마감이면 status 는 closed.
 - 보조 섹션의 네이버 버드(Bird) 초대 링크는 별도로 가볍게 확인해 bird 필드에 남긴다.
   버드 확인이 실패해도 pickle·muse 기록과 스크립트 종료 코드에는 영향을 주지 않는다.
+- 보조 섹션의 키링(Keyring) 초대 링크는 초대장 페이지가 열리는지(HTTP 200 + 초대장 문구)만
+  가볍게 확인해 keyring 필드에 남긴다. 잔여 수량은 휴대폰 번호를 보내야만(가입 API 호출)
+  판별되므로 이 점검은 번호를 보내지 않고 status 를 항상 "unknown" 으로 둔다(오탐 closed 방지).
+  키링 확인이 실패해도 pickle·muse·bird 기록과 종료 코드에는 영향을 주지 않는다.
 - 외부 시크릿/토큰 없이 표준 라이브러리만으로 동작한다.
 """
 from __future__ import annotations
@@ -37,6 +41,15 @@ MUSE_JOIN = "https://muse.ai/join"
 BIRD_CODE = "BIRD-JMCYVJDX"
 BIRD_URL = f"https://bird.naver.com/invite/{BIRD_CODE}"
 BIRD_API = f"https://bird.naver.com/api/invites/v1/{BIRD_CODE}"
+
+# 보조 섹션: 키링(Keyring) 초대 링크. 초대장 페이지 열림 여부만 확인한다.
+# 잔여 수량은 번호를 넣고 POST /v1/invites/claim 을 호출한 뒤에야 알 수 있어(409 = 모두 사용됨)
+# 이 점검은 번호를 보내지 않으므로 status 는 항상 unknown 으로 둔다.
+KEYRING_CODE = "A3B5ZTA9"
+KEYRING_URL = (
+    "https://keyringapp.ai/invite?i=A3B5ZTA9"
+    "&share_id=dbe50583-51d5-44b2-a376-5b0d6e60ad9d&share_channel=copy"
+)
 
 KST = timezone(timedelta(hours=9))
 
@@ -152,6 +165,43 @@ def check_bird(prev_bird: dict) -> dict:
     return result
 
 
+def check_keyring(prev_keyring: dict) -> dict:
+    """키링(Keyring) 초대 링크의 초대장 페이지 열림 여부만 확인한다.
+
+    - 읽는 값: HTTP 상태 코드와 초대장 페이지의 정적 문구(키링 초대장이 / 시작하기) 뿐.
+    - 초대자 이름 등 어떤 개인정보도 읽지도 저장하지도 않는다.
+    - 초대권 소진 여부는 휴대폰 번호를 입력한 뒤에만 확인되므로(status=unknown 고정)
+      이 점검은 번호를 보내지 않는다. 판별 불가를 closed 로 오탐하지 않는다.
+    - 어떤 실패가 나도 예외를 밖으로 던지지 않는다.
+    """
+    prev_keyring = prev_keyring if isinstance(prev_keyring, dict) else {}
+    now = kst_now_iso()
+    result: dict = {
+        "code": KEYRING_CODE,
+        "url": KEYRING_URL,
+        "page_ok": None,
+        "http_status": None,
+        "status": "unknown",
+        "checked_at": now,
+        "last_ok_at": prev_keyring.get("last_ok_at"),
+    }
+    try:
+        http_status, html = fetch(KEYRING_URL)
+        result["http_status"] = http_status
+        page_ok = (http_status == 200) and ("키링 초대장이" in html) and ("시작하기" in html)
+        result["page_ok"] = bool(page_ok)
+        if page_ok:
+            result["last_ok_at"] = now
+        else:
+            print(
+                "[키링] 초대장 페이지는 응답했지만 기대한 초대장 문구를 찾지 못했습니다",
+                file=sys.stderr,
+            )
+    except Exception as exc:  # 봇 차단·네트워크 오류 등: 확인 불가로 두고 피클·뮤즈·버드 점검은 계속
+        print(f"[키링] 초대장 페이지 확인 실패: {exc}", file=sys.stderr)
+    return result
+
+
 def main() -> int:
     prev: dict = {}
     if STATUS_PATH.exists():
@@ -197,6 +247,7 @@ def main() -> int:
         "pickle": pickle_status,
         "muse": {"code": MUSE_CODE, "join_url": MUSE_JOIN},
         "bird": check_bird(prev.get("bird") if isinstance(prev, dict) else {}),
+        "keyring": check_keyring(prev.get("keyring") if isinstance(prev, dict) else {}),
     }
     text = json.dumps(out, ensure_ascii=False, indent=2) + "\n"
 

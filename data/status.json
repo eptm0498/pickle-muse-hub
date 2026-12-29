@@ -4,8 +4,8 @@
     "code": "T5WH68BXHB4V",
     "accepting": true,
     "http_status": 200,
-    "checked_at": "2026-12-29T22:16:34+09:00",
-    "last_ok_at": "2026-12-29T22:16:34+09:00",
+    "checked_at": "2026-12-29T22:34:09+09:00",
+    "last_ok_at": "2026-12-29T22:34:09+09:00",
     "status": "open",
     "priority": 2,
     "candidates": [
@@ -35,7 +35,16 @@
     "usable": true,
     "http_status": 200,
     "status": "open",
-    "checked_at": "2026-12-29T22:16:34+09:00",
-    "last_ok_at": "2026-12-29T22:16:34+09:00"
+    "checked_at": "2026-12-29T22:34:09+09:00",
+    "last_ok_at": "2026-12-29T22:34:09+09:00"
+  },
+  "keyring": {
+    "code": "A3B5ZTA9",
+    "url": "https://keyringapp.ai/invite?i=A3B5ZTA9&share_id=dbe50583-51d5-44b2-a376-5b0d6e60ad9d&share_channel=copy",
+    "page_ok": true,
+    "http_status": 200,
+    "status": "unknown",
+    "checked_at": "2026-12-29T22:34:10+09:00",
+    "last_ok_at": "2026-12-29T22:34:10+09:00"
   }
 }
