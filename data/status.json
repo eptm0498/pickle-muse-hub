@@ -4,8 +4,8 @@
     "code": "T5WH68BXHB4V",
     "accepting": true,
     "http_status": 200,
-    "checked_at": "2026-12-29T22:34:09+09:00",
-    "last_ok_at": "2026-12-29T22:34:09+09:00",
+    "checked_at": "2026-12-29T22:34:44+09:00",
+    "last_ok_at": "2026-12-29T22:34:44+09:00",
     "status": "open",
     "priority": 2,
     "candidates": [
@@ -35,8 +35,8 @@
     "usable": true,
     "http_status": 200,
     "status": "open",
-    "checked_at": "2026-12-29T22:34:09+09:00",
-    "last_ok_at": "2026-12-29T22:34:09+09:00"
+    "checked_at": "2026-12-29T22:34:44+09:00",
+    "last_ok_at": "2026-12-29T22:34:44+09:00"
   },
   "keyring": {
     "code": "A3B5ZTA9",
@@ -44,7 +44,7 @@
     "page_ok": true,
     "http_status": 200,
     "status": "unknown",
-    "checked_at": "2026-12-29T22:34:10+09:00",
-    "last_ok_at": "2026-12-29T22:34:10+09:00"
+    "checked_at": "2026-12-29T22:34:45+09:00",
+    "last_ok_at": "2026-12-29T22:34:45+09:00"
   }
 }
