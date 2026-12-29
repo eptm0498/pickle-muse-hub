@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-29T10:40:00+09:00",
+ "updated_at": "2026-12-29T20:25:00+09:00",
  "timezone": "Asia/Seoul",
  "policy": "주최 기관의 공식 원문 링크 직행 · 제휴·추적·추천인 파라미터 0건 · 로그인 없이 참여 가능한 공개 항목만 수록",
  "events": [
@@ -29,6 +29,15 @@
    "login_required": false,
    "source_url": "https://blog.naver.com/cwmaphoto/224528163096",
    "updated_at": "2026-12-27T20:15:00+09:00"
+  },
+  {
+   "title": "서울특별시의회 — 월간 <서울의회> 웹진 vol.290(2026년 12월호) 가로세로 낱말퀴즈",
+   "organizer": "서울특별시의회 (월간 서울의회)",
+   "deadline": "2026-12-30 23:59 KST (당첨자 <서울의회> 2027년 1월호 웹진 발표)",
+   "prize": "투썸플레이스 떠먹는 아박+아메리카노 (10명 추첨 · SMS/카카오톡 발송)",
+   "login_required": false,
+   "source_url": "https://webzine.smc.seoul.kr/2026/12/event.html",
+   "updated_at": "2026-12-29T20:25:00+09:00"
   },
   {
    "title": "2026년도 한국철도 베스트 서비스 국민투표",
@@ -74,6 +83,15 @@
    "login_required": false,
    "source_url": "https://docs.google.com/forms/d/e/1FAIpQLScvAgzvh-E7CZKkAzM5Se9lkKIG7FDvhA4l7tHb8F9nk9JnJw/viewform",
    "updated_at": "2026-12-28T20:20:00+09:00"
+  },
+  {
+   "title": "한국콘텐츠진흥원(KOCCA) — 글로벌 게임산업 트렌드 Vol.79 만족도 조사",
+   "organizer": "한국콘텐츠진흥원(KOCCA)",
+   "deadline": "2026-12-31 23:59 KST (경품 응모 기간 2026-11-02~12-31 · 1인 1회)",
+   "prize": "배달의민족 2만원권 (20명) · KOCCA LED 키캡 키링 (10명) 추첨",
+   "login_required": false,
+   "source_url": "https://www.kocca.kr/global/2026_9+10/survey.html",
+   "updated_at": "2026-12-29T20:25:00+09:00"
   },
   {
    "title": "통일플러스센터 2026년도 만족도 설문조사",
@@ -146,6 +164,15 @@
    "login_required": false,
    "source_url": "https://blog.naver.com/channelj01/224521875402",
    "updated_at": "2026-12-27T20:15:00+09:00"
+  },
+  {
+   "title": "한국지역정보개발원(KLID) — 지역정보화 웹진 vol.152 독자마당 초성퀴즈",
+   "organizer": "한국지역정보개발원(KLID)",
+   "deadline": "2027-01-03 23:59 KST (당첨자 개별 연락)",
+   "prize": "도미노피자 기프티콘 (6명 추첨)",
+   "login_required": false,
+   "source_url": "http://klidwz.or.kr/webzine/vol152/sub_4_5.html",
+   "updated_at": "2026-12-29T20:25:00+09:00"
   },
   {
    "title": "웹진 「무돌씨의 마르지 않는 샘」 2026년 만족도 조사 이벤트",
@@ -236,6 +263,24 @@
    "login_required": false,
    "source_url": "https://form.naver.com/response/6WbAiHeF2vl",
    "updated_at": "2026-12-29T10:40:00+09:00"
+  },
+  {
+   "title": "한국방송통신전파진흥원(KCA) — 2026년 《미디어 이슈&트렌드》 웹진 만족도 조사",
+   "organizer": "한국방송통신전파진흥원(KCA)",
+   "deadline": "2027-01-31 23:59 KST (폼 응답 기간 2026-12-28 06:00~2027-02-01 00:00)",
+   "prize": "설문 참여자 중 30명 추첨 소정의 선물 (품목 미표기)",
+   "login_required": false,
+   "source_url": "https://form.naver.com/response/4YFsW9kHEbL",
+   "updated_at": "2026-12-29T20:25:00+09:00"
+  },
+  {
+   "title": "기후에너지환경부 국립생물자원관 — 2026 생물지기 겨울호 이모지 퀴즈",
+   "organizer": "기후에너지환경부 국립생물자원관",
+   "deadline": "2027-02-26 23:59 KST (응모 기간 2026-12-15~2027-02-26 · 당첨자 발표 2027-03-15)",
+   "prize": "컬쳐랜드 전국편의점금액권 2만원권 (15명 추첨)",
+   "login_required": false,
+   "source_url": "https://ehistory.cafe24.com/wp/bio202612/",
+   "updated_at": "2026-12-29T20:25:00+09:00"
   },
   {
    "title": "광주환경공단 — 제82호 '함께 green 광주' 겨울호 퀴즈 이벤트",
