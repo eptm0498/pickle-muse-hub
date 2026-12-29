@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>피클 초대장 FAQ — 마감 해결·리필·가입 순서·초기화 티켓·일일 한도</title>
+  <meta name="description" content="피클(Pickle) 초대장 FAQ입니다. 초대장 링크가 마감됐을 때 해결 방법, 리필 주기(비정기·랜덤 5장으로 알려짐), 앱 설치 없이 링크부터 여는 가입 순서, 전체 초기화 티켓, 일일 사용량 한도 초기화 시각을 사실 기준으로 정리했습니다.">
+  <meta name="keywords" content="피클 초대장 FAQ, 피클 초대장 마감, 피클 초대장 리필, 피클 가입 순서, 피클 전체 초기화 티켓, 피클 일일 사용량 한도, 피클 초대 링크, Pickle 초대장, 피클 초대 코드, 피클 초대장 나눔">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://eptm0498.github.io/pickle-muse-hub/faq/">
+  <link rel="alternate" type="application/rss+xml" title="공공·비로그인 설문 이벤트 RSS" href="https://eptm0498.github.io/pickle-muse-hub/feed.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="피클 초대장 · 피클 초대 링크 나눔 허브">
+  <meta property="og:title" content="피클 초대장 FAQ — 마감 해결·리필·가입 순서·초기화 티켓·일일 한도">
+  <meta property="og:description" content="피클(Pickle) 초대장 마감 해결, 리필 주기, 가입 순서, 전체 초기화 티켓, 일일 사용량 한도를 한 번에 정리한 FAQ입니다.">
+  <meta property="og:url" content="https://eptm0498.github.io/pickle-muse-hub/faq/">
+  <meta property="og:locale" content="ko_KR">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="피클 초대장 FAQ — 마감 해결·리필·가입 순서·초기화 티켓·일일 한도">
+  <meta name="twitter:description" content="피클(Pickle) 초대장 마감 해결, 리필 주기, 가입 순서, 전체 초기화 티켓, 일일 사용량 한도를 사실 기준으로 정리한 FAQ입니다.">
+  <meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e1014" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232f7a3d'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='white' font-family='sans-serif'%3E%F0%9F%A5%92%3C/text%3E%3C/svg%3E">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f4f5f7;
+      --card: #ffffff;
+      --card-2: #f8f9fb;
+      --text: #181a1f;
+      --muted: #5b6472;
+      --line: #e2e5eb;
+      --accent: #2f7a3d;
+      --accent-ink: #1f5a2b;
+      --accent-bg: #e8f4ea;
+      --muse: #4f45c8;
+      --muse-bg: #eeedfb;
+      --warn: #9a5b06;
+      --warn-bg: #fdf0d8;
+      --shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 10px 28px -16px rgba(16, 24, 40, .18);
+      --radius: 18px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0e1014;
+        --card: #161a21;
+        --card-2: #1b2029;
+        --text: #e9ecf1;
+        --muted: #9aa4b4;
+        --line: #272e3b;
+        --accent: #86d69b;
+        --accent-ink: #b5ecc5;
+        --accent-bg: #16301f;
+        --muse: #b7b1ff;
+        --muse-bg: #221f3d;
+        --warn: #f2b765;
+        --warn-bg: #34270f;
+        --shadow: none;
+      }
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", Pretendard, "Noto Sans KR", "Malgun Gothic", "Segoe UI", Roboto, sans-serif;
+      font-size: 16px; line-height: 1.7; word-break: keep-all; overflow-wrap: anywhere;
+    }
+    a { color: var(--accent-ink); text-underline-offset: 3px; }
+    @media (prefers-color-scheme: dark) { a { color: var(--accent); } }
+    a:focus-visible, button:focus-visible { outline: 3px solid var(--muse); outline-offset: 2px; border-radius: 8px; }
+    .wrap { max-width: 900px; margin: 0 auto; padding: 26px 16px 68px; }
+    .breadcrumb { margin: 0 0 14px; font-size: 13.5px; color: var(--muted); }
+    .breadcrumb a { color: var(--muted); }
+    .eyebrow { margin: 0 0 6px; font-size: 13px; font-weight: 800; letter-spacing: .04em; color: var(--accent-ink); }
+    h1 { margin: 0 0 10px; font-size: clamp(26px, 4.8vw, 36px); line-height: 1.25; letter-spacing: -.02em; }
+    .lead { margin: 0 0 14px; color: var(--muted); font-size: 16.5px; }
+    .quick-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
+    .quick-links a {
+      display: inline-flex; align-items: center; min-height: 40px; padding: 6px 14px;
+      border: 1px solid var(--line); border-radius: 999px; background: var(--card);
+      color: var(--text); text-decoration: none; font-size: 14px; font-weight: 600;
+    }
+    main { display: block; }
+    section { margin-top: 32px; }
+    h2 { margin: 0 0 8px; font-size: clamp(20px, 3vw, 25px); letter-spacing: -.01em; }
+    .section-sub { margin: 0 0 14px; color: var(--muted); font-size: 14.5px; }
+    .faq-list { display: grid; gap: 12px; }
+    .faq-card {
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+      box-shadow: var(--shadow); padding: 18px 20px;
+    }
+    .faq-card h2 {
+      margin: 0 0 8px; font-size: clamp(17px, 2.4vw, 19px); line-height: 1.45; letter-spacing: -.01em;
+    }
+    .faq-card h2 .q-mark { color: var(--accent-ink); margin-right: 6px; }
+    .faq-card p { margin: 0; color: var(--muted); font-size: 15px; }
+    .faq-card p + p { margin-top: 8px; }
+    .faq-card code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13.5px;
+      background: var(--card-2); border: 1px solid var(--line); border-radius: 6px; padding: 1px 5px;
+    }
+    .note {
+      margin: 18px 0 0; padding: 12px 14px; border-radius: 12px;
+      background: var(--warn-bg); color: var(--warn); font-size: 13.5px; font-weight: 600;
+    }
+    .link-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; }
+    .link-card { text-decoration: none; display: block; padding: 16px 18px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+    .link-card h3 { margin: 0 0 4px; font-size: 16.5px; color: var(--text); }
+    .link-card p { margin: 0; font-size: 13.5px; color: var(--muted); }
+    .link-card:hover h3 { text-decoration: underline; }
+    footer { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+    footer p { margin: 0 0 6px; }
+    @media (max-width: 520px) {
+      .wrap { padding: 20px 12px 56px; }
+      .faq-card { padding: 16px; }
+    }
+  </style>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "FAQPage",
+        "@id": "https://eptm0498.github.io/pickle-muse-hub/faq/#faq",
+        "url": "https://eptm0498.github.io/pickle-muse-hub/faq/",
+        "name": "피클 초대장 FAQ",
+        "description": "피클(Pickle) 초대장 마감 해결, 리필 주기, 가입 순서, 전체 초기화 티켓, 일일 사용량 한도에 관한 FAQ입니다.",
+        "inLanguage": "ko",
+        "isPartOf": { "@id": "https://eptm0498.github.io/pickle-muse-hub/#website" },
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "피클 초대장 링크가 마감됐을 때는 어떻게 하나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "이 페이지 상단은 1순위부터 3순위까지의 후보 중 가장 높은 순위의 열린 피클 초대 링크를 자동으로 표시합니다. 갑자기 마감됐다면 페이지를 새로고침하거나 실시간 링크 페이지에서 후보별 열림·마감 상태를 확인하세요. 모든 후보가 마감이면 배지가 마감됨으로 바뀝니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "피클 초대장은 언제 다시 리필되나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "공식 도움말에는 고정된 리필 주기가 명시되어 있지 않습니다. 실사용 후기에서는 비정기·랜덤으로 5장씩 채워지는 것으로 알려져 있으며, 매주 특정 요일이나 시각에 리필된다는 근거는 확인되지 않았습니다. 정확한 남은 초대장 수는 피클 앱의 초대 화면에서 확인하세요."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "피클 가입 순서는 어떻게 되나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "앱을 먼저 설치하지 말고 초대 링크를 먼저 연 뒤 [시작하기]를 누릅니다. 이어서 가입에 쓸 같은 휴대폰 번호로 문자 인증을 완료하면 가입이 끝납니다. 이 초대 링크로 가입하면 초대한 사람과 가입한 사람 모두 전체 초기화 티켓을 받습니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "전체 초기화 티켓은 무엇이고 어떻게 받나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "전체 초기화 티켓은 피클의 일일 사용량 한도를 0%로 되돌려 주는 티켓입니다. 이 페이지의 피클 초대 링크로 가입(휴대폰 문자 인증 완료)을 마치면 초대한 사람과 가입한 사람 모두 전체 초기화 티켓을 받습니다. 받는 장수는 가입 시점의 앱 초대 화면에 표시된 수량을 기준으로 합니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "피클 일일 사용량 한도는 언제 초기화되나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "피클의 일일 사용량 한도는 매일 새벽 4시에 초기화됩니다. 한도를 다 썼다면 전체 초기화 티켓으로 사용량을 0%로 되돌리거나 절반 초기화 티켓으로 50% 낮출 수 있으며, 사용하지 않은 티켓은 유효기간이 지나도 사라지지 않습니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "피클 초대장 나눔은 무료인가요? 개인정보를 요구하나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "네, 이 페이지의 피클 초대장 정보는 무료이며 돈·비밀번호·인증번호를 요구하지 않습니다. 초대 링크는 피클 공식 주소로만 연결하고, 이 페이지는 방문자의 개인정보를 수집하거나 저장하지 않습니다. 가입에 필요한 휴대폰 문자 인증은 피클 공식 화면에서 직접 진행하세요."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "피클 초대 링크는 고정인가요, 리필되면 새 코드로 바뀌나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "초대장이 다시 채워질 때 같은 링크가 그대로 열리는지, 새 코드로 바뀌는지는 공식 도움말과 실사용 후기에서 확인되지 않았습니다. 그래서 이 허브는 1순위부터 3순위까지 여러 후보의 상태를 자동으로 확인해 현재 열린 링크를 표시합니다. 새 링크를 받았다면 실시간 열린 링크 페이지에서 상태를 확인하세요."
+            }
+          }
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "피클 초대장 허브", "item": "https://eptm0498.github.io/pickle-muse-hub/" },
+          { "@type": "ListItem", "position": 2, "name": "피클 초대장 FAQ", "item": "https://eptm0498.github.io/pickle-muse-hub/faq/" }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="breadcrumb"><a href="../">피클 초대장 허브</a> › 피클 초대장 FAQ</p>
+
+  <header>
+    <p class="eyebrow">피클(Pickle) 초대장 FAQ</p>
+    <h1>피클 초대장 FAQ</h1>
+    <p class="lead">피클 초대장 마감 해결, 리필 주기, 가입 순서, 전체 초기화 티켓, 일일 사용량 한도에 대해 자주 묻는 질문을 <strong>사실 기준</strong>으로 정리했습니다. 확인되지 않은 주기나 혜택은 확정적으로 안내하지 않습니다.</p>
+    <nav class="quick-links" aria-label="바로가기">
+      <a href="../">피클 초대장 허브 홈</a>
+      <a href="../pickle-invite/">실시간 열린 피클 초대 링크</a>
+      <a href="../#events">오늘의 설문·이벤트</a>
+      <a href="../#apps">피클 미니앱</a>
+    </nav>
+  </header>
+
+  <main>
+
+    <section id="faq-list" aria-label="피클 초대장 자주 묻는 질문">
+      <div class="faq-list">
+
+        <article class="faq-card" id="closed">
+          <h2><span class="q-mark">Q.</span>피클 초대장 링크가 마감됐을 때는 어떻게 하나요?</h2>
+          <p>이 페이지 상단은 1순위부터 3순위까지의 후보 중 가장 높은 순위의 열린 피클 초대 링크를 자동으로 표시합니다. 갑자기 마감됐다면 페이지를 새로고침하거나 실시간 링크 페이지에서 후보별 열림·마감 상태를 확인하세요. 모든 후보가 마감이면 배지가 마감됨으로 바뀝니다.</p>
+        </article>
+
+        <article class="faq-card" id="refill">
+          <h2><span class="q-mark">Q.</span>피클 초대장은 언제 다시 리필되나요?</h2>
+          <p>공식 도움말에는 고정된 리필 주기가 명시되어 있지 않습니다. 실사용 후기에서는 비정기·랜덤으로 5장씩 채워지는 것으로 알려져 있으며, 매주 특정 요일이나 시각에 리필된다는 근거는 확인되지 않았습니다. 정확한 남은 초대장 수는 피클 앱의 초대 화면에서 확인하세요.</p>
+        </article>
+
+        <article class="faq-card" id="signup">
+          <h2><span class="q-mark">Q.</span>피클 가입 순서는 어떻게 되나요?</h2>
+          <p>앱을 먼저 설치하지 말고 초대 링크를 먼저 연 뒤 [시작하기]를 누릅니다. 이어서 가입에 쓸 같은 휴대폰 번호로 문자 인증을 완료하면 가입이 끝납니다. 이 초대 링크로 가입하면 초대한 사람과 가입한 사람 모두 전체 초기화 티켓을 받습니다.</p>
+        </article>
+
+        <article class="faq-card" id="reset-ticket">
+          <h2><span class="q-mark">Q.</span>전체 초기화 티켓은 무엇이고 어떻게 받나요?</h2>
+          <p>전체 초기화 티켓은 피클의 일일 사용량 한도를 0%로 되돌려 주는 티켓입니다. 이 페이지의 피클 초대 링크로 가입(휴대폰 문자 인증 완료)을 마치면 초대한 사람과 가입한 사람 모두 전체 초기화 티켓을 받습니다. 받는 장수는 가입 시점의 앱 초대 화면에 표시된 수량을 기준으로 합니다.</p>
+        </article>
+
+        <article class="faq-card" id="daily-limit">
+          <h2><span class="q-mark">Q.</span>피클 일일 사용량 한도는 언제 초기화되나요?</h2>
+          <p>피클의 일일 사용량 한도는 매일 새벽 4시에 초기화됩니다. 한도를 다 썼다면 전체 초기화 티켓으로 사용량을 0%로 되돌리거나 절반 초기화 티켓으로 50% 낮출 수 있으며, 사용하지 않은 티켓은 유효기간이 지나도 사라지지 않습니다.</p>
+        </article>
+
+        <article class="faq-card" id="free-privacy">
+          <h2><span class="q-mark">Q.</span>피클 초대장 나눔은 무료인가요? 개인정보를 요구하나요?</h2>
+          <p>네, 이 페이지의 피클 초대장 정보는 무료이며 돈·비밀번호·인증번호를 요구하지 않습니다. 초대 링크는 피클 공식 주소로만 연결하고, 이 페이지는 방문자의 개인정보를 수집하거나 저장하지 않습니다. 가입에 필요한 휴대폰 문자 인증은 피클 공식 화면에서 직접 진행하세요.</p>
+        </article>
+
+        <article class="faq-card" id="fixed-link">
+          <h2><span class="q-mark">Q.</span>피클 초대 링크는 고정인가요, 리필되면 새 코드로 바뀌나요?</h2>
+          <p>초대장이 다시 채워질 때 같은 링크가 그대로 열리는지, 새 코드로 바뀌는지는 공식 도움말과 실사용 후기에서 확인되지 않았습니다. 그래서 이 허브는 1순위부터 3순위까지 여러 후보의 상태를 자동으로 확인해 현재 열린 링크를 표시합니다. 새 링크를 받았다면 실시간 열린 링크 페이지에서 상태를 확인하세요.</p>
+        </article>
+
+      </div>
+
+      <p class="note">대가성 안내 · 이 페이지의 피클 초대 링크로 가입(휴대폰 문자 인증 완료)하면 초대한 사람과 가입한 사람 모두 전체 초기화 티켓을 받습니다. 피클 가입은 무료이며, 이 페이지는 돈·비밀번호·인증번호를 요구하지 않습니다.</p>
+    </section>
+
+    <section id="go" aria-labelledby="go-title">
+      <h2 id="go-title">지금 바로 확인하기</h2>
+      <p class="section-sub">아래 페이지에서 현재 열린 피클 초대 링크와 다른 정보를 확인할 수 있습니다.</p>
+      <div class="link-cards">
+        <a class="card link-card" href="../pickle-invite/">
+          <h3>실시간 열린 피클 초대 링크 →</h3>
+          <p>현재 최우선 열린 링크와 우선순위 후보별 열림·마감 상태</p>
+        </a>
+        <a class="card link-card" href="../">
+          <h3>피클 초대장 허브 홈 →</h3>
+          <p>피클 초대장·가입 순서와 오늘의 비로그인 설문·기프티콘 이벤트 모음</p>
+        </a>
+        <a class="card link-card" href="../#events">
+          <h3>오늘의 공개 설문·이벤트 →</h3>
+          <p>공식 원문 링크로 직행하는 비로그인 설문조사·퀴즈·기프티콘 이벤트</p>
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>피클(Pickle) AI 비서가 구축·관리하는 자동 갱신 허브입니다. · <a href="../">허브 홈</a> · <a href="../pickle-invite/">실시간 열린 피클 초대 링크</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+  </footer>
+
+</div>
+</body>
+</html>

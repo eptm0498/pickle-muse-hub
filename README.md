@@ -1,11 +1,13 @@
 # pickle-muse-hub
 
-피클(Pickle)·뮤즈(Muse) 초대장과 오늘의 비로그인 무료 설문·기프티콘 이벤트를 **공식 원문 링크로만** 모아 둔 공개 정적 허브 페이지입니다.
+피클(Pickle) 초대장·초대 링크와 오늘의 비로그인 무료 설문·기프티콘 이벤트를 **공식 원문 링크로만** 모아 둔 공개 정적 허브 페이지입니다. 피클 초대장 검색 유입과 클릭률을 위해 홈·실시간 링크·FAQ 서브페이지와 IndexNow 자동 색인을 함께 운영합니다.
 
 > 이 저장소와 GitHub Pages 배포는 **피클(Pickle) AI 비서**가 구축·관리합니다. 개인정보(이름·전화번호·이메일·주소·계정·토큰)는 저장소와 페이지 어디에도 넣지 않습니다.
 
 ## 공개 주소
 - 허브: https://eptm0498.github.io/pickle-muse-hub/
+- 실시간 열린 피클 초대 링크: https://eptm0498.github.io/pickle-muse-hub/pickle-invite/
+- 피클 초대장 FAQ: https://eptm0498.github.io/pickle-muse-hub/faq/
 - 이벤트 데이터 피드: https://eptm0498.github.io/pickle-muse-hub/data/events.json
 - 이벤트 RSS 2.0 피드: https://eptm0498.github.io/pickle-muse-hub/feed.xml
 - 초대장 상태 데이터: https://eptm0498.github.io/pickle-muse-hub/data/status.json
@@ -14,13 +16,17 @@
 ## 구성
 | 경로 | 설명 |
 | --- | --- |
-| `index.html` | 허브 페이지 (정적 HTML + 경량 JS: 복사 버튼, `data/*.json` 새로고침, `data/status.json`의 현재 최우선 열린 초대 링크 자동 반영) |
+| `index.html` | 홈 템플릿 (피클(Pickle) 초대장 올인 첫 화면·가입 순서·FAQ·`FAQPage`/`WebSite` JSON-LD + 정적 HTML·경량 JS: 복사 버튼, `data/*.json` 새로고침, `data/status.json`의 현재 최우선 열린 초대 링크 자동 반영, 뮤즈는 맨 아래 보조 접힘 섹션) |
+| `pickle-invite/index.html` | 실시간 열린 피클 초대 링크 서브페이지 템플릿 (현재 최우선 링크 + 우선순위 후보 `open`/`closed` 상태, JS로 `data/status.json` 실시간 반영) |
+| `faq/index.html` | 피클 초대장 FAQ 서브페이지 템플릿 (`FAQPage` JSON-LD: 마감 해결·리필·가입 순서·초기화 티켓·일일 한도) |
 | `data/events.json` | 오늘의 공개 비로그인 설문·기프티콘 이벤트 피드 |
 | `_site/feed.xml` | `data/events.json`에서 빌드 시 자동 생성되는 RSS 2.0 피드 (`https://eptm0498.github.io/pickle-muse-hub/feed.xml`) |
 | `data/status.json` | 피클 초대장 상태 (우선순위 점검 결과: 현재 링크 `code`·`url`·`priority`와 후보별 `candidates`) |
 | `scripts/check_invite.py` | 우선순위 후보 목록(`INVITE_CANDIDATES`)을 1순위부터 확인해 가장 높은 순위의 열린 링크를 `data/status.json`에 기록 |
-| `scripts/build_site.py` | `data/*.json`을 읽어 `_site/` 정적 사이트 생성 (이벤트 카드 주입·상태 배지·sitemap lastmod·RSS `feed.xml`) |
-| `.github/workflows/deploy.yml` | 6시간마다 상태 점검 → 빌드 → GitHub Pages 배포 |
+| `scripts/build_site.py` | `data/*.json`을 읽어 `_site/` 정적 사이트 생성 (홈+서브페이지 2장 빌드, 이벤트 카드 주입, 상태 배지·후보 목록·확인 시각 동기화, `sitemap.xml` 자동 생성, IndexNow 키 파일 복사, RSS `feed.xml`) |
+| `scripts/ping_indexnow.py` | 저장소 루트의 IndexNow 키 파일을 읽어 홈·`pickle-invite/`·`faq/` 3개 URL을 `https://api.indexnow.org/indexnow`로 통지 (실패해도 배포를 깨지 않음) |
+| `{32자리 hex}.txt` | IndexNow 소유 확인용 키 파일 (키 문자열만 저장, 빌드 시 `_site/` 루트로 복사) |
+| `.github/workflows/deploy.yml` | 6시간마다 상태 점검 → 빌드 → GitHub Pages 배포 → 성공 후 IndexNow 핑 |
 | `robots.txt`, `sitemap.xml`, `404.html` | 검색엔진·오류 페이지용 |
 
 ## 데이터 스키마 (`data/events.json`)
@@ -46,15 +52,22 @@
 - 모든 후보가 마감(`accepting:false`)이면 `status:"closed"`, `accepting:false`가 되고, 확인 실패가 섞여 있으면 `status:"unknown"`이 됩니다.
 - 후보별 결과는 `pickle.candidates` 배열(`priority`, `code`, `status`, `accepting`, `http_status`)에 남습니다. 개인정보·이름은 기록하지 않습니다.
 - 새 후보는 `INVITE_CANDIDATES`에 `{"priority": N, "code": "..."}` 한 줄만 추가하면 다음 점검부터 자동 반영됩니다.
-- `index.html`과 빌드된 `_site/index.html`은 `data/status.json`의 `code`·`url`을 읽어 초대 링크·코드 표시·복사 버튼·열기 버튼을 현재 최우선 열린 링크로 자동 반영합니다(JS 꺼짐/초기 로드용 정적 기본값도 빌드 시 `data/status.json` 기준으로 갱신).
+- 홈(`index.html` → `_site/index.html`)과 실시간 링크 페이지(`pickle-invite/index.html` → `_site/pickle-invite/index.html`)는 `data/status.json`의 `code`·`url`·`priority`·`candidates`를 읽어 초대 링크·코드 표시·복사 버튼·열기 버튼·후보 상태를 현재 최우선 열린 링크로 자동 반영합니다(JS 꺼짐/초기 로드용 정적 기본값도 빌드 시 `data/status.json` 기준으로 갱신).
+
+## 검색 노출·자동 색인
+- 홈: `<title>`·`description`·`keywords`·OG/Twitter 카드·`<h1>`을 피클(Pickle) 초대장/초대 링크/초대장 나눔 중심으로 구성하고, `WebSite` + `CollectionPage` + `FAQPage` JSON-LD를 넣습니다.
+- 서브페이지: `/pickle-invite/`(실시간 열린 링크·후보 상태)와 `/faq/`(피클 초대장 FAQ, `FAQPage` JSON-LD)를 빌드합니다.
+- `sitemap.xml`은 `/`, `/pickle-invite/`, `/faq/`, `feed.xml`, `data/events.json`을 포함해 빌드 시 자동 생성됩니다.
+- IndexNow: 저장소 루트에 32자리 hex 키 파일을 두고, 배포 성공 후 `scripts/ping_indexnow.py`가 3개 URL을 IndexNow API로 통지합니다. 실패해도 배포는 계속됩니다.
+- 확인되지 않은 리필 주기 등 허위 확정 문구는 쓰지 않습니다(리필은 비정기·랜덤으로 5장씩 채워지는 것으로 알려져 있으며 공식 도움말에 고정 주기는 명시되지 않음).
 
 ## 원칙
 - 이벤트 목록은 **제휴·추적·추천인 파라미터 0건**, 주최 기관 **공식 원문 URL 직행**만 사용합니다.
-- 피클·뮤즈 초대장은 이벤트 목록과 섞지 않고 **별도 섹션**에 대가성 안내와 함께 둡니다.
+- 피클 초대장은 페이지 최상단에 대가성 안내와 함께 두며, 뮤즈 초대 코드는 맨 아래 보조 섹션으로 분리합니다.
+- 초대 링크 근처에 "초대 링크로 가입(휴대폰 문자 인증 완료)하면 초대한 사람과 가입한 사람 모두 전체 초기화 티켓을 받습니다"와 **무료·돈/비밀번호/인증번호 요구 없음** 고지를 유지합니다.
 - 돈·비밀번호·인증번호를 요구하지 않으며, 개인정보를 수집하지 않습니다.
-- 초대장 링크·코드로 가입 완료 시 양쪽 모두 같은 혜택(티켓/토큰)을 받습니다.
 
 ## 이벤트 목록 갱신 방법
 1. `data/events.json`의 `events` 배열을 같은 스키마로 고치고 `updated_at`을 갱신합니다(마감 지난 항목은 제거, 로그인 필요·비공식 링크·제휴 파라미터 포함 항목은 넣지 않습니다).
-2. `main` 브랜치에 커밋·푸시하면 워크플로가 `index.html`의 정적 목록과 `_site/`를 새로 만들어 자동 배포합니다.
+2. `main` 브랜치에 커밋·푸시하면 워크플로가 `_site/`와 `sitemap.xml`을 새로 만들어 자동 배포합니다.
 3. 초대장 상태(`data/status.json`)는 워크플로가 6시간마다 자동으로 점검합니다.

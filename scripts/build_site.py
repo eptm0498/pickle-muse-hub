@@ -4,7 +4,11 @@
 - index.html 의 <!-- EVENTS:START --> … <!-- EVENTS:END --> 사이에
   이벤트 카드 HTML을 주입해 검색엔진·JS 꺼진 브라우저에서도 내용이 보이게 한다.
 - data/events.json 을 RSS 2.0 피드(_site/feed.xml)로도 내보낸다.
-- 초대장 상태 배지/확인 시각, 이벤트 기준 시각, sitemap lastmod 를 갱신한다.
+- 홈(index.html)과 서브페이지(pickle-invite/index.html, faq/index.html)를
+  _site/ 로 함께 빌드하며, 초대장 상태 배지·현재 최우선 링크·후보 상태·확인 시각을
+  data/status.json 기준으로 동기화한다.
+- sitemap.xml 을 홈·서브페이지 2장·feed·data 를 포함해 자동 생성한다.
+- 루트의 IndexNow 32자리 hex 키 파일({key}.txt)을 _site/ 로 복사한다.
 - 개인정보를 다루지 않는다.
 """
 from __future__ import annotations
@@ -21,6 +25,8 @@ ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "_site"
 KST = timezone(timedelta(hours=9))
 SITE_URL = "https://eptm0498.github.io/pickle-muse-hub/"
+# FAQ 정적 페이지의 실제 내용 갱신일(내용을 고치면 함께 갱신한다).
+FAQ_LASTMOD = "2026-12-29"
 
 
 def fmt_kst(iso: str) -> str:
@@ -33,6 +39,12 @@ def fmt_kst(iso: str) -> str:
         return dt.astimezone(KST).strftime("%Y-%m-%d %H:%M KST")
     except Exception:
         return iso
+
+
+def date_part(iso: str) -> str:
+    """ISO 8601 문자열에서 YYYY-MM-DD 부분만 꺼낸다."""
+    value = str(iso or "")[:10]
+    return value if re.fullmatch(r"\d{4}-\d{2}-\d{2}", value) else ""
 
 
 def rfc822_kst(iso: str) -> str:
@@ -109,8 +121,48 @@ def render_event(ev: dict) -> str:
     )
 
 
+def status_badge(state: str) -> tuple[str, str]:
+    if state == "open":
+        return "지금 열림", "badge badge-ok"
+    if state == "closed":
+        return "마감됨", "badge badge-off"
+    return "상태 확인 실패", "badge badge-warn"
+
+
+def candidate_badge(state: str) -> tuple[str, str]:
+    if state == "open":
+        return "열림 (open)", "badge badge-ok"
+    if state == "closed":
+        return "마감 (closed)", "badge badge-off"
+    return "확인 실패 (unknown)", "badge badge-warn"
+
+
+def render_candidate_rows(candidates: list[dict]) -> str:
+    """pickle-invite 페이지의 우선순위 후보 상태 목록을 정적으로 렌더링한다."""
+    if not candidates:
+        return (
+            '<li class="candidate-row"><span class="candidate-note" style="margin:0;">'
+            "등록된 후보가 없습니다.</span></li>"
+        )
+    rows: list[str] = []
+    for c in sorted(candidates, key=lambda x: int(x.get("priority", 0) or 0)):
+        priority = str(c.get("priority", ""))
+        code = escape(str(c.get("code", "")))
+        state = str(c.get("status", "unknown"))
+        label, cls = candidate_badge(state)
+        rows.append(
+            f'<li class="candidate-row" data-priority="{escape(priority, quote=True)}" '
+            f'data-status="{escape(state, quote=True)}">'
+            f'<span class="rank">{escape(priority)}순위</span>'
+            f"<code>{code}</code>"
+            f'<span class="{cls}">{label}</span>'
+            "</li>"
+        )
+    return "\n".join(rows)
+
+
 def sync_pickle_invite(html: str, p: dict) -> str:
-    """data/status.json 의 현재 최우선 열린 링크를 index.html 정적 기본값에도 반영한다."""
+    """data/status.json 의 현재 최우선 열린 링크를 HTML 정적 기본값에도 반영한다."""
     code = p.get("code")
     if not code:
         return html
@@ -150,31 +202,10 @@ def sync_pickle_invite(html: str, p: dict) -> str:
     return html
 
 
-def main() -> None:
-    events_data = json.loads((ROOT / "data" / "events.json").read_text(encoding="utf-8"))
-    events = events_data.get("events", [])
-
-    status_path = ROOT / "data" / "status.json"
-    status_data = json.loads(status_path.read_text(encoding="utf-8")) if status_path.exists() else {}
-    p = status_data.get("pickle", {}) or {}
-    state = p.get("status", "unknown")
-    if state == "open":
-        badge_text, badge_cls = "지금 열림", "badge badge-ok"
-    elif state == "closed":
-        badge_text, badge_cls = "마감됨", "badge badge-off"
-    else:
-        badge_text, badge_cls = "상태 확인 실패", "badge badge-warn"
-
-    html = (ROOT / "index.html").read_text(encoding="utf-8")
-
-    block = "\n".join(render_event(ev) for ev in events)
-    html = re.sub(
-        r"<!-- EVENTS:START -->.*?<!-- EVENTS:END -->",
-        lambda _m: f"<!-- EVENTS:START -->\n{block}\n<!-- EVENTS:END -->",
-        html,
-        count=1,
-        flags=re.S,
-    )
+def apply_status_to_page(html: str, p: dict) -> str:
+    """초대장 상태 배지·확인 시각·현재 링크·후보 목록을 data/status.json 기준으로 동기화한다."""
+    state = str(p.get("status", "unknown"))
+    badge_text, badge_cls = status_badge(state)
     html = re.sub(
         r'<span id="pickle-badge"[^>]*>.*?</span>',
         f'<span id="pickle-badge" class="{badge_cls}">{badge_text}</span>',
@@ -192,38 +223,136 @@ def main() -> None:
             html,
             count=1,
         )
-    ev_up = escape(fmt_kst(events_data.get("updated_at", "")))
-    html = re.sub(
-        r'(<time id="events-updated">).*?(</time>)',
-        lambda m: m.group(1) + ev_up + m.group(2),
-        html,
-        count=1,
-    )
+
+    if p.get("priority"):
+        html = re.sub(
+            r'(<strong id="pickle-priority">).*?(</strong>)',
+            lambda m: m.group(1) + escape(str(p["priority"])) + "순위" + m.group(2),
+            html,
+            count=1,
+        )
+
+    candidates = p.get("candidates")
+    if isinstance(candidates, list):
+        html = re.sub(
+            r"<!-- CANDIDATES:START -->.*?<!-- CANDIDATES:END -->",
+            lambda _m: (
+                "<!-- CANDIDATES:START -->\n"
+                f"{render_candidate_rows(candidates)}\n"
+                "<!-- CANDIDATES:END -->"
+            ),
+            html,
+            count=1,
+            flags=re.S,
+        )
+    return html
+
+
+def render_sitemap(events_date: str, status_date: str, faq_date: str) -> str:
+    """홈·피클 실시간 링크·FAQ·RSS·이벤트 데이터를 포함한 sitemap.xml 문자열."""
+    today = datetime.now(KST).strftime("%Y-%m-%d")
+    home_date = events_date or today
+    invite_date = status_date or home_date
+    faq_lastmod = faq_date or home_date
+    entries = [
+        (SITE_URL, home_date, "daily", "1.0"),
+        (SITE_URL + "pickle-invite/", invite_date, "daily", "0.9"),
+        (SITE_URL + "faq/", faq_lastmod, "weekly", "0.8"),
+        (SITE_URL + "feed.xml", home_date, "daily", "0.5"),
+        (SITE_URL + "data/events.json", home_date, "daily", "0.3"),
+    ]
+    lines = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ]
+    for loc, lastmod, changefreq, priority in entries:
+        lines += [
+            "  <url>",
+            f"    <loc>{escape(loc)}</loc>",
+            f"    <lastmod>{escape(lastmod)}</lastmod>",
+            f"    <changefreq>{changefreq}</changefreq>",
+            f"    <priority>{priority}</priority>",
+            "  </url>",
+        ]
+    lines += ["</urlset>", ""]
+    return "\n".join(lines)
+
+
+def main() -> None:
+    events_data = json.loads((ROOT / "data" / "events.json").read_text(encoding="utf-8"))
+    events = events_data.get("events", [])
+
+    status_path = ROOT / "data" / "status.json"
+    status_data = json.loads(status_path.read_text(encoding="utf-8")) if status_path.exists() else {}
+    p = status_data.get("pickle", {}) or {}
+    state = str(p.get("status", "unknown"))
 
     if SITE.exists():
         shutil.rmtree(SITE)
     SITE.mkdir(parents=True)
-    (SITE / "index.html").write_text(html, encoding="utf-8")
+
+    event_block = "\n".join(render_event(ev) for ev in events)
+    ev_up = escape(fmt_kst(events_data.get("updated_at", "")))
+
+    # 홈 + 서브페이지 2장을 함께 빌드·동기화한다.
+    pages = [
+        (ROOT / "index.html", SITE / "index.html"),
+        (ROOT / "pickle-invite" / "index.html", SITE / "pickle-invite" / "index.html"),
+        (ROOT / "faq" / "index.html", SITE / "faq" / "index.html"),
+    ]
+    built_pages = 0
+    for src, dst in pages:
+        if not src.exists():
+            print(f"skip missing template: {src.relative_to(ROOT)}")
+            continue
+        html = src.read_text(encoding="utf-8")
+        html = re.sub(
+            r"<!-- EVENTS:START -->.*?<!-- EVENTS:END -->",
+            lambda _m: f"<!-- EVENTS:START -->\n{event_block}\n<!-- EVENTS:END -->",
+            html,
+            count=1,
+            flags=re.S,
+        )
+        html = apply_status_to_page(html, p)
+        html = re.sub(
+            r'(<time id="events-updated">).*?(</time>)',
+            lambda m: m.group(1) + ev_up + m.group(2),
+            html,
+            count=1,
+        )
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        dst.write_text(html, encoding="utf-8")
+        built_pages += 1
+
     shutil.copytree(ROOT / "data", SITE / "data")
     for name in ("robots.txt", "404.html"):
         if (ROOT / name).exists():
             shutil.copy2(ROOT / name, SITE / name)
 
-    lastmod = (events_data.get("updated_at") or "")[:10] or datetime.now(KST).strftime("%Y-%m-%d")
+    # IndexNow 키 파일({32자리 hex}.txt)을 _site/ 루트로 복사한다.
+    key_files: list[str] = []
+    for f in sorted(ROOT.iterdir()):
+        if f.is_file() and re.fullmatch(r"[0-9a-f]{32}\.txt", f.name):
+            shutil.copy2(f, SITE / f.name)
+            key_files.append(f.name)
+
+    events_date = date_part(events_data.get("updated_at", ""))
+    status_date = date_part(p.get("checked_at") or p.get("last_ok_at") or "")
+    sm_new = render_sitemap(events_date, status_date, FAQ_LASTMOD)
     sm_path = ROOT / "sitemap.xml"
-    if sm_path.exists():
-        sm_old = sm_path.read_text(encoding="utf-8")
-        sm_new = re.sub(r"<lastmod>[^<]*</lastmod>", f"<lastmod>{lastmod}</lastmod>", sm_old)
-        if sm_new != sm_old:
-            sm_path.write_text(sm_new, encoding="utf-8")
-        (SITE / "sitemap.xml").write_text(sm_new, encoding="utf-8")
+    if not sm_path.exists() or sm_path.read_text(encoding="utf-8") != sm_new:
+        sm_path.write_text(sm_new, encoding="utf-8")
+    (SITE / "sitemap.xml").write_text(sm_new, encoding="utf-8")
 
     (SITE / "feed.xml").write_text(
         render_rss(events, events_data.get("updated_at") or ""), encoding="utf-8"
     )
 
     (SITE / ".nojekyll").write_text("", encoding="utf-8")
-    print(f"built _site with {len(events)} events (status: {state}) + feed.xml")
+    print(
+        f"built _site with {len(events)} events (status: {state}) + feed.xml + {built_pages} pages"
+        + (f" + {len(key_files)} IndexNow key" if key_files else "")
+    )
 
 
 if __name__ == "__main__":

@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>피클(Pickle) 초대장 실시간 열린 링크 · 가입 순서 | 피클 초대 링크 나눔</title>
+  <meta name="description" content="피클(Pickle) 초대장이 지금 열려 있는지 실시간으로 확인하세요. 1순위부터 3순위까지 후보의 열림·마감 상태와 현재 최우선 피클 초대 링크, 초대 코드, 앱 설치 없이 링크부터 여는 가입 순서를 안내합니다. 무료이며 돈·비밀번호·인증번호를 요구하지 않습니다.">
+  <meta name="keywords" content="피클 초대장 실시간, 피클 초대 링크, 피클 초대장 열림, 피클 초대장 마감, 피클 초대 코드, 피클 가입 순서, Pickle 초대장, Pickle 초대 링크, 피클 전체 초기화 티켓, 피클 초대장 나눔">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://eptm0498.github.io/pickle-muse-hub/pickle-invite/">
+  <link rel="alternate" type="application/rss+xml" title="공공·비로그인 설문 이벤트 RSS" href="https://eptm0498.github.io/pickle-muse-hub/feed.xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="피클 초대장 · 피클 초대 링크 나눔 허브">
+  <meta property="og:title" content="피클(Pickle) 초대장 실시간 열린 링크 · 가입 순서">
+  <meta property="og:description" content="지금 열린 피클(Pickle) 초대 링크와 우선순위 후보의 열림·마감 상태를 확인하고, 초대 코드를 복사해 가입하세요. 무료·대가성 안내 포함.">
+  <meta property="og:url" content="https://eptm0498.github.io/pickle-muse-hub/pickle-invite/">
+  <meta property="og:locale" content="ko_KR">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="피클(Pickle) 초대장 실시간 열린 링크 · 가입 순서">
+  <meta name="twitter:description" content="지금 열린 피클(Pickle) 초대 링크와 후보별 열림·마감 상태를 실시간으로 확인하세요. 앱 설치 없이 링크부터 여는 가입 순서 안내.">
+  <meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e1014" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232f7a3d'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='white' font-family='sans-serif'%3E%F0%9F%A5%92%3C/text%3E%3C/svg%3E">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f4f5f7;
+      --card: #ffffff;
+      --card-2: #f8f9fb;
+      --text: #181a1f;
+      --muted: #5b6472;
+      --line: #e2e5eb;
+      --accent: #2f7a3d;
+      --accent-ink: #1f5a2b;
+      --accent-bg: #e8f4ea;
+      --muse: #4f45c8;
+      --muse-bg: #eeedfb;
+      --warn: #9a5b06;
+      --warn-bg: #fdf0d8;
+      --off: #6b7280;
+      --off-bg: #eceef2;
+      --shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 10px 28px -16px rgba(16, 24, 40, .18);
+      --radius: 18px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0e1014;
+        --card: #161a21;
+        --card-2: #1b2029;
+        --text: #e9ecf1;
+        --muted: #9aa4b4;
+        --line: #272e3b;
+        --accent: #86d69b;
+        --accent-ink: #b5ecc5;
+        --accent-bg: #16301f;
+        --muse: #b7b1ff;
+        --muse-bg: #221f3d;
+        --warn: #f2b765;
+        --warn-bg: #34270f;
+        --off: #a4adbb;
+        --off-bg: #252b36;
+        --shadow: none;
+      }
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", Pretendard, "Noto Sans KR", "Malgun Gothic", "Segoe UI", Roboto, sans-serif;
+      font-size: 16px; line-height: 1.65; word-break: keep-all; overflow-wrap: anywhere;
+    }
+    a { color: var(--accent-ink); text-underline-offset: 3px; }
+    @media (prefers-color-scheme: dark) { a { color: var(--accent); } }
+    a:focus-visible, button:focus-visible { outline: 3px solid var(--muse); outline-offset: 2px; border-radius: 8px; }
+    .wrap { max-width: 900px; margin: 0 auto; padding: 26px 16px 68px; }
+    .breadcrumb { margin: 0 0 14px; font-size: 13.5px; color: var(--muted); }
+    .breadcrumb a { color: var(--muted); }
+    .eyebrow { margin: 0 0 6px; font-size: 13px; font-weight: 800; letter-spacing: .04em; color: var(--accent-ink); }
+    h1 { margin: 0 0 10px; font-size: clamp(26px, 4.8vw, 36px); line-height: 1.25; letter-spacing: -.02em; }
+    .lead { margin: 0 0 10px; color: var(--muted); font-size: 16.5px; }
+    .timestamps { margin: 0; font-size: 13.5px; color: var(--muted); }
+    main { display: block; }
+    section { margin-top: 32px; }
+    h2 { margin: 0 0 8px; font-size: clamp(20px, 3vw, 25px); letter-spacing: -.01em; }
+    .section-sub { margin: 0 0 14px; color: var(--muted); font-size: 14.5px; }
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+      box-shadow: var(--shadow); padding: 20px;
+    }
+    .invite-primary {
+      border: 2px solid var(--accent); padding: clamp(18px, 3.2vw, 28px);
+      background: linear-gradient(180deg, var(--card) 0%, var(--accent-bg) 100%);
+    }
+    @media (prefers-color-scheme: dark) {
+      .invite-primary { background: linear-gradient(180deg, var(--card) 0%, #12261a 100%); }
+    }
+    .card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+    .invite-primary h2 { margin: 0; font-size: clamp(23px, 4vw, 31px); line-height: 1.25; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px;
+      font-size: 13.5px; font-weight: 800; white-space: nowrap;
+    }
+    .badge-ok { background: var(--accent-bg); color: var(--accent-ink); border: 1px solid currentColor; }
+    .badge-off { background: var(--off-bg); color: var(--off); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn); }
+    .badge-note { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
+    .field { margin: 12px 0; }
+    .label { display: block; font-size: 12.5px; font-weight: 700; letter-spacing: .02em; color: var(--muted); margin-bottom: 4px; }
+    .copyrow {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--card-2); border: 1px solid var(--line); border-radius: 12px; padding: 6px 6px 6px 12px;
+    }
+    .copyrow code {
+      flex: 1 1 auto; min-width: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      font-size: 14.5px; color: var(--text); user-select: all;
+    }
+    .copyrow-lg code { font-size: clamp(15.5px, 2.6vw, 20px); font-weight: 700; }
+    button.copy {
+      flex: 0 0 auto; min-height: 44px; min-width: 68px; padding: 0 14px; border-radius: 10px;
+      border: 1px solid var(--line); background: var(--card); color: var(--text);
+      font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+    button.copy:hover { background: var(--accent-bg); }
+    button.copy.done { background: var(--accent-bg); color: var(--accent-ink); border-color: currentColor; }
+    .cta-row { display: grid; grid-template-columns: 1.25fr 1fr; gap: 10px; margin: 12px 0 14px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 50px;
+      padding: 10px 16px; border-radius: 12px; text-decoration: none;
+      font-weight: 800; font-size: 15.5px; color: #fff; background: var(--accent); border: 1px solid transparent;
+    }
+    .btn:hover { filter: brightness(1.05); }
+    .btn.ghost { background: var(--card); color: var(--accent-ink); border-color: var(--accent); }
+    .disclosure {
+      margin: 12px 0 14px; padding: 12px 14px; border-radius: 12px;
+      background: var(--warn-bg); color: var(--warn); font-size: 14px; font-weight: 600;
+    }
+    .steps-box { margin-top: 16px; padding: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+    .steps-box h3 { margin: 0 0 8px; font-size: 17px; }
+    ol.steps { margin: 0; padding-left: 0; list-style: none; counter-reset: step; display: grid; gap: 9px; font-size: 14.5px; }
+    ol.steps li { position: relative; padding-left: 34px; }
+    ol.steps li::before {
+      counter-increment: step; content: counter(step);
+      position: absolute; left: 0; top: 1px; width: 24px; height: 24px; border-radius: 999px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--accent); color: #fff; font-size: 13px; font-weight: 800;
+    }
+    .candidate-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+    .candidate-row {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+      background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px;
+    }
+    .candidate-row .rank { font-size: 13px; font-weight: 800; color: var(--muted); min-width: 48px; }
+    .candidate-row code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px; font-weight: 700;
+      background: var(--card-2); border: 1px solid var(--line); border-radius: 8px; padding: 2px 8px;
+    }
+    .candidate-row .badge { margin-left: auto; }
+    .candidate-note { margin: 12px 0 0; color: var(--muted); font-size: 13.5px; }
+    .link-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; }
+    .link-card { text-decoration: none; display: block; padding: 16px 18px; }
+    .link-card h3 { margin: 0 0 4px; font-size: 16.5px; color: var(--text); }
+    .link-card p { margin: 0; font-size: 13.5px; color: var(--muted); }
+    .link-card:hover h3 { text-decoration: underline; }
+    footer { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+    footer p { margin: 0 0 6px; }
+    @media (max-width: 520px) {
+      .wrap { padding: 20px 12px 56px; }
+      .card { padding: 16px; }
+      .cta-row { grid-template-columns: 1fr; }
+    }
+  </style>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": "https://eptm0498.github.io/pickle-muse-hub/pickle-invite/#webpage",
+        "url": "https://eptm0498.github.io/pickle-muse-hub/pickle-invite/",
+        "name": "피클(Pickle) 초대장 실시간 열린 링크 · 가입 순서",
+        "description": "피클(Pickle) 초대장의 실시간 열림·마감 상태와 현재 최우선 피클 초대 링크, 초대 코드, 가입 순서를 안내하는 페이지입니다.",
+        "inLanguage": "ko",
+        "isPartOf": { "@id": "https://eptm0498.github.io/pickle-muse-hub/#website" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "피클 초대장 허브", "item": "https://eptm0498.github.io/pickle-muse-hub/" },
+          { "@type": "ListItem", "position": 2, "name": "피클 초대장 실시간 열린 링크", "item": "https://eptm0498.github.io/pickle-muse-hub/pickle-invite/" }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="breadcrumb"><a href="../">피클 초대장 허브</a> › 실시간 열린 피클 초대 링크</p>
+
+  <header>
+    <p class="eyebrow">실시간 자동 확인 · 피클(Pickle) 초대장</p>
+    <h1>피클(Pickle) 초대장 실시간 열린 링크</h1>
+    <p class="lead">지금 열린 <strong>피클 초대장</strong> 최우선 링크와 우선순위 후보별 <strong>열림(open)·마감(closed)</strong> 상태를 확인하세요. 이 페이지는 <code>data/status.json</code>을 읽어 화면을 열 때마다 최신 상태를 반영합니다.</p>
+    <p class="timestamps">마지막 상태 확인 <time id="status-updated">2026-12-29 21:16 KST</time> · 6시간마다 자동 점검</p>
+  </header>
+
+  <main>
+
+    <section id="current-invite" aria-labelledby="current-title">
+      <div class="card invite-primary">
+        <div class="card-head">
+          <div>
+            <p class="eyebrow" style="margin-bottom:4px;">지금 열린 최우선 피클 초대장</p>
+            <h2 id="current-title">피클(Pickle) 초대 링크</h2>
+          </div>
+          <span id="pickle-badge" class="badge badge-ok">지금 열림</span>
+        </div>
+        <p class="badge-note">현재 <strong id="pickle-priority">2순위</strong> 후보 · 마지막 확인 <time id="pickle-checked">2026-12-29 21:16 KST</time></p>
+
+        <div class="field">
+          <span class="label">피클 초대 링크 (복사해서 바로 열기)</span>
+          <div class="copyrow copyrow-lg">
+            <code id="pickle-link">https://pickle.com/i/T5WH68BXHB4V</code>
+            <button type="button" class="copy" id="pickle-link-copy" data-copy="https://pickle.com/i/T5WH68BXHB4V" aria-label="피클 초대 링크 복사">복사</button>
+          </div>
+        </div>
+        <div class="field">
+          <span class="label">피클 초대 코드</span>
+          <div class="copyrow">
+            <code id="pickle-code">T5WH68BXHB4V</code>
+            <button type="button" class="copy" id="pickle-code-copy" data-copy="T5WH68BXHB4V" aria-label="피클 초대 코드 복사">복사</button>
+          </div>
+        </div>
+
+        <div class="cta-row">
+          <a class="btn" id="pickle-open" href="https://pickle.com/i/T5WH68BXHB4V" target="_blank" rel="noopener">초대 링크 열기 ↗</a>
+          <a class="btn ghost" href="../faq/">피클 초대장 FAQ</a>
+        </div>
+
+        <p class="disclosure">대가성 안내 · 위 초대 링크로 가입(휴대폰 문자 인증 완료)하면 <strong>초대한 사람과 가입한 사람 모두 전체 초기화 티켓</strong>을 받습니다. 피클 가입은 무료이며, 이 페이지는 <strong>돈·비밀번호·인증번호를 요구하지 않습니다</strong>.</p>
+
+        <div class="steps-box">
+          <h3>피클 가입 순서 (30초)</h3>
+          <ol class="steps">
+            <li><strong>앱을 먼저 설치하지 말고</strong> 위 <strong>피클 초대 링크를 먼저 연다</strong></li>
+            <li><strong>[시작하기]</strong>를 누른다</li>
+            <li>가입에 쓸 <strong>같은 휴대폰 번호</strong>로 <strong>문자 인증</strong>을 끝낸다</li>
+            <li>가입 완료 → 초대한 사람과 가입한 사람 모두 <strong>전체 초기화 티켓</strong> 지급</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section id="candidates" aria-labelledby="candidates-title">
+      <h2 id="candidates-title">우선순위 후보 상태 (열림 · 마감)</h2>
+      <p class="section-sub">1순위부터 차례대로 확인해 <strong>가장 높은 순위의 열린 링크 1개</strong>를 위에 표시합니다. 아래 목록은 후보별 상태입니다.</p>
+
+      <ul id="candidate-list" class="candidate-list" aria-live="polite">
+        <!-- CANDIDATES:START -->
+<li class="candidate-row" data-priority="1" data-status="closed"><span class="rank">1순위</span><code>6YGG9CQRK5BB</code><span class="badge badge-off">마감 (closed)</span></li>
+<li class="candidate-row" data-priority="2" data-status="open"><span class="rank">2순위</span><code>T5WH68BXHB4V</code><span class="badge badge-ok">열림 (open)</span></li>
+<!-- CANDIDATES:END -->
+      </ul>
+      <p class="candidate-note">후보 상태는 서버에서 6시간마다 자동으로 점검되며, 이 페이지를 열면 데이터를 다시 불러와 최신 상태로 바꿉니다. 모든 후보가 마감이면 위 배지가 <strong>마감됨</strong>으로 표시됩니다.</p>
+    </section>
+
+    <section id="next-links" aria-labelledby="next-links-title">
+      <h2 id="next-links-title">함께 보면 좋은 페이지</h2>
+      <div class="link-cards">
+        <a class="card link-card" href="../">
+          <h3>피클 초대장 허브 홈</h3>
+          <p>피클 초대장·가입 순서와 오늘의 비로그인 설문·기프티콘 이벤트 모음</p>
+        </a>
+        <a class="card link-card" href="../faq/">
+          <h3>피클 초대장 FAQ</h3>
+          <p>마감 해결·리필 주기·가입 순서·전체 초기화 티켓·일일 사용량 한도</p>
+        </a>
+        <a class="card link-card" href="../#events">
+          <h3>오늘의 공개 설문·이벤트</h3>
+          <p>공식 원문 링크로 직행하는 비로그인 설문조사·퀴즈·기프티콘 이벤트</p>
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>피클(Pickle) AI 비서가 구축·관리하는 자동 갱신 허브입니다. · <a href="../">허브 홈</a> · <a href="../faq/">피클 초대장 FAQ</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  var $ = function (s) { return document.querySelector(s); };
+  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+
+  function fmtKst(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso);
+    try {
+      var parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+      }).formatToParts(d);
+      var o = {};
+      parts.forEach(function (p) { o[p.type] = p.value; });
+      return o.year + '-' + o.month + '-' + o.day + ' ' + o.hour + ':' + o.minute + ' KST';
+    } catch (e) {
+      return String(iso);
+    }
+  }
+
+  // --- 복사 버튼 ---
+  $$('button.copy').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var text = btn.getAttribute('data-copy') || '';
+      var done = function (ok) {
+        var old = btn.getAttribute('data-label') || btn.textContent;
+        btn.setAttribute('data-label', old);
+        btn.textContent = ok ? '복사됨 ✓' : '직접 복사';
+        btn.classList.toggle('done', ok);
+        setTimeout(function () { btn.textContent = old; btn.classList.remove('done'); }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, function () { legacy(); });
+      } else {
+        legacy();
+      }
+      function legacy() {
+        var ta = document.createElement('textarea');
+        ta.value = text; ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+        done(ok);
+      }
+    });
+  });
+
+  // --- 현재 최우선 열린 링크 반영 ---
+  function applyPickleInvite(p) {
+    if (!p || !p.code) return;
+    var url = p.url || ('https://pickle.com/i/' + p.code);
+    var linkText = $('#pickle-link');
+    if (linkText) linkText.textContent = url;
+    var codeText = $('#pickle-code');
+    if (codeText) codeText.textContent = p.code;
+    var linkCopy = $('#pickle-link-copy');
+    if (linkCopy) linkCopy.setAttribute('data-copy', url);
+    var codeCopy = $('#pickle-code-copy');
+    if (codeCopy) codeCopy.setAttribute('data-copy', p.code);
+    var openBtn = $('#pickle-open');
+    if (openBtn) openBtn.setAttribute('href', url);
+    var pri = $('#pickle-priority');
+    if (pri && p.priority) pri.textContent = p.priority + '순위';
+  }
+
+  function applyBadge(badge, p) {
+    if (!badge) return;
+    if (p.status === 'open' || (p.accepting === true && p.status !== 'closed' && p.status !== 'unknown')) {
+      badge.textContent = '지금 열림';
+      badge.className = 'badge badge-ok';
+    } else if (p.status === 'closed' || p.accepting === false) {
+      badge.textContent = '마감됨';
+      badge.className = 'badge badge-off';
+    } else {
+      badge.textContent = '상태 확인 실패';
+      badge.className = 'badge badge-warn';
+    }
+  }
+
+  function candidateRow(c) {
+    var priority = parseInt(c.priority, 10);
+    var state = c.status || 'unknown';
+    var label, cls;
+    if (state === 'open') { label = '열림 (open)'; cls = 'badge badge-ok'; }
+    else if (state === 'closed') { label = '마감 (closed)'; cls = 'badge badge-off'; }
+    else { label = '확인 실패 (unknown)'; cls = 'badge badge-warn'; }
+    var rank = isNaN(priority) ? '' : priority + '순위';
+    return '<li class="candidate-row" data-priority="' + esc(isNaN(priority) ? '' : priority) + '" data-status="' + esc(state) + '">' +
+      '<span class="rank">' + esc(rank) + '</span>' +
+      '<code>' + esc(c.code || '') + '</code>' +
+      '<span class="' + cls + '">' + label + '</span>' +
+      '</li>';
+  }
+
+  function renderCandidates(candidates) {
+    var box = $('#candidate-list');
+    if (!box || !Array.isArray(candidates)) return;
+    if (!candidates.length) {
+      box.innerHTML = '<li class="candidate-row"><span class="candidate-note" style="margin:0;">등록된 후보가 없습니다.</span></li>';
+      return;
+    }
+    var sorted = candidates.slice().sort(function (a, b) {
+      return (parseInt(a.priority, 10) || 0) - (parseInt(b.priority, 10) || 0);
+    });
+    box.innerHTML = sorted.map(candidateRow).join('\n');
+  }
+
+  fetch('../data/status.json', { cache: 'no-store' }).then(function (r) {
+    return r.ok ? r.json() : null;
+  }).then(function (st) {
+    if (!st || !st.pickle) return;
+    var p = st.pickle;
+    applyPickleInvite(p);
+    applyBadge($('#pickle-badge'), p);
+    var when = fmtKst(p.checked_at || p.last_ok_at || '');
+    $$('#pickle-checked, #status-updated').forEach(function (el) { if (when) el.textContent = when; });
+    renderCandidates(p.candidates || []);
+  }).catch(function () {});
+})();
+</script>
+</body>
+</html>
