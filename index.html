@@ -241,19 +241,19 @@
           <div class="field">
             <span class="label">초대 링크</span>
             <div class="copyrow">
-              <code>https://pickle.com/i/T5WH68BXHB4V</code>
-              <button type="button" class="copy" data-copy="https://pickle.com/i/T5WH68BXHB4V" aria-label="피클 초대 링크 복사">복사</button>
+              <code id="pickle-link">https://pickle.com/i/T5WH68BXHB4V</code>
+              <button type="button" class="copy" id="pickle-link-copy" data-copy="https://pickle.com/i/T5WH68BXHB4V" aria-label="피클 초대 링크 복사">복사</button>
             </div>
           </div>
           <div class="field">
             <span class="label">초대 코드</span>
             <div class="copyrow">
-              <code>T5WH68BXHB4V</code>
-              <button type="button" class="copy" data-copy="T5WH68BXHB4V" aria-label="피클 초대 코드 복사">복사</button>
+              <code id="pickle-code">T5WH68BXHB4V</code>
+              <button type="button" class="copy" id="pickle-code-copy" data-copy="T5WH68BXHB4V" aria-label="피클 초대 코드 복사">복사</button>
             </div>
           </div>
 
-          <a class="btn" href="https://pickle.com/i/T5WH68BXHB4V" target="_blank" rel="noopener">초대 링크 열기</a>
+          <a class="btn" id="pickle-open" href="https://pickle.com/i/T5WH68BXHB4V" target="_blank" rel="noopener">초대 링크 열기</a>
 
           <h4>가입 순서</h4>
           <ol class="steps">
@@ -413,12 +413,28 @@
     });
   });
 
-  // --- 초대장 상태 배지 (data/status.json) ---
+  // --- 초대장 상태 배지 + 현재 최우선 열린 링크 반영 (data/status.json) ---
+  function applyPickleInvite(p) {
+    if (!p || !p.code) return;
+    var url = p.url || ('https://pickle.com/i/' + p.code);
+    var linkText = $('#pickle-link');
+    if (linkText) linkText.textContent = url;
+    var codeText = $('#pickle-code');
+    if (codeText) codeText.textContent = p.code;
+    var linkCopy = $('#pickle-link-copy');
+    if (linkCopy) linkCopy.setAttribute('data-copy', url);
+    var codeCopy = $('#pickle-code-copy');
+    if (codeCopy) codeCopy.setAttribute('data-copy', p.code);
+    var openBtn = $('#pickle-open');
+    if (openBtn) openBtn.setAttribute('href', url);
+  }
+
   fetch('data/status.json', { cache: 'no-store' }).then(function (r) {
     return r.ok ? r.json() : null;
   }).then(function (st) {
     if (!st || !st.pickle) return;
     var p = st.pickle;
+    applyPickleInvite(p);
     var badge = $('#pickle-badge');
     var when = fmtKst(p.checked_at || p.last_ok_at || '');
     $$('#pickle-checked, #status-updated').forEach(function (el) { if (when) el.textContent = when; });

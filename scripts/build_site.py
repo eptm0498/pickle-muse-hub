@@ -109,6 +109,47 @@ def render_event(ev: dict) -> str:
     )
 
 
+def sync_pickle_invite(html: str, p: dict) -> str:
+    """data/status.json 의 현재 최우선 열린 링크를 index.html 정적 기본값에도 반영한다."""
+    code = p.get("code")
+    if not code:
+        return html
+    url = str(p.get("url") or f"https://pickle.com/i/{code}")
+    code_h = escape(str(code), quote=True)
+    url_h = escape(url, quote=True)
+    html = re.sub(
+        r'(<code id="pickle-link">).*?(</code>)',
+        lambda m: m.group(1) + url_h + m.group(2),
+        html,
+        count=1,
+    )
+    html = re.sub(
+        r'(<code id="pickle-code">).*?(</code>)',
+        lambda m: m.group(1) + code_h + m.group(2),
+        html,
+        count=1,
+    )
+    html = re.sub(
+        r'(<button\b[^>]*\bid="pickle-link-copy"[^>]*\bdata-copy=")[^"]*(")',
+        lambda m: m.group(1) + url_h + m.group(2),
+        html,
+        count=1,
+    )
+    html = re.sub(
+        r'(<button\b[^>]*\bid="pickle-code-copy"[^>]*\bdata-copy=")[^"]*(")',
+        lambda m: m.group(1) + code_h + m.group(2),
+        html,
+        count=1,
+    )
+    html = re.sub(
+        r'(<a\b[^>]*\bid="pickle-open"[^>]*\bhref=")[^"]*(")',
+        lambda m: m.group(1) + url_h + m.group(2),
+        html,
+        count=1,
+    )
+    return html
+
+
 def main() -> None:
     events_data = json.loads((ROOT / "data" / "events.json").read_text(encoding="utf-8"))
     events = events_data.get("events", [])
@@ -140,6 +181,8 @@ def main() -> None:
         html,
         count=1,
     )
+
+    html = sync_pickle_invite(html, p)
 
     checked = escape(fmt_kst(p.get("checked_at") or p.get("last_ok_at") or ""))
     for tid in ("pickle-checked", "status-updated"):

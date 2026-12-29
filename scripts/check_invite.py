@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""피클(Pickle) 초대장 상태만 확인해 data/status.json 을 갱신한다.
+"""피클(Pickle) 초대장 후보들의 상태를 우선순위대로 확인해 data/status.json 을 갱신한다.
 
-- 확인 대상: https://pickle.com/i/T5WH68BXHB4V
+- 우선순위 후보 목록(INVITE_CANDIDATES)을 1순위부터 차례대로 확인한다.
 - 읽는 값: HTTP 상태 코드와 초대 데이터의 accepting (true/false) 뿐.
 - 초대자 이름 등 다른 응답 필드와 개인정보는 저장하지 않는다.
+- 가장 높은 순위의 열린(accepting:true) 링크 1개를 현재 링크로 기록하고,
+  후보별 결과는 candidates 배열에 남긴다. 모두 마감이면 status 는 closed.
 - 외부 시크릿/토큰 없이 표준 라이브러리만으로 동작한다.
 """
 from __future__ import annotations
@@ -18,8 +20,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 STATUS_PATH = ROOT / "data" / "status.json"
 
-INVITE_URL = "https://pickle.com/i/T5WH68BXHB4V"
-INVITE_CODE = "T5WH68BXHB4V"
+INVITE_BASE = "https://pickle.com/i/"
+# 우선순위 순(1순위 → 3순위). 새 후보는 {"priority": N, "code": "..."} 한 줄만 추가하면 다음 점검부터 반영된다.
+INVITE_CANDIDATES = [
+    {"priority": 1, "code": "6YGG9CQRK5BB"},
+    {"priority": 2, "code": "T5WH68BXHB4V"},
+    # 3순위 자리 — 초대 코드를 받으면 아래 줄의 주석을 풀고 코드만 넣으면 된다.
+    # {"priority": 3, "code": "XXXXXXXXXXXX"},
+]
 MUSE_CODE = "OOCCS3"
 MUSE_JOIN = "https://muse.ai/join"
 
@@ -63,6 +71,33 @@ def parse_accepting(html: str) -> bool | None:
     return None
 
 
+def check_candidate(cand: dict) -> dict:
+    """후보 1개의 상태를 확인한다(개인정보 없이 priority·code·status·accepting·http_status 만)."""
+    code = str(cand["code"])
+    result: dict = {
+        "priority": cand["priority"],
+        "code": code,
+        "status": "unknown",
+        "accepting": None,
+        "http_status": None,
+    }
+    try:
+        http_status, html = fetch(INVITE_BASE + code)
+        result["http_status"] = http_status
+        accepting = parse_accepting(html)
+        if accepting is None:
+            print(
+                f"[{cand['priority']}순위] accepting 값을 찾지 못했습니다 (HTML 형식 변경 가능성)",
+                file=sys.stderr,
+            )
+        else:
+            result["accepting"] = accepting
+            result["status"] = "open" if accepting else "closed"
+    except Exception as exc:  # 네트워크 오류 등: unknown 으로 두고 다음 후보를 계속 확인
+        print(f"[{cand['priority']}순위] 초대장 상태 확인 실패: {exc}", file=sys.stderr)
+    return result
+
+
 def main() -> int:
     prev: dict = {}
     if STATUS_PATH.exists():
@@ -73,29 +108,36 @@ def main() -> int:
     prev_pickle = prev.get("pickle") if isinstance(prev, dict) else None
     prev_pickle = prev_pickle if isinstance(prev_pickle, dict) else {}
 
-    now = kst_now_iso()
-    pickle_status = {
-        "url": INVITE_URL,
-        "code": INVITE_CODE,
-        "accepting": prev_pickle.get("accepting"),
-        "http_status": prev_pickle.get("http_status"),
-        "checked_at": now,
-        "last_ok_at": prev_pickle.get("last_ok_at"),
-        "status": "unknown",
-    }
+    candidates = [
+        check_candidate(c)
+        for c in sorted(INVITE_CANDIDATES, key=lambda x: int(x["priority"]))
+    ]
+    if not candidates:
+        print("INVITE_CANDIDATES 가 비어 있습니다.", file=sys.stderr)
+        return 1
 
-    try:
-        http_status, html = fetch(INVITE_URL)
-        pickle_status["http_status"] = http_status
-        accepting = parse_accepting(html)
-        if accepting is None:
-            print("accepting 값을 찾지 못했습니다 (HTML 형식 변경 가능성)", file=sys.stderr)
-        else:
-            pickle_status["accepting"] = accepting
-            pickle_status["status"] = "open" if accepting else "closed"
-            pickle_status["last_ok_at"] = now
-    except Exception as exc:  # 네트워크 오류 등: 이전 확인값을 유지하고 unknown 표시
-        print(f"초대장 상태 확인 실패: {exc}", file=sys.stderr)
+    # 가장 높은 순위의 열린 링크 1개를 고른다.
+    selected = next((c for c in candidates if c["accepting"] is True), None)
+    if selected is not None:
+        state, accepting, chosen = "open", True, selected
+    elif all(c["accepting"] is False for c in candidates):
+        state, accepting, chosen = "closed", False, candidates[0]
+    else:  # 열린 후보가 없지만 확인 실패(unknown)가 섞여 있어 마감이라고 단정할 수 없음
+        state, accepting, chosen = "unknown", None, candidates[0]
+
+    now = kst_now_iso()
+    ok = state in ("open", "closed")
+    pickle_status = {
+        "url": INVITE_BASE + chosen["code"],
+        "code": chosen["code"],
+        "accepting": accepting,
+        "http_status": chosen["http_status"],
+        "checked_at": now,
+        "last_ok_at": now if ok else prev_pickle.get("last_ok_at"),
+        "status": state,
+        "priority": chosen["priority"],
+        "candidates": candidates,
+    }
 
     out = {
         "pickle": pickle_status,
@@ -107,9 +149,17 @@ def main() -> int:
     if text != old_text:
         STATUS_PATH.parent.mkdir(parents=True, exist_ok=True)
         STATUS_PATH.write_text(text, encoding="utf-8")
-        print("data/status.json updated:", pickle_status["status"])
+        print(
+            "data/status.json updated:",
+            state,
+            f"(priority {chosen['priority']}, {chosen['code']})",
+        )
     else:
-        print("data/status.json unchanged:", pickle_status["status"])
+        print(
+            "data/status.json unchanged:",
+            state,
+            f"(priority {chosen['priority']}, {chosen['code']})",
+        )
     return 0
 
 

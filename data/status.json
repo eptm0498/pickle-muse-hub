@@ -4,9 +4,26 @@
     "code": "T5WH68BXHB4V",
     "accepting": true,
     "http_status": 200,
-    "checked_at": "2026-12-29T21:11:31+09:00",
-    "last_ok_at": "2026-12-29T21:11:31+09:00",
-    "status": "open"
+    "checked_at": "2026-12-29T21:16:09+09:00",
+    "last_ok_at": "2026-12-29T21:16:09+09:00",
+    "status": "open",
+    "priority": 2,
+    "candidates": [
+      {
+        "priority": 1,
+        "code": "6YGG9CQRK5BB",
+        "status": "closed",
+        "accepting": false,
+        "http_status": 200
+      },
+      {
+        "priority": 2,
+        "code": "T5WH68BXHB4V",
+        "status": "open",
+        "accepting": true,
+        "http_status": 200
+      }
+    ]
   },
   "muse": {
     "code": "OOCCS3",
