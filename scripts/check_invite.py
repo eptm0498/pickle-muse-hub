@@ -32,8 +32,7 @@ INVITE_BASE = "https://pickle.com/i/"
 INVITE_CANDIDATES = [
     {"priority": 1, "code": "6YGG9CQRK5BB"},
     {"priority": 2, "code": "T5WH68BXHB4V"},
-    # 3순위 자리 — 초대 코드를 받으면 아래 줄의 주석을 풀고 코드만 넣으면 된다.
-    # {"priority": 3, "code": "XXXXXXXXXXXX"},
+    {"priority": 3, "code": "VVN9DTWKS32F"},
 ]
 MUSE_CODE = "OOCCS3"
 MUSE_JOIN = "https://muse.ai/join"
