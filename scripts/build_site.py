@@ -35,12 +35,33 @@ FAQ_LASTMOD = "2026-12-29"
 DEFAULT_PICKLE_CODE = "T5WH68BXHB4V"
 DEFAULT_MUSE_CODE = "OOCCS3"
 DEFAULT_MUSE_URL = "https://muse.ai/join"
+DEFAULT_MUSE_LINKS = [
+    {"slot": 1, "label": "뮤즈 초대 코드 1", "code": "OOCCS3", "join_url": DEFAULT_MUSE_URL},
+    {"slot": 2, "label": "뮤즈 초대 코드 2", "code": "OMCAIU", "join_url": DEFAULT_MUSE_URL},
+]
 DEFAULT_BIRD_CODE = "BIRD-JMCYVJDX"
 DEFAULT_KEYRING_CODE = "A3B5ZTA9"
 DEFAULT_KEYRING_URL = (
     "https://keyringapp.ai/invite?i=A3B5ZTA9"
     "&share_id=dbe50583-51d5-44b2-a376-5b0d6e60ad9d&share_channel=copy"
 )
+DEFAULT_KEYRING_LINKS = [
+    {
+        "slot": 1,
+        "label": "키링 초대 링크 1",
+        "code": "A3B5ZTA9",
+        "url": DEFAULT_KEYRING_URL,
+    },
+    {
+        "slot": 2,
+        "label": "키링 초대 링크 2",
+        "code": "P2FW9DYP",
+        "url": (
+            "https://keyringapp.ai/invite?i=P2FW9DYP"
+            "&share_id=933c6e15-a7a0-4cc4-8229-f860332f8d3d&share_channel=copy"
+        ),
+    },
+]
 
 
 def fmt_kst(iso: str) -> str:
@@ -255,28 +276,43 @@ def keyring_badge(page_ok) -> tuple[str, str]:
     return "상태 미확인", "badge badge-muse"
 
 
-def apply_keyring_to_page(html: str, k: dict) -> str:
-    """보조 섹션의 키링(Keyring) 초대 링크 배지·확인 시각을 data/status.json 기준으로 동기화한다."""
-    if not isinstance(k, dict) or not k.get("code"):
-        return html
-    badge_text, badge_cls = keyring_badge(k.get("page_ok"))
-    html = re.sub(
-        r'<span id="keyring-badge"[^>]*>.*?</span>',
-        f'<span id="keyring-badge" class="{badge_cls}">{badge_text}</span>',
-        html,
-        count=1,
-    )
-    checked = escape(fmt_kst(k.get("checked_at") or k.get("last_ok_at") or ""))
-    html = re.sub(
-        r'(<time id="keyring-checked">).*?(</time>)',
-        lambda m: m.group(1) + checked + m.group(2),
-        html,
-        count=1,
-    )
+def apply_keyring_to_page(html: str, k: dict, links: list | None = None) -> str:
+    """보조 섹션의 키링(Keyring) 초대 링크 2개 배지·확인 시각을 data/status.json 기준으로 동기화한다.
+
+    첫 번째 링크는 기존 id(keyring-badge/keyring-checked), 두 번째 링크는
+    keyring2-badge/keyring2-checked 를 쓴다.
+    """
+    items: list = []
+    if isinstance(links, list) and links:
+        items = [x for x in links if isinstance(x, dict) and x.get("code")]
+    elif isinstance(k, dict) and k.get("code"):
+        items = [k]
+    for idx, link in enumerate(items):
+        suffix = "" if idx == 0 else str(idx + 1)
+        badge_text, badge_cls = keyring_badge(link.get("page_ok"))
+        html = re.sub(
+            rf'<span id="keyring{suffix}-badge"[^>]*>.*?</span>',
+            f'<span id="keyring{suffix}-badge" class="{badge_cls}">{badge_text}</span>',
+            html,
+            count=1,
+        )
+        checked = escape(fmt_kst(link.get("checked_at") or link.get("last_ok_at") or ""))
+        html = re.sub(
+            rf'(<time id="keyring{suffix}-checked">).*?(</time>)',
+            lambda m: m.group(1) + checked + m.group(2),
+            html,
+            count=1,
+        )
     return html
 
 
-def apply_status_to_page(html: str, p: dict, bird: dict | None = None, keyring: dict | None = None) -> str:
+def apply_status_to_page(
+    html: str,
+    p: dict,
+    bird: dict | None = None,
+    keyring: dict | None = None,
+    keyring_links: list | None = None,
+) -> str:
     """초대장 상태 배지·확인 시각·현재 링크·후보 목록을 data/status.json 기준으로 동기화한다."""
     state = str(p.get("status", "unknown"))
     badge_text, badge_cls = status_badge(state)
@@ -320,7 +356,7 @@ def apply_status_to_page(html: str, p: dict, bird: dict | None = None, keyring: 
             flags=re.S,
         )
     html = apply_bird_to_page(html, bird or {})
-    html = apply_keyring_to_page(html, keyring or {})
+    html = apply_keyring_to_page(html, keyring or {}, keyring_links)
     return html
 
 
@@ -365,6 +401,20 @@ def render_llms(status_data: dict, events_data: dict) -> str:
 
     muse_code = str(m.get("code") or DEFAULT_MUSE_CODE)
     muse_url = str(m.get("join_url") or DEFAULT_MUSE_URL)
+    muse_links: list[dict] = []
+    if isinstance(m.get("links"), list):
+        for i, mm in enumerate(m["links"], start=1):
+            if isinstance(mm, dict) and mm.get("code"):
+                muse_links.append(
+                    {
+                        "slot": mm.get("slot") or i,
+                        "label": str(mm.get("label") or f"뮤즈 초대 코드 {i}"),
+                        "code": str(mm["code"]),
+                        "join_url": str(mm.get("join_url") or muse_url),
+                    }
+                )
+    if not muse_links:
+        muse_links = [dict(x) for x in DEFAULT_MUSE_LINKS]
 
     bird_code = str(b.get("code") or DEFAULT_BIRD_CODE)
     bird_url = str(b.get("url") or f"https://bird.naver.com/invite/{bird_code}")
@@ -373,14 +423,66 @@ def render_llms(status_data: dict, events_data: dict) -> str:
 
     keyring_code = str(k.get("code") or DEFAULT_KEYRING_CODE)
     keyring_url = str(k.get("url") or DEFAULT_KEYRING_URL)
-    keyring_page_ok = k.get("page_ok")
     keyring_checked = fmt_kst(k.get("checked_at") or k.get("last_ok_at") or "") or "정보 없음"
-    if keyring_page_ok is True:
-        keyring_page_label = "초대장 페이지 열림"
-    elif keyring_page_ok is False:
-        keyring_page_label = "페이지 확인 실패"
-    else:
-        keyring_page_label = "상태 미확인"
+
+    def _keyring_page_label(page_ok) -> str:
+        if page_ok is True:
+            return "초대장 페이지 열림"
+        if page_ok is False:
+            return "페이지 확인 실패"
+        return "상태 미확인"
+
+    keyring_page_label = _keyring_page_label(k.get("page_ok"))
+    keyring_links: list[dict] = []
+    if isinstance(status_data.get("keyring_links"), list):
+        for i, kk in enumerate(status_data["keyring_links"], start=1):
+            if not isinstance(kk, dict) or not kk.get("code"):
+                continue
+            keyring_links.append(
+                {
+                    "slot": kk.get("slot") or i,
+                    "label": str(kk.get("label") or f"키링 초대 링크 {i}"),
+                    "code": str(kk["code"]),
+                    "url": str(kk.get("url") or DEFAULT_KEYRING_URL),
+                    "page_label": _keyring_page_label(kk.get("page_ok")),
+                    "checked": fmt_kst(kk.get("checked_at") or kk.get("last_ok_at") or "")
+                    or "정보 없음",
+                }
+            )
+    if not keyring_links:
+        base = (
+            [dict(x) for x in DEFAULT_KEYRING_LINKS]
+            if not k.get("code")
+            else [{"slot": 1, "label": "키링 초대 링크 1", "code": keyring_code, "url": keyring_url}]
+        )
+        keyring_links = [
+            {
+                "slot": x.get("slot"),
+                "label": x.get("label"),
+                "code": x.get("code"),
+                "url": x.get("url"),
+                "page_label": keyring_page_label,
+                "checked": keyring_checked,
+            }
+            for x in base
+        ]
+
+    muse_summary_lines = [
+        f"- 보조 {ml['label']}: `{ml['code']}` — 가입 링크 {ml['join_url']}"
+        for ml in muse_links
+    ]
+    muse_detail_lines = [
+        f"- {ml['label']}: `{ml['code']}` — 가입 링크 {ml['join_url']} · 가입 후 48시간 이내 설정에서 입력하면 양쪽 모두 Muse 토큰 10억 개"
+        for ml in muse_links
+    ]
+    keyring_summary_lines = [
+        f"- 보조 {kl['label']}: {kl['url']} — 초대 코드 `{kl['code']}` · {kl['page_label']} (잔여 수량은 휴대폰 번호 입력 후 확인)"
+        for kl in keyring_links
+    ]
+    keyring_detail_lines = [
+        f"- {kl['label']}: {kl['url']} — 초대 코드 `{kl['code']}` · {kl['page_label']} · 마지막 확인 {kl['checked']} · 잔여 수량은 휴대폰 번호 입력 후에만 확인되며, 가입 완료 시 양측에 혜택이 제공될 수 있음"
+        for kl in keyring_links
+    ]
 
     events = events_data.get("events") if isinstance(events_data.get("events"), list) else []
     ev_count = len(events)
@@ -397,9 +499,9 @@ def render_llms(status_data: dict, events_data: dict) -> str:
         f"- 현재 열린 피클 초대 링크: {url}",
         f"- 피클 초대 코드: `{code}` ({priority_text})",
         f"- 피클 초대 상태: {llms_state_label(state)} · 마지막 확인 {checked}",
-        f"- 보조 뮤즈 초대 코드: `{muse_code}` — 가입 링크 {muse_url}",
+        *muse_summary_lines,
         f"- 보조 네이버 버드 초대 링크: {bird_url} — 코드 `{bird_code}` · {llms_state_label(bird_state)}",
-        f"- 보조 키링(Keyring) 초대 링크: {keyring_url} — 초대 코드 `{keyring_code}` · {keyring_page_label} (잔여 수량은 휴대폰 번호 입력 후 확인)",
+        *keyring_summary_lines,
         "",
         "## 피클(Pickle) 초대 링크 — 1순위 자동 선택",
         f"- 현재 열린 링크: {url}",
@@ -413,12 +515,12 @@ def render_llms(status_data: dict, events_data: dict) -> str:
         "- 가입 순서: 앱을 먼저 설치하지 말고 초대 링크를 먼저 연다 → [시작하기] → 가입에 쓸 같은 휴대폰 번호로 문자 인증 → 가입 완료. 초대한 사람과 가입한 사람 모두 전체 초기화 티켓을 받습니다.",
         "",
         "## 보조 초대 코드",
-        f"- 뮤즈(Muse) 초대 코드: `{muse_code}` — 가입 링크 {muse_url} · 가입 후 48시간 이내 설정에서 입력하면 양쪽 모두 Muse 토큰 10억 개",
+        *muse_detail_lines,
         f"- 네이버 버드(Bird) 초대 링크: {bird_url} — 코드 `{bird_code}` · 상태 {llms_state_label(bird_state)} · 마지막 확인 {bird_checked}",
-        f"- 키링(Keyring) 초대 링크: {keyring_url} — 초대 코드 `{keyring_code}` · {keyring_page_label} · 마지막 확인 {keyring_checked} · 잔여 수량은 휴대폰 번호 입력 후에만 확인되며, 가입 완료 시 양측에 혜택이 제공될 수 있음",
+        *keyring_detail_lines,
         "",
         "## 실시간 JSON API · 데이터",
-        f"- [초대장 상태 data/status.json]({SITE_URL}data/status.json): 6시간마다 자동 갱신되는 피클·버드 열림 상태와 키링 페이지 상태 (pickle.code·url·status·priority·candidates, muse, bird, keyring)",
+        f"- [초대장 상태 data/status.json]({SITE_URL}data/status.json): 6시간마다 자동 갱신되는 피클·버드 열림 상태와 키링 페이지 상태 (pickle.code·url·status·priority·candidates, muse.links, bird, keyring·keyring_links)",
         f"- [무료 설문·퀴즈 목록 data/events.json]({SITE_URL}data/events.json): 로그인 없이 참여 가능한 공개 이벤트 {ev_count}건 (기준 {ev_updated})",
         f"- [sitemap.xml]({SITE_URL}sitemap.xml)",
         f"- [RSS 2.0 feed.xml]({SITE_URL}feed.xml)",
@@ -526,6 +628,7 @@ def main() -> None:
     p = status_data.get("pickle", {}) or {}
     b = status_data.get("bird", {}) or {}
     k = status_data.get("keyring", {}) or {}
+    kl = status_data.get("keyring_links") if isinstance(status_data.get("keyring_links"), list) else None
     state = str(p.get("status", "unknown"))
 
     # 빌드 실패 대비: 직전 llms.txt 를 먼저 읽어 둔다.
@@ -562,7 +665,7 @@ def main() -> None:
             count=1,
             flags=re.S,
         )
-        html = apply_status_to_page(html, p, b, k)
+        html = apply_status_to_page(html, p, b, k, kl)
         html = sync_jsonld_invite(html, p)
         html = re.sub(
             r'(<time id="events-updated">).*?(</time>)',

@@ -8,9 +8,10 @@
   후보별 결과는 candidates 배열에 남긴다. 모두 마감이면 status 는 closed.
 - 보조 섹션의 네이버 버드(Bird) 초대 링크는 별도로 가볍게 확인해 bird 필드에 남긴다.
   버드 확인이 실패해도 pickle·muse 기록과 스크립트 종료 코드에는 영향을 주지 않는다.
-- 보조 섹션의 키링(Keyring) 초대 링크는 초대장 페이지가 열리는지(HTTP 200 + 초대장 문구)만
-  가볍게 확인해 keyring 필드에 남긴다. 잔여 수량은 휴대폰 번호를 보내야만(가입 API 호출)
-  판별되므로 이 점검은 번호를 보내지 않고 status 를 항상 "unknown" 으로 둔다(오탐 closed 방지).
+- 보조 섹션의 키링(Keyring) 초대 링크 2개는 각각 초대장 페이지가 열리는지(HTTP 200 + 초대장 문구)만
+  가볍게 확인해 keyring_links 배열(1호·2호)에 남기고, 기존 호환용 keyring 필드에는 1호 결과를 둔다.
+  잔여 수량은 휴대폰 번호를 보내야만(가입 API 호출) 판별되므로 이 점검은 번호를 보내지 않고
+  status 를 항상 "unknown" 으로 둔다(오탐 closed 방지).
   키링 확인이 실패해도 pickle·muse·bird 기록과 종료 코드에는 영향을 주지 않는다.
 - 외부 시크릿/토큰 없이 표준 라이브러리만으로 동작한다.
 """
@@ -36,20 +37,41 @@ INVITE_CANDIDATES = [
 ]
 MUSE_CODE = "OOCCS3"
 MUSE_JOIN = "https://muse.ai/join"
+# 보조 섹션: 뮤즈(Muse) 초대 코드 2개(1호 OOCCS3, 2호 OMCAIU). 외부에는 중립 라벨만 쓴다.
+MUSE_CODES = [
+    {"slot": 1, "label": "뮤즈 초대 코드 1", "code": "OOCCS3"},
+    {"slot": 2, "label": "뮤즈 초대 코드 2", "code": "OMCAIU"},
+]
 
 # 보조 섹션: 네이버 버드(Bird) 초대 링크. 공개 JSON API의 usable 불리언만 읽는다.
 BIRD_CODE = "BIRD-JMCYVJDX"
 BIRD_URL = f"https://bird.naver.com/invite/{BIRD_CODE}"
 BIRD_API = f"https://bird.naver.com/api/invites/v1/{BIRD_CODE}"
 
-# 보조 섹션: 키링(Keyring) 초대 링크. 초대장 페이지 열림 여부만 확인한다.
+# 보조 섹션: 키링(Keyring) 초대 링크 2개. 각 초대장 페이지 열림 여부만 확인한다.
 # 잔여 수량은 번호를 넣고 POST /v1/invites/claim 을 호출한 뒤에야 알 수 있어(409 = 모두 사용됨)
 # 이 점검은 번호를 보내지 않으므로 status 는 항상 unknown 으로 둔다.
-KEYRING_CODE = "A3B5ZTA9"
-KEYRING_URL = (
-    "https://keyringapp.ai/invite?i=A3B5ZTA9"
-    "&share_id=dbe50583-51d5-44b2-a376-5b0d6e60ad9d&share_channel=copy"
-)
+# 순서(1호 → 2호)는 화면·llms.txt 표시 순서와 같다. 새 링크는 아래 배열에 한 줄 추가하면 된다.
+KEYRING_INVITES = [
+    {
+        "slot": 1,
+        "label": "키링 초대 링크 1",
+        "code": "A3B5ZTA9",
+        "url": (
+            "https://keyringapp.ai/invite?i=A3B5ZTA9"
+            "&share_id=dbe50583-51d5-44b2-a376-5b0d6e60ad9d&share_channel=copy"
+        ),
+    },
+    {
+        "slot": 2,
+        "label": "키링 초대 링크 2",
+        "code": "P2FW9DYP",
+        "url": (
+            "https://keyringapp.ai/invite?i=P2FW9DYP"
+            "&share_id=933c6e15-a7a0-4cc4-8229-f860332f8d3d&share_channel=copy"
+        ),
+    },
+]
 
 KST = timezone(timedelta(hours=9))
 
@@ -165,8 +187,8 @@ def check_bird(prev_bird: dict) -> dict:
     return result
 
 
-def check_keyring(prev_keyring: dict) -> dict:
-    """키링(Keyring) 초대 링크의 초대장 페이지 열림 여부만 확인한다.
+def check_keyring_link(invite: dict, prev_link: dict) -> dict:
+    """키링(Keyring) 초대 링크 1개의 초대장 페이지 열림 여부만 확인한다.
 
     - 읽는 값: HTTP 상태 코드와 초대장 페이지의 정적 문구(키링 초대장이 / 시작하기) 뿐.
     - 초대자 이름 등 어떤 개인정보도 읽지도 저장하지도 않는다.
@@ -174,19 +196,22 @@ def check_keyring(prev_keyring: dict) -> dict:
       이 점검은 번호를 보내지 않는다. 판별 불가를 closed 로 오탐하지 않는다.
     - 어떤 실패가 나도 예외를 밖으로 던지지 않는다.
     """
-    prev_keyring = prev_keyring if isinstance(prev_keyring, dict) else {}
+    prev_link = prev_link if isinstance(prev_link, dict) else {}
     now = kst_now_iso()
+    label = str(invite.get("label") or f"키링 초대 링크 {invite.get('slot', '')}").strip()
     result: dict = {
-        "code": KEYRING_CODE,
-        "url": KEYRING_URL,
+        "slot": invite.get("slot"),
+        "label": label,
+        "code": invite["code"],
+        "url": invite["url"],
         "page_ok": None,
         "http_status": None,
         "status": "unknown",
         "checked_at": now,
-        "last_ok_at": prev_keyring.get("last_ok_at"),
+        "last_ok_at": prev_link.get("last_ok_at"),
     }
     try:
-        http_status, html = fetch(KEYRING_URL)
+        http_status, html = fetch(invite["url"])
         result["http_status"] = http_status
         page_ok = (http_status == 200) and ("키링 초대장이" in html) and ("시작하기" in html)
         result["page_ok"] = bool(page_ok)
@@ -194,12 +219,28 @@ def check_keyring(prev_keyring: dict) -> dict:
             result["last_ok_at"] = now
         else:
             print(
-                "[키링] 초대장 페이지는 응답했지만 기대한 초대장 문구를 찾지 못했습니다",
+                f"[{label}] 초대장 페이지는 응답했지만 기대한 초대장 문구를 찾지 못했습니다",
                 file=sys.stderr,
             )
     except Exception as exc:  # 봇 차단·네트워크 오류 등: 확인 불가로 두고 피클·뮤즈·버드 점검은 계속
-        print(f"[키링] 초대장 페이지 확인 실패: {exc}", file=sys.stderr)
+        print(f"[{label}] 초대장 페이지 확인 실패: {exc}", file=sys.stderr)
     return result
+
+
+def check_keyring(prev_keyring: dict, prev_links: list | None = None) -> list[dict]:
+    """키링(Keyring) 초대 링크 전체(1호·2호)를 확인해 결과 배열을 돌려준다."""
+    prev_keyring = prev_keyring if isinstance(prev_keyring, dict) else {}
+    prev_by_code: dict = {}
+    if isinstance(prev_links, list):
+        for link in prev_links:
+            if isinstance(link, dict) and link.get("code"):
+                prev_by_code[str(link["code"])] = link
+    if prev_keyring.get("code"):
+        prev_by_code.setdefault(str(prev_keyring["code"]), prev_keyring)
+    return [
+        check_keyring_link(invite, prev_by_code.get(str(invite["code"]), {}))
+        for invite in KEYRING_INVITES
+    ]
 
 
 def main() -> int:
@@ -243,11 +284,29 @@ def main() -> int:
         "candidates": candidates,
     }
 
+    keyring_links = check_keyring(
+        prev.get("keyring") if isinstance(prev, dict) else {},
+        prev.get("keyring_links") if isinstance(prev, dict) else None,
+    )
     out = {
         "pickle": pickle_status,
-        "muse": {"code": MUSE_CODE, "join_url": MUSE_JOIN},
+        "muse": {
+            "code": MUSE_CODE,
+            "join_url": MUSE_JOIN,
+            "links": [
+                {
+                    "slot": m["slot"],
+                    "label": m["label"],
+                    "code": m["code"],
+                    "join_url": MUSE_JOIN,
+                }
+                for m in MUSE_CODES
+            ],
+        },
         "bird": check_bird(prev.get("bird") if isinstance(prev, dict) else {}),
-        "keyring": check_keyring(prev.get("keyring") if isinstance(prev, dict) else {}),
+        # 호환: 기존 keyring 필드에는 1호(첫 링크) 결과를 그대로 둔다.
+        "keyring": keyring_links[0] if keyring_links else {},
+        "keyring_links": keyring_links,
     }
     text = json.dumps(out, ensure_ascii=False, indent=2) + "\n"
 

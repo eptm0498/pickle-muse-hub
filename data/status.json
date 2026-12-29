@@ -4,8 +4,8 @@
     "code": "T5WH68BXHB4V",
     "accepting": true,
     "http_status": 200,
-    "checked_at": "2026-12-29T22:34:44+09:00",
-    "last_ok_at": "2026-12-29T22:34:44+09:00",
+    "checked_at": "2026-12-29T22:42:57+09:00",
+    "last_ok_at": "2026-12-29T22:42:57+09:00",
     "status": "open",
     "priority": 2,
     "candidates": [
@@ -27,7 +27,21 @@
   },
   "muse": {
     "code": "OOCCS3",
-    "join_url": "https://muse.ai/join"
+    "join_url": "https://muse.ai/join",
+    "links": [
+      {
+        "slot": 1,
+        "label": "뮤즈 초대 코드 1",
+        "code": "OOCCS3",
+        "join_url": "https://muse.ai/join"
+      },
+      {
+        "slot": 2,
+        "label": "뮤즈 초대 코드 2",
+        "code": "OMCAIU",
+        "join_url": "https://muse.ai/join"
+      }
+    ]
   },
   "bird": {
     "code": "BIRD-JMCYVJDX",
@@ -35,16 +49,42 @@
     "usable": true,
     "http_status": 200,
     "status": "open",
-    "checked_at": "2026-12-29T22:34:44+09:00",
-    "last_ok_at": "2026-12-29T22:34:44+09:00"
+    "checked_at": "2026-12-29T22:42:58+09:00",
+    "last_ok_at": "2026-12-29T22:42:58+09:00"
   },
   "keyring": {
+    "slot": 1,
+    "label": "키링 초대 링크 1",
     "code": "A3B5ZTA9",
     "url": "https://keyringapp.ai/invite?i=A3B5ZTA9&share_id=dbe50583-51d5-44b2-a376-5b0d6e60ad9d&share_channel=copy",
     "page_ok": true,
     "http_status": 200,
     "status": "unknown",
-    "checked_at": "2026-12-29T22:34:45+09:00",
-    "last_ok_at": "2026-12-29T22:34:45+09:00"
-  }
+    "checked_at": "2026-12-29T22:42:57+09:00",
+    "last_ok_at": "2026-12-29T22:42:57+09:00"
+  },
+  "keyring_links": [
+    {
+      "slot": 1,
+      "label": "키링 초대 링크 1",
+      "code": "A3B5ZTA9",
+      "url": "https://keyringapp.ai/invite?i=A3B5ZTA9&share_id=dbe50583-51d5-44b2-a376-5b0d6e60ad9d&share_channel=copy",
+      "page_ok": true,
+      "http_status": 200,
+      "status": "unknown",
+      "checked_at": "2026-12-29T22:42:57+09:00",
+      "last_ok_at": "2026-12-29T22:42:57+09:00"
+    },
+    {
+      "slot": 2,
+      "label": "키링 초대 링크 2",
+      "code": "P2FW9DYP",
+      "url": "https://keyringapp.ai/invite?i=P2FW9DYP&share_id=933c6e15-a7a0-4cc4-8229-f860332f8d3d&share_channel=copy",
+      "page_ok": true,
+      "http_status": 200,
+      "status": "unknown",
+      "checked_at": "2026-12-29T22:42:58+09:00",
+      "last_ok_at": "2026-12-29T22:42:58+09:00"
+    }
+  ]
 }
