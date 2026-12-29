@@ -69,3 +69,8 @@ jobs:
       - name: GitHub Pages 배포
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: IndexNow 자동 색인 핑 (실패해도 배포에 영향 없음)
+        if: success()
+        continue-on-error: true
+        run: python scripts/ping_indexnow.py
