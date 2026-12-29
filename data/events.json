@@ -1,223 +1,250 @@
 {
-  "updated_at": "2026-12-28T20:20:00+09:00",
-  "timezone": "Asia/Seoul",
-  "policy": "주최 기관의 공식 원문 링크 직행 · 제휴·추적·추천인 파라미터 0건 · 로그인 없이 참여 가능한 공개 항목만 수록",
-  "events": [
-    {
-      "title": "「건강, 일거양득!」 《인플루엔자》 퀴즈 이벤트",
-      "organizer": "국립울산검역소",
-      "deadline": "2026-12-28 24:00 KST",
-      "prize": "네이버페이 1만원권 10명 추첨",
-      "login_required": false,
-      "source_url": "https://www.junggu.ulsan.kr/health/board/view.ulsan?boardId=BBS_0000072&dataSid=726697&menuCd=DOM_000000707002000000&paging=ok&startPage=1",
-      "updated_at": "2026-12-27T02:35:00+09:00"
-    },
-    {
-      "title": "세종연구원 — 2027년 시민 AI 교육 수요조사 ([시민] 2027년 AI 교육 수요조사)",
-      "organizer": "세종연구원 (공직자교육센터)",
-      "deadline": "2026-12-29 23:30 KST (선착순 시민 153명 · 조기 마감 가능)",
-      "prize": "스타벅스 아메리카노 Tall 기프티콘 (선착순 시민 153명)",
-      "login_required": false,
-      "source_url": "https://sri.re.kr/nuri/board/detail.do?bbsSn=111&bbsWrSn=5804&menuId=0201",
-      "updated_at": "2026-12-28T10:25:00+09:00"
-    },
-    {
-      "title": "2026년 알기 쉬운 입법예고 만족도 조사",
-      "organizer": "법제처",
-      "deadline": "2026-12-29 23:59 KST",
-      "prize": "커피 기프티콘 10명 추첨",
-      "login_required": false,
-      "source_url": "https://blog.naver.com/molegin/224526815142",
-      "updated_at": "2026-12-27T02:35:00+09:00"
-    },
-    {
-      "title": "건설근로자공제회와 함께하는 겨울철 낱말 퀴즈 이벤트",
-      "organizer": "건설근로자공제회",
-      "deadline": "2026-12-29 (블로그 기준 · 응모 폼 2026-12-30까지)",
-      "prize": "메가커피 상품권 추첨 (인원 미표기)",
-      "login_required": false,
-      "source_url": "https://blog.naver.com/cwmaphoto/224528163096",
-      "updated_at": "2026-12-27T20:15:00+09:00"
-    },
-    {
-      "title": "2026년도 한국철도 베스트 서비스 국민투표",
-      "organizer": "한국철도공사(코레일)",
-      "deadline": "2026-12-31 14:00 KST",
-      "prize": "아메리카노 1잔 500명 추첨",
-      "login_required": false,
-      "source_url": "https://info.korail.com/info/selectBbsNttView.do?bbsNo=200&integrDeptCode=&key=910&nttNo=27711&pageIndex=1&searchCnd=all&searchCtgry=&searchKrwd=",
-      "updated_at": "2026-12-27T02:35:00+09:00"
-    },
-    {
-      "title": "국립항공박물관 — 홈페이지 오픈 기념 댓글 이벤트",
-      "organizer": "국립항공박물관",
-      "deadline": "2026-12-31 18:00 KST",
-      "prize": "투썸플레이스 아메리카노 1잔 모바일 쿠폰 100명 추첨",
-      "login_required": false,
-      "source_url": "https://www.aviation.or.kr/kor/51/event",
-      "updated_at": "2026-12-28T10:25:00+09:00"
-    },
-    {
-      "title": "2026 공공자전거 '광명이' 이용실태 및 시민 만족도 조사",
-      "organizer": "광명시",
-      "deadline": "2026-12-31 23:30 KST",
-      "prize": "모바일 커피 쿠폰 50명 추첨",
-      "login_required": false,
-      "source_url": "https://blog.naver.com/gmcityhall/224529213971",
-      "updated_at": "2026-12-27T20:15:00+09:00"
-    },
-    {
-      "title": "보라매병원 홈페이지 이용 만족도 조사",
-      "organizer": "서울특별시보라매병원",
-      "deadline": "2026-12-31 23:59 KST",
-      "prize": "스타벅스 기프트콘 5,000원 100명 추첨",
-      "login_required": false,
-      "source_url": "https://www.brmh.org/board_manage/view.do?no=7808&site=001&user_code=003007001",
-      "updated_at": "2026-12-27T02:35:00+09:00"
-    },
-    {
-      "title": "솔의 삶 — 2027 노션 다이어리 커스텀 이벤트 (맞춤 제작 2명 선정)",
-      "organizer": "솔의 삶 (한국 노션 크리에이터 유튜브 채널)",
-      "deadline": "2026-12-31 23:59 KST (선정 2명 · 발표 2027-01-04 오전)",
-      "prize": "맞춤 제작 커스텀 노션 다이어리 (핵심 기능 1가지·신규 DB 최대 3개 · 2명 선정)",
-      "login_required": false,
-      "source_url": "https://docs.google.com/forms/d/e/1FAIpQLScvAgzvh-E7CZKkAzM5Se9lkKIG7FDvhA4l7tHb8F9nk9JnJw/viewform",
-      "updated_at": "2026-12-28T20:20:00+09:00"
-    },
-    {
-      "title": "통일플러스센터 2026년도 만족도 설문조사",
-      "organizer": "통일부 통일플러스센터",
-      "deadline": "2026-12-31 (마감 시각 미표기)",
-      "prize": "스타벅스 아메리카노 Tall 모바일 상품권 50명 추첨",
-      "login_required": false,
-      "source_url": "https://unipluscenter.go.kr/web/main/bbs/commu_notice/2238",
-      "updated_at": "2026-12-27T02:35:00+09:00"
-    },
-    {
-      "title": "2026년 에어코리아 고객만족도 조사",
-      "organizer": "한국환경공단 에어코리아",
-      "deadline": "2026-12-31 (마감 시각 미표기)",
-      "prize": "GS25 모바일 상품권 5,000원권 200명 추첨",
-      "login_required": false,
-      "source_url": "https://www.airkorea.or.kr/web/eventPopup",
-      "updated_at": "2026-12-27T02:35:00+09:00"
-    },
-    {
-      "title": "월간 [통상] 12월 퀴즈 EVENT (통상 12월호 Vol.175)",
-      "organizer": "산업통상부",
-      "deadline": "2026-12-31 (마감 시각 미표기)",
-      "prize": "커피 기프티콘 10명 추첨",
-      "login_required": false,
-      "source_url": "https://tongsangnews.kr/common/post/event.html",
-      "updated_at": "2026-12-27T02:35:00+09:00"
-    },
-    {
-      "title": "정식품 — 2026 Q4 웹진 「건강한 사람들의 건강한 이야기」 낱말 퀴즈 이벤트",
-      "organizer": "정식품 (정식품 웹진)",
-      "deadline": "2026-12-31 (마감 시각 미표기 · 이벤트 기간 2026-09-01~12-31)",
-      "prize": "1등 신세계 모바일 백화점 상품권 5만원권 1명 · 2등 넬보스코 남촌빵집 쿠키 3종 세트 2명 · 3등 GS25 모바일 상품권 5천원권 5명 (총 8명 추첨)",
-      "login_required": false,
-      "source_url": "https://www.vegemil.co.kr/webzine/Q4_2026/event/2",
-      "updated_at": "2026-12-28T10:25:00+09:00"
-    },
-    {
-      "title": "고양시덕양행신종합사회복지관 — 「행복웹진」 2026년 12월호 독자 이벤트 (독자 퀴즈 + 사연)",
-      "organizer": "고양시덕양행신종합사회복지관",
-      "deadline": "2026-12-31 (마감 시각 미표기)",
-      "prize": "모바일 상품권 10명 추첨",
-      "login_required": false,
-      "source_url": "https://sites.google.com/gdhwelfare.or.kr/26-12",
-      "updated_at": "2026-12-28T10:25:00+09:00"
-    },
-    {
-      "title": "「일본여행 다이어리」 신규 에피소드 방영 기념 이벤트 (여행 취향 테스트)",
-      "organizer": "채널J",
-      "deadline": "2027-01-03 23:59 KST",
-      "prize": "「일본여행 다이어리」 스페셜 기프트(출연자 친필 사인 포함) 5명 추첨",
-      "login_required": false,
-      "source_url": "https://blog.naver.com/channelj01/224521875402",
-      "updated_at": "2026-12-27T20:15:00+09:00"
-    },
-    {
-      "title": "웹진 「무돌씨의 마르지 않는 샘」 2026년 만족도 조사 이벤트",
-      "organizer": "광주인재평생교육진흥원",
-      "deadline": "2027-01-05 23:30 KST",
-      "prize": "배달의민족 5만원권 10명 · 올리브영 1만원권 10명 · 커피쿠폰 200명 (총 220명 추첨)",
-      "login_required": false,
-      "source_url": "https://form.naver.com/response/KPHI7f3KADj",
-      "updated_at": "2026-12-27T02:35:00+09:00"
-    },
-    {
-      "title": "2027년 시민과의 대화 사전 설문조사",
-      "organizer": "광명시",
-      "deadline": "2027-01-08 18:00 KST",
-      "prize": "커피 쿠폰 50명 추첨",
-      "login_required": false,
-      "source_url": "https://blog.naver.com/gmcityhall/224520389057",
-      "updated_at": "2026-12-27T02:35:00+09:00"
-    },
-    {
-      "title": "대구광역시사회복지협의회 — 2026년 12월 웹진 「복지퀴즈」",
-      "organizer": "대구광역시사회복지협의회",
-      "deadline": "2027-01-08 18:00 KST",
-      "prize": "정답자 추첨 소정의 상품 (인원 미표기)",
-      "login_required": false,
-      "source_url": "https://forms.gle/Gqyb6K17TVWpkNYk8",
-      "updated_at": "2026-12-28T10:25:00+09:00"
-    },
-    {
-      "title": "「흥미진진 공주」 2027년 1월호(제382호) 공주말 학력고사 1교시(속담/사투리 편)",
-      "organizer": "충청남도 공주시",
-      "deadline": "2027-01-09 00:00 KST (지면 표기 1월 8일까지)",
-      "prize": "소정의 커피 상품권 추첨 (인원 미표기)",
-      "login_required": false,
-      "source_url": "https://form.naver.com/response/LsQhwfv9PHh",
-      "updated_at": "2026-12-27T20:15:00+09:00"
-    },
-    {
-      "title": "대구광역시 동구 — 「팔공메아리」 2027년 1월호 독자 퀴즈",
-      "organizer": "대구광역시 동구",
-      "deadline": "2027-01-10 (마감 시각 미표기 · 당첨자 발표 2027-01-25)",
-      "prize": "소정의 선물(상품권) 추첨 (인원 미표기)",
-      "login_required": false,
-      "source_url": "https://dong.daegu.kr/portal/quiz/quizView.do?mid=0201041000",
-      "updated_at": "2026-12-28T20:20:00+09:00"
-    },
-    {
-      "title": "대구광역시 북구 — 「행복나눔」 2027년 1월호 퀴즈퀴즈 '부키의 돋보기'",
-      "organizer": "대구광역시 북구",
-      "deadline": "2027-01-11 00:00 KST (발표 2027년 2월호 지면)",
-      "prize": "문화상품권 1만원 상당 (10명 추첨)",
-      "login_required": false,
-      "source_url": "https://form.naver.com/response/CGHggrazAZM",
-      "updated_at": "2026-12-28T20:20:00+09:00"
-    },
-    {
-      "title": "「용산구소식」 vol.603 다른 그림 찾기 (용산구민 모여라)",
-      "organizer": "서울특별시 용산구",
-      "deadline": "2027-01-12 23:59 KST",
-      "prize": "기프티콘 10명 추첨",
-      "login_required": false,
-      "source_url": "https://www.yongsannews.com/vol603/sub16.html",
-      "updated_at": "2026-12-27T02:35:00+09:00"
-    },
-    {
-      "title": "웹진 「월간 내일」 2027년 1월호(VOL.620) 독자 퀴즈",
-      "organizer": "고용노동부",
-      "deadline": "2027-01-20 (마감 시각 미표기)",
-      "prize": "커피 쿠폰 추첨 (인원 미표기)",
-      "login_required": false,
-      "source_url": "https://www.labor21.kr/2027/01/event.php",
-      "updated_at": "2026-12-27T20:15:00+09:00"
-    },
-    {
-      "title": "광주환경공단 — 제82호 '함께 green 광주' 겨울호 퀴즈 이벤트",
-      "organizer": "광주환경공단",
-      "deadline": "2027-02-26 (마감 시각 미표기 · 당첨자 2027년 3월 중 개별 문자)",
-      "prize": "아메리카노 기프티콘 (30명 추첨)",
-      "login_required": false,
-      "source_url": "https://webzine.eco-g.or.kr/index.do?command=view&contentId=52a0edbf7b0d31458afc521585810ba2042591da45d9171f48db002c73f11c41&wr_id=8592",
-      "updated_at": "2026-12-28T20:20:00+09:00"
-    }
-  ]
+ "updated_at": "2026-12-29T10:40:00+09:00",
+ "timezone": "Asia/Seoul",
+ "policy": "주최 기관의 공식 원문 링크 직행 · 제휴·추적·추천인 파라미터 0건 · 로그인 없이 참여 가능한 공개 항목만 수록",
+ "events": [
+  {
+   "title": "세종연구원 — 2027년 시민 AI 교육 수요조사 ([시민] 2027년 AI 교육 수요조사)",
+   "organizer": "세종연구원 (공직자교육센터)",
+   "deadline": "2026-12-29 23:30 KST (선착순 시민 153명 · 조기 마감 가능)",
+   "prize": "스타벅스 아메리카노 Tall 기프티콘 (선착순 시민 153명)",
+   "login_required": false,
+   "source_url": "https://sri.re.kr/nuri/board/detail.do?bbsSn=111&bbsWrSn=5804&menuId=0201",
+   "updated_at": "2026-12-28T10:25:00+09:00"
+  },
+  {
+   "title": "2026년 알기 쉬운 입법예고 만족도 조사",
+   "organizer": "법제처",
+   "deadline": "2026-12-29 23:59 KST",
+   "prize": "커피 기프티콘 10명 추첨",
+   "login_required": false,
+   "source_url": "https://blog.naver.com/molegin/224526815142",
+   "updated_at": "2026-12-27T02:35:00+09:00"
+  },
+  {
+   "title": "건설근로자공제회와 함께하는 겨울철 낱말 퀴즈 이벤트",
+   "organizer": "건설근로자공제회",
+   "deadline": "2026-12-29 (블로그 기준 · 응모 폼 2026-12-30까지)",
+   "prize": "메가커피 상품권 추첨 (인원 미표기)",
+   "login_required": false,
+   "source_url": "https://blog.naver.com/cwmaphoto/224528163096",
+   "updated_at": "2026-12-27T20:15:00+09:00"
+  },
+  {
+   "title": "2026년도 한국철도 베스트 서비스 국민투표",
+   "organizer": "한국철도공사(코레일)",
+   "deadline": "2026-12-31 14:00 KST",
+   "prize": "아메리카노 1잔 500명 추첨",
+   "login_required": false,
+   "source_url": "https://info.korail.com/info/selectBbsNttView.do?bbsNo=200&integrDeptCode=&key=910&nttNo=27711&pageIndex=1&searchCnd=all&searchCtgry=&searchKrwd=",
+   "updated_at": "2026-12-27T02:35:00+09:00"
+  },
+  {
+   "title": "국립항공박물관 — 홈페이지 오픈 기념 댓글 이벤트",
+   "organizer": "국립항공박물관",
+   "deadline": "2026-12-31 18:00 KST",
+   "prize": "투썸플레이스 아메리카노 1잔 모바일 쿠폰 100명 추첨",
+   "login_required": false,
+   "source_url": "https://www.aviation.or.kr/kor/51/event",
+   "updated_at": "2026-12-28T10:25:00+09:00"
+  },
+  {
+   "title": "2026 공공자전거 '광명이' 이용실태 및 시민 만족도 조사",
+   "organizer": "광명시",
+   "deadline": "2026-12-31 23:30 KST",
+   "prize": "모바일 커피 쿠폰 50명 추첨",
+   "login_required": false,
+   "source_url": "https://blog.naver.com/gmcityhall/224529213971",
+   "updated_at": "2026-12-27T20:15:00+09:00"
+  },
+  {
+   "title": "보라매병원 홈페이지 이용 만족도 조사",
+   "organizer": "서울특별시보라매병원",
+   "deadline": "2026-12-31 23:59 KST",
+   "prize": "스타벅스 기프트콘 5,000원 100명 추첨",
+   "login_required": false,
+   "source_url": "https://www.brmh.org/board_manage/view.do?no=7808&site=001&user_code=003007001",
+   "updated_at": "2026-12-27T02:35:00+09:00"
+  },
+  {
+   "title": "솔의 삶 — 2027 노션 다이어리 커스텀 이벤트 (맞춤 제작 2명 선정)",
+   "organizer": "솔의 삶 (한국 노션 크리에이터 유튜브 채널)",
+   "deadline": "2026-12-31 23:59 KST (선정 2명 · 발표 2027-01-04 오전)",
+   "prize": "맞춤 제작 커스텀 노션 다이어리 (핵심 기능 1가지·신규 DB 최대 3개 · 2명 선정)",
+   "login_required": false,
+   "source_url": "https://docs.google.com/forms/d/e/1FAIpQLScvAgzvh-E7CZKkAzM5Se9lkKIG7FDvhA4l7tHb8F9nk9JnJw/viewform",
+   "updated_at": "2026-12-28T20:20:00+09:00"
+  },
+  {
+   "title": "통일플러스센터 2026년도 만족도 설문조사",
+   "organizer": "통일부 통일플러스센터",
+   "deadline": "2026-12-31 (마감 시각 미표기)",
+   "prize": "스타벅스 아메리카노 Tall 모바일 상품권 50명 추첨",
+   "login_required": false,
+   "source_url": "https://unipluscenter.go.kr/web/main/bbs/commu_notice/2238",
+   "updated_at": "2026-12-27T02:35:00+09:00"
+  },
+  {
+   "title": "2026년 에어코리아 고객만족도 조사",
+   "organizer": "한국환경공단 에어코리아",
+   "deadline": "2026-12-31 (마감 시각 미표기)",
+   "prize": "GS25 모바일 상품권 5,000원권 200명 추첨",
+   "login_required": false,
+   "source_url": "https://www.airkorea.or.kr/web/eventPopup",
+   "updated_at": "2026-12-27T02:35:00+09:00"
+  },
+  {
+   "title": "월간 [통상] 12월 퀴즈 EVENT (통상 12월호 Vol.175)",
+   "organizer": "산업통상부",
+   "deadline": "2026-12-31 (마감 시각 미표기)",
+   "prize": "커피 기프티콘 10명 추첨",
+   "login_required": false,
+   "source_url": "https://tongsangnews.kr/common/post/event.html",
+   "updated_at": "2026-12-27T02:35:00+09:00"
+  },
+  {
+   "title": "정식품 — 2026 Q4 웹진 「건강한 사람들의 건강한 이야기」 낱말 퀴즈 이벤트",
+   "organizer": "정식품 (정식품 웹진)",
+   "deadline": "2026-12-31 (마감 시각 미표기 · 이벤트 기간 2026-09-01~12-31)",
+   "prize": "1등 신세계 모바일 백화점 상품권 5만원권 1명 · 2등 넬보스코 남촌빵집 쿠키 3종 세트 2명 · 3등 GS25 모바일 상품권 5천원권 5명 (총 8명 추첨)",
+   "login_required": false,
+   "source_url": "https://www.vegemil.co.kr/webzine/Q4_2026/event/2",
+   "updated_at": "2026-12-28T10:25:00+09:00"
+  },
+  {
+   "title": "고양시덕양행신종합사회복지관 — 「행복웹진」 2026년 12월호 독자 이벤트 (독자 퀴즈 + 사연)",
+   "organizer": "고양시덕양행신종합사회복지관",
+   "deadline": "2026-12-31 (마감 시각 미표기)",
+   "prize": "모바일 상품권 10명 추첨",
+   "login_required": false,
+   "source_url": "https://sites.google.com/gdhwelfare.or.kr/26-12",
+   "updated_at": "2026-12-28T10:25:00+09:00"
+  },
+  {
+   "title": "한국교통안전공단 — 《TS 매거진》 겨울호(vol.89) 독자 후기 이벤트",
+   "organizer": "한국교통안전공단 (TS 매거진)",
+   "deadline": "2026-12-31 (마감 시각 미표기 · 당첨자 개별 이메일 안내)",
+   "prize": "커피 교환권 추첨 (인원 미표기 · 이메일 발송)",
+   "login_required": false,
+   "source_url": "http://tsmagazine.co.kr/page/vol89/21.html",
+   "updated_at": "2026-12-29T10:40:00+09:00"
+  },
+  {
+   "title": "재정경제부 — 양극화 완화 정책제안 공모 (설문·의견 제출)",
+   "organizer": "재정경제부 경제구조개혁국 경제구조분석과 (소통24)",
+   "deadline": "2027-01-01 00:00 KST (공고 2026-12-18~2027-01-01)",
+   "prize": "문화상품권 2만원 상당 (200명 추첨 · 1인 1회)",
+   "login_required": false,
+   "source_url": "https://modu.go.kr/front/qustnrNew/qustnrNewFrontView.do?menu_id=421&qustnr_id=1151d62f47f6435093f8bf4f2b5beff2",
+   "updated_at": "2026-12-29T10:40:00+09:00"
+  },
+  {
+   "title": "「일본여행 다이어리」 신규 에피소드 방영 기념 이벤트 (여행 취향 테스트)",
+   "organizer": "채널J",
+   "deadline": "2027-01-03 23:59 KST",
+   "prize": "「일본여행 다이어리」 스페셜 기프트(출연자 친필 사인 포함) 5명 추첨",
+   "login_required": false,
+   "source_url": "https://blog.naver.com/channelj01/224521875402",
+   "updated_at": "2026-12-27T20:15:00+09:00"
+  },
+  {
+   "title": "웹진 「무돌씨의 마르지 않는 샘」 2026년 만족도 조사 이벤트",
+   "organizer": "광주인재평생교육진흥원",
+   "deadline": "2027-01-05 23:30 KST",
+   "prize": "배달의민족 5만원권 10명 · 올리브영 1만원권 10명 · 커피쿠폰 200명 (총 220명 추첨)",
+   "login_required": false,
+   "source_url": "https://form.naver.com/response/KPHI7f3KADj",
+   "updated_at": "2026-12-27T02:35:00+09:00"
+  },
+  {
+   "title": "2027년 시민과의 대화 사전 설문조사",
+   "organizer": "광명시",
+   "deadline": "2027-01-08 18:00 KST",
+   "prize": "커피 쿠폰 50명 추첨",
+   "login_required": false,
+   "source_url": "https://blog.naver.com/gmcityhall/224520389057",
+   "updated_at": "2026-12-27T02:35:00+09:00"
+  },
+  {
+   "title": "대구광역시사회복지협의회 — 2026년 12월 웹진 「복지퀴즈」",
+   "organizer": "대구광역시사회복지협의회",
+   "deadline": "2027-01-08 18:00 KST",
+   "prize": "정답자 추첨 소정의 상품 (인원 미표기)",
+   "login_required": false,
+   "source_url": "https://forms.gle/Gqyb6K17TVWpkNYk8",
+   "updated_at": "2026-12-28T10:25:00+09:00"
+  },
+  {
+   "title": "「흥미진진 공주」 2027년 1월호(제382호) 공주말 학력고사 1교시(속담/사투리 편)",
+   "organizer": "충청남도 공주시",
+   "deadline": "2027-01-09 00:00 KST (지면 표기 1월 8일까지)",
+   "prize": "소정의 커피 상품권 추첨 (인원 미표기)",
+   "login_required": false,
+   "source_url": "https://form.naver.com/response/LsQhwfv9PHh",
+   "updated_at": "2026-12-27T20:15:00+09:00"
+  },
+  {
+   "title": "대구광역시 동구 — 「팔공메아리」 2027년 1월호 독자 퀴즈",
+   "organizer": "대구광역시 동구",
+   "deadline": "2027-01-10 (마감 시각 미표기 · 당첨자 발표 2027-01-25)",
+   "prize": "소정의 선물(상품권) 추첨 (인원 미표기)",
+   "login_required": false,
+   "source_url": "https://dong.daegu.kr/portal/quiz/quizView.do?mid=0201041000",
+   "updated_at": "2026-12-28T20:20:00+09:00"
+  },
+  {
+   "title": "대구광역시 북구 — 「행복나눔」 2027년 1월호 퀴즈퀴즈 '부키의 돋보기'",
+   "organizer": "대구광역시 북구",
+   "deadline": "2027-01-11 00:00 KST (발표 2027년 2월호 지면)",
+   "prize": "문화상품권 1만원 상당 (10명 추첨)",
+   "login_required": false,
+   "source_url": "https://form.naver.com/response/CGHggrazAZM",
+   "updated_at": "2026-12-28T20:20:00+09:00"
+  },
+  {
+   "title": "「용산구소식」 vol.603 다른 그림 찾기 (용산구민 모여라)",
+   "organizer": "서울특별시 용산구",
+   "deadline": "2027-01-12 23:59 KST",
+   "prize": "기프티콘 10명 추첨",
+   "login_required": false,
+   "source_url": "https://www.yongsannews.com/vol603/sub16.html",
+   "updated_at": "2026-12-27T02:35:00+09:00"
+  },
+  {
+   "title": "부산광역시 동래구 — 「동래고을」 366호 얼쑤동래퀴즈",
+   "organizer": "부산광역시 동래구",
+   "deadline": "2027-01-14 (마감 시각 미표기 · 당첨자 동래고을 367호 및 구 홈페이지 발표)",
+   "prize": "정답자 추첨, 협찬 업체 제공 경품 (366호 품목·인원 미표기 · 거주지로 우편 발송)",
+   "login_required": false,
+   "source_url": "https://www.dongnae.go.kr/index.dongnae?menuCd=DOM_000000104001009000",
+   "updated_at": "2026-12-29T10:40:00+09:00"
+  },
+  {
+   "title": "웹진 「월간 내일」 2027년 1월호(VOL.620) 독자 퀴즈",
+   "organizer": "고용노동부",
+   "deadline": "2027-01-20 (마감 시각 미표기)",
+   "prize": "커피 쿠폰 추첨 (인원 미표기)",
+   "login_required": false,
+   "source_url": "https://www.labor21.kr/2027/01/event.php",
+   "updated_at": "2026-12-27T20:15:00+09:00"
+  },
+  {
+   "title": "한국방송통신전파진흥원(KCA) — 《미디어 이슈&트렌드》 77호 독자 퀴즈 이벤트",
+   "organizer": "한국방송통신전파진흥원(KCA)",
+   "deadline": "2027-01-31 23:59 KST (발표 《미디어 이슈&트렌드》 78호 웹진)",
+   "prize": "메가MGC커피 아메리카노 모바일쿠폰 (100명 추첨)",
+   "login_required": false,
+   "source_url": "https://form.naver.com/response/6WbAiHeF2vl",
+   "updated_at": "2026-12-29T10:40:00+09:00"
+  },
+  {
+   "title": "광주환경공단 — 제82호 '함께 green 광주' 겨울호 퀴즈 이벤트",
+   "organizer": "광주환경공단",
+   "deadline": "2027-02-26 (마감 시각 미표기 · 당첨자 2027년 3월 중 개별 문자)",
+   "prize": "아메리카노 기프티콘 (30명 추첨)",
+   "login_required": false,
+   "source_url": "https://webzine.eco-g.or.kr/index.do?command=view&contentId=52a0edbf7b0d31458afc521585810ba2042591da45d9171f48db002c73f11c41&wr_id=8592",
+   "updated_at": "2026-12-28T20:20:00+09:00"
+  }
+ ]
 }
