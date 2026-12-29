@@ -18,7 +18,7 @@
 | `data/events.json` | 오늘의 공개 비로그인 설문·기프티콘 이벤트 피드 |
 | `_site/feed.xml` | `data/events.json`에서 빌드 시 자동 생성되는 RSS 2.0 피드 (`https://eptm0498.github.io/pickle-muse-hub/feed.xml`) |
 | `data/status.json` | 피클 초대장 `accepting` 상태 (자동 점검 결과) |
-| `scripts/check_invite.py` | `pickle.com/i/6YGG9CQRK5BB`의 `accepting` 값만 읽어 `data/status.json` 갱신 |
+| `scripts/check_invite.py` | `pickle.com/i/T5WH68BXHB4V`의 `accepting` 값만 읽어 `data/status.json` 갱신 |
 | `scripts/build_site.py` | `data/*.json`을 읽어 `_site/` 정적 사이트 생성 (이벤트 카드 주입·상태 배지·sitemap lastmod·RSS `feed.xml`) |
 | `.github/workflows/deploy.yml` | 6시간마다 상태 점검 → 빌드 → GitHub Pages 배포 |
 | `robots.txt`, `sitemap.xml`, `404.html` | 검색엔진·오류 페이지용 |

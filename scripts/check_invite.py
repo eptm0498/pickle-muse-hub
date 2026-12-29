@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """피클(Pickle) 초대장 상태만 확인해 data/status.json 을 갱신한다.
 
-- 확인 대상: https://pickle.com/i/6YGG9CQRK5BB
+- 확인 대상: https://pickle.com/i/T5WH68BXHB4V
 - 읽는 값: HTTP 상태 코드와 초대 데이터의 accepting (true/false) 뿐.
 - 초대자 이름 등 다른 응답 필드와 개인정보는 저장하지 않는다.
 - 외부 시크릿/토큰 없이 표준 라이브러리만으로 동작한다.
@@ -18,8 +18,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 STATUS_PATH = ROOT / "data" / "status.json"
 
-INVITE_URL = "https://pickle.com/i/6YGG9CQRK5BB"
-INVITE_CODE = "6YGG9CQRK5BB"
+INVITE_URL = "https://pickle.com/i/T5WH68BXHB4V"
+INVITE_CODE = "T5WH68BXHB4V"
 MUSE_CODE = "OOCCS3"
 MUSE_JOIN = "https://muse.ai/join"
 
