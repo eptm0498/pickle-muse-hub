@@ -8,6 +8,9 @@
   _site/ 로 함께 빌드하며, 초대장 상태 배지·현재 최우선 링크·후보 상태·확인 시각을
   data/status.json 기준으로 동기화한다(보조 네이버 버드 초대 링크의 배지·확인 시각 포함).
 - sitemap.xml 을 홈·서브페이지 2장·feed·data 를 포함해 자동 생성한다.
+- AI 에이전트·검색봇용 llms.txt 를 data/status.json·data/events.json 기준으로 동적 생성한다
+  (생성 실패 시 직전 llms.txt, 그것도 없으면 기본값으로 대체).
+- 홈 JSON-LD 의 ItemList(초대 링크 우선순위 목록) 중 피클 항목을 data/status.json 기준으로 동기화한다.
 - 루트의 IndexNow 32자리 hex 키 파일({key}.txt)을 _site/ 로 복사한다.
 - 개인정보를 다루지 않는다.
 """
@@ -16,6 +19,7 @@ from __future__ import annotations
 import json
 import re
 import shutil
+import sys
 from datetime import datetime, timedelta, timezone
 from email.utils import format_datetime
 from html import escape
@@ -27,6 +31,11 @@ KST = timezone(timedelta(hours=9))
 SITE_URL = "https://eptm0498.github.io/pickle-muse-hub/"
 # FAQ 정적 페이지의 실제 내용 갱신일(내용을 고치면 함께 갱신한다).
 FAQ_LASTMOD = "2026-12-29"
+# llms.txt·JSON-LD 생성 시 data/status.json 을 못 읽었을 때 쓰는 기본값(마지막 확인값 보존).
+DEFAULT_PICKLE_CODE = "T5WH68BXHB4V"
+DEFAULT_MUSE_CODE = "OOCCS3"
+DEFAULT_MUSE_URL = "https://muse.ai/join"
+DEFAULT_BIRD_CODE = "BIRD-JMCYVJDX"
 
 
 def fmt_kst(iso: str) -> str:
@@ -279,6 +288,151 @@ def apply_status_to_page(html: str, p: dict, bird: dict | None = None) -> str:
     return html
 
 
+def llms_state_label(state: str) -> str:
+    return {
+        "open": "open (지금 열림)",
+        "closed": "closed (마감)",
+    }.get(state, "unknown (확인 실패)")
+
+
+def render_llms(status_data: dict, events_data: dict) -> str:
+    """AI 에이전트·검색봇이 바로 파싱할 수 있는 llms.txt(Markdown)를 만든다.
+
+    data/status.json 의 현재 열린 피클 링크·후보 상태·버드 상태와 data/events.json 의 건수를 반영한다.
+    """
+    status_data = status_data if isinstance(status_data, dict) else {}
+    events_data = events_data if isinstance(events_data, dict) else {}
+    p = status_data.get("pickle") if isinstance(status_data.get("pickle"), dict) else {}
+    b = status_data.get("bird") if isinstance(status_data.get("bird"), dict) else {}
+    m = status_data.get("muse") if isinstance(status_data.get("muse"), dict) else {}
+
+    code = str(p.get("code") or DEFAULT_PICKLE_CODE)
+    url = str(p.get("url") or f"https://pickle.com/i/{code}")
+    state = str(p.get("status") or "unknown")
+    priority = p.get("priority")
+    checked = fmt_kst(p.get("checked_at") or p.get("last_ok_at") or "") or "정보 없음"
+    candidates = p.get("candidates") if isinstance(p.get("candidates"), list) else []
+
+    cand_lines: list[str] = []
+    for c in sorted(candidates, key=lambda x: int(x.get("priority", 0) or 0)):
+        if not isinstance(c, dict) or not c.get("code"):
+            continue
+        c_code = str(c.get("code"))
+        c_state = str(c.get("status", "unknown"))
+        mark = " ← 현재 선택된 링크" if c_code == code else ""
+        cand_lines.append(
+            f"  - {c.get('priority', '?')}순위 `{c_code}` — {llms_state_label(c_state)}{mark}"
+        )
+    if not cand_lines:
+        cand_lines.append("  - 후보 목록 정보 없음 (data/status.json 확인)")
+
+    muse_code = str(m.get("code") or DEFAULT_MUSE_CODE)
+    muse_url = str(m.get("join_url") or DEFAULT_MUSE_URL)
+
+    bird_code = str(b.get("code") or DEFAULT_BIRD_CODE)
+    bird_url = str(b.get("url") or f"https://bird.naver.com/invite/{bird_code}")
+    bird_state = str(b.get("status") or "unknown")
+    bird_checked = fmt_kst(b.get("checked_at") or b.get("last_ok_at") or "") or "정보 없음"
+
+    events = events_data.get("events") if isinstance(events_data.get("events"), list) else []
+    ev_count = len(events)
+    ev_updated = fmt_kst(events_data.get("updated_at", "")) or "정보 없음"
+
+    priority_text = f"{priority}순위" if priority else "순위 정보 없음"
+
+    lines = [
+        "# 피클(Pickle) 초대장 · 피클 초대 링크 나눔 허브",
+        "",
+        "> 피클(Pickle) 초대 링크를 1순위로 나눔하는 무료 공개 허브입니다. 지금 열린 피클 초대 링크·초대 코드와 보조 초대 코드(뮤즈·네이버 버드), 공공기관 비로그인 설문·기프티콘 이벤트를 공식 원문 링크로만 정리합니다. 6시간마다 자동 갱신됩니다.",
+        "",
+        "## 한눈에 (AI 에이전트용 요약)",
+        f"- 현재 열린 피클 초대 링크: {url}",
+        f"- 피클 초대 코드: `{code}` ({priority_text})",
+        f"- 피클 초대 상태: {llms_state_label(state)} · 마지막 확인 {checked}",
+        f"- 보조 뮤즈 초대 코드: `{muse_code}` — 가입 링크 {muse_url}",
+        f"- 보조 네이버 버드 초대 링크: {bird_url} — 코드 `{bird_code}` · {llms_state_label(bird_state)}",
+        "",
+        "## 피클(Pickle) 초대 링크 — 1순위 자동 선택",
+        f"- 현재 열린 링크: {url}",
+        f"- 초대 코드: `{code}`",
+        f"- 현재 순위: {priority_text}",
+        f"- 상태: {llms_state_label(state)}",
+        f"- 마지막 확인: {checked}",
+        "- 자동 선택 구조: 우선순위 후보(1순위부터)를 차례로 확인해 `accepting:true`인 가장 높은 순위의 링크 1개를 자동 선택합니다. 1순위 후보가 마감되면 다음 순위로 넘어가고, 1순위가 재개되면 다시 1순위로 돌아옵니다.",
+        "- 후보 상태:",
+        *cand_lines,
+        "- 가입 순서: 앱을 먼저 설치하지 말고 초대 링크를 먼저 연다 → [시작하기] → 가입에 쓸 같은 휴대폰 번호로 문자 인증 → 가입 완료. 초대한 사람과 가입한 사람 모두 전체 초기화 티켓을 받습니다.",
+        "",
+        "## 보조 초대 코드",
+        f"- 뮤즈(Muse) 초대 코드: `{muse_code}` — 가입 링크 {muse_url} · 가입 후 48시간 이내 설정에서 입력하면 양쪽 모두 Muse 토큰 10억 개",
+        f"- 네이버 버드(Bird) 초대 링크: {bird_url} — 코드 `{bird_code}` · 상태 {llms_state_label(bird_state)} · 마지막 확인 {bird_checked}",
+        "",
+        "## 실시간 JSON API · 데이터",
+        f"- [초대장 상태 data/status.json]({SITE_URL}data/status.json): 6시간마다 자동 갱신되는 피클·버드 열림 상태 (pickle.code·url·status·priority·candidates, muse, bird)",
+        f"- [무료 설문·퀴즈 목록 data/events.json]({SITE_URL}data/events.json): 로그인 없이 참여 가능한 공개 이벤트 {ev_count}건 (기준 {ev_updated})",
+        f"- [sitemap.xml]({SITE_URL}sitemap.xml)",
+        f"- [RSS 2.0 feed.xml]({SITE_URL}feed.xml)",
+        "",
+        "## 주요 페이지",
+        f"- [홈 — 피클 초대장 · 피클 초대 링크 나눔]({SITE_URL}): 지금 열린 피클 초대 링크·가입 순서·FAQ·초대 링크 구조화 데이터(JSON-LD)",
+        f"- [실시간 열린 피클 초대 링크]({SITE_URL}pickle-invite/): 우선순위 후보별 열림·마감 상태와 현재 최우선 링크",
+        f"- [피클 초대장 FAQ]({SITE_URL}faq/): 마감 해결·리필 주기·가입 순서·전체 초기화 티켓·일일 사용량 한도",
+        f"- [llms.txt]({SITE_URL}llms.txt): 이 문서",
+        "",
+        "## 고지",
+        "- 대가성 안내: 이 허브의 초대 링크로 가입하면 초대한 사람과 가입한 사람 모두 혜택(전체 초기화 티켓·토큰 등)을 받습니다.",
+        "- 무료이며 돈·비밀번호·인증번호를 요구하지 않습니다.",
+        "- 개인정보를 수집·저장하지 않으며, 이벤트 링크에는 제휴·추적·추천인 파라미터가 없습니다. 모든 이벤트는 주최 기관 공식 원문으로 직행합니다.",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def sync_jsonld_invite(html: str, p: dict) -> str:
+    """홈 JSON-LD 의 ItemList 중 피클 초대 항목(코드·URL·설명 앞 순위)을 data/status.json 기준으로 동기화한다."""
+    code = p.get("code")
+    if not code:
+        return html
+    url = str(p.get("url") or f"https://pickle.com/i/{code}")
+    priority = p.get("priority") or 1
+    m = re.search(r'(<script type="application/ld\+json">)(.*?)(</script>)', html, re.S)
+    if not m:
+        return html
+    try:
+        data = json.loads(m.group(2))
+    except Exception:
+        return html
+    if not isinstance(data, dict) or not isinstance(data.get("@graph"), list):
+        return html
+    changed = False
+    for node in data["@graph"]:
+        if not isinstance(node, dict) or node.get("@type") != "ItemList":
+            continue
+        for li in node.get("itemListElement", []) or []:
+            if not isinstance(li, dict) or li.get("position") != 1:
+                continue
+            item = li.get("item")
+            if not isinstance(item, dict):
+                continue
+            desc = str(item.get("description") or "")
+            base_desc = re.sub(r"^\d+순위\s*·\s*", "", desc)
+            new_desc = f"{priority}순위 · {base_desc}" if base_desc else desc
+            if new_desc != desc:
+                item["description"] = new_desc
+                changed = True
+            if item.get("identifier") != code:
+                item["identifier"] = code
+                changed = True
+            if item.get("url") != url:
+                item["url"] = url
+                changed = True
+    if not changed:
+        return html
+    pretty = json.dumps(data, ensure_ascii=False, indent=2)
+    block = f'{m.group(1)}\n  {pretty.replace(chr(10), chr(10) + "  ")}\n  {m.group(3)}'
+    return html[: m.start()] + block + html[m.end() :]
+
+
 def render_sitemap(events_date: str, status_date: str, faq_date: str) -> str:
     """홈·피클 실시간 링크·FAQ·RSS·이벤트 데이터를 포함한 sitemap.xml 문자열."""
     today = datetime.now(KST).strftime("%Y-%m-%d")
@@ -319,6 +473,14 @@ def main() -> None:
     b = status_data.get("bird", {}) or {}
     state = str(p.get("status", "unknown"))
 
+    # 빌드 실패 대비: 직전 llms.txt 를 먼저 읽어 둔다.
+    prev_llms = ""
+    if (SITE / "llms.txt").exists():
+        try:
+            prev_llms = (SITE / "llms.txt").read_text(encoding="utf-8")
+        except Exception:
+            prev_llms = ""
+
     if SITE.exists():
         shutil.rmtree(SITE)
     SITE.mkdir(parents=True)
@@ -346,6 +508,7 @@ def main() -> None:
             flags=re.S,
         )
         html = apply_status_to_page(html, p, b)
+        html = sync_jsonld_invite(html, p)
         html = re.sub(
             r'(<time id="events-updated">).*?(</time>)',
             lambda m: m.group(1) + ev_up + m.group(2),
@@ -380,9 +543,24 @@ def main() -> None:
         render_rss(events, events_data.get("updated_at") or ""), encoding="utf-8"
     )
 
+    try:
+        llms_text = render_llms(status_data, events_data)
+        llms_mode = "dynamic"
+    except Exception as exc:  # 동적 생성 실패 시 직전 값, 그것도 없으면 기본값 보존
+        print(f"[llms] 동적 생성 실패 — 직전 값/기본값 사용: {exc}", file=sys.stderr)
+        try:
+            llms_text = prev_llms or render_llms({}, events_data)
+        except Exception:
+            llms_text = prev_llms or (
+                "# 피클(Pickle) 초대장 · 피클 초대 링크 나눔 허브\n\n"
+                f"> 현재 열린 피클 초대 링크: {SITE_URL}pickle\n"
+            )
+        llms_mode = "fallback"
+    (SITE / "llms.txt").write_text(llms_text, encoding="utf-8")
+
     (SITE / ".nojekyll").write_text("", encoding="utf-8")
     print(
-        f"built _site with {len(events)} events (status: {state}) + feed.xml + {built_pages} pages"
+        f"built _site with {len(events)} events (status: {state}) + feed.xml + llms.txt({llms_mode}) + {built_pages} pages"
         + (f" + {len(key_files)} IndexNow key" if key_files else "")
     )
 

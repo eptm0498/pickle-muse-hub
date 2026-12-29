@@ -2,7 +2,7 @@
 """IndexNow API로 허브의 주요 URL 재수집을 요청한다.
 
 - 저장소 루트의 32자리 hex 키 파일({key}.txt)을 읽어 key·keyLocation 에 사용한다.
-- https://api.indexnow.org/indexnow 에 JSON POST 로 홈·pickle-invite·faq 3개 URL을 보낸다.
+- https://api.indexnow.org/indexnow 에 JSON POST 로 홈·pickle-invite·faq·llms.txt 4개 URL을 보낸다.
 - 실패해도 빌드/배포를 깨지 않도록 예외를 잡아 로그만 출력하고 종료 코드 0으로 끝난다.
 """
 from __future__ import annotations
@@ -22,6 +22,7 @@ URLS = [
     SITE_URL,
     SITE_URL + "pickle-invite/",
     SITE_URL + "faq/",
+    SITE_URL + "llms.txt",
 ]
 KEY_FILE_RE = re.compile(r"^[0-9a-f]{32}\.txt$")
 KEY_RE = re.compile(r"^[0-9a-f]{32}$")

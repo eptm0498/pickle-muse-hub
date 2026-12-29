@@ -236,7 +236,8 @@
         "alternateName": "피클 초대장 허브",
         "description": "피클(Pickle) 초대장과 실시간으로 열린 피클 초대 링크·초대 코드, 가입 순서, 전체 초기화 티켓 혜택을 정리한 무료 정보 허브입니다. 공공기관 비로그인 설문·기프티콘 이벤트도 함께 모았습니다.",
         "inLanguage": "ko",
-        "publisher": { "@type": "Organization", "name": "피클 초대장 허브" }
+        "publisher": { "@type": "Organization", "name": "피클 초대장 허브" },
+        "hasPart": { "@id": "https://eptm0498.github.io/pickle-muse-hub/#invite-list" }
       },
       {
         "@type": "CollectionPage",
@@ -247,6 +248,54 @@
         "isPartOf": { "@id": "https://eptm0498.github.io/pickle-muse-hub/#website" },
         "inLanguage": "ko",
         "about": ["피클 초대장", "피클 초대 링크", "공공기관 설문조사", "비로그인 이벤트", "기프티콘 설문", "무료 이벤트 모음"]
+      },
+      {
+        "@type": "ItemList",
+        "@id": "https://eptm0498.github.io/pickle-muse-hub/#invite-list",
+        "name": "피클·뮤즈·버드 초대 링크 우선순위 목록",
+        "description": "이 허브가 나눔하는 초대 링크를 우선순위(position) 순으로 정리했습니다. 1순위는 피클(Pickle) 초대 링크, 2순위는 뮤즈(Muse) 초대 코드, 3순위는 네이버 버드(Bird) 초대 링크입니다.",
+        "url": "https://eptm0498.github.io/pickle-muse-hub/",
+        "isPartOf": { "@id": "https://eptm0498.github.io/pickle-muse-hub/#website" },
+        "itemListOrder": "https://schema.org/ItemListOrderAscending",
+        "numberOfItems": 3,
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "피클(Pickle) 초대 링크",
+            "item": {
+              "@type": "Thing",
+              "name": "피클(Pickle) 초대 링크",
+              "identifier": "T5WH68BXHB4V",
+              "url": "https://pickle.com/i/T5WH68BXHB4V",
+              "description": "1순위 · 피클(Pickle) 초대 링크·초대 코드. 앱 설치 전에 링크를 먼저 열어 가입하면 초대한 사람과 가입한 사람 모두 전체 초기화 티켓을 받습니다. 무료."
+            }
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "뮤즈(Muse) 초대 코드",
+            "item": {
+              "@type": "Thing",
+              "name": "뮤즈(Muse) 초대 코드",
+              "identifier": "OOCCS3",
+              "url": "https://muse.ai/join",
+              "description": "2순위 · 보조. 뮤즈(Muse) 가입 후 48시간 이내 설정에서 초대 코드 OOCCS3을 입력하면 양쪽 모두 Muse 토큰 10억 개를 받습니다."
+            }
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "네이버 버드(Bird) 초대 링크",
+            "item": {
+              "@type": "Thing",
+              "name": "네이버 버드(Bird) 초대 링크",
+              "identifier": "BIRD-JMCYVJDX",
+              "url": "https://bird.naver.com/invite/BIRD-JMCYVJDX",
+              "description": "3순위 · 보조. 네이버 버드(Bird) 초대 링크·초대 코드. 네이버 아이디로 시작해 가입하면 양측에 혜택이 제공될 수 있습니다."
+            }
+          }
+        ]
       },
       {
         "@type": "FAQPage",
