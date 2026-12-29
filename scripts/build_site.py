@@ -6,7 +6,7 @@
 - data/events.json 을 RSS 2.0 피드(_site/feed.xml)로도 내보낸다.
 - 홈(index.html)과 서브페이지(pickle-invite/index.html, faq/index.html)를
   _site/ 로 함께 빌드하며, 초대장 상태 배지·현재 최우선 링크·후보 상태·확인 시각을
-  data/status.json 기준으로 동기화한다.
+  data/status.json 기준으로 동기화한다(보조 네이버 버드 초대 링크의 배지·확인 시각 포함).
 - sitemap.xml 을 홈·서브페이지 2장·feed·data 를 포함해 자동 생성한다.
 - 루트의 IndexNow 32자리 hex 키 파일({key}.txt)을 _site/ 로 복사한다.
 - 개인정보를 다루지 않는다.
@@ -202,7 +202,37 @@ def sync_pickle_invite(html: str, p: dict) -> str:
     return html
 
 
-def apply_status_to_page(html: str, p: dict) -> str:
+def bird_badge(state: str) -> tuple[str, str]:
+    if state == "open":
+        return "지금 열림", "badge badge-ok"
+    if state == "closed":
+        return "사용 불가", "badge badge-off"
+    return "상태 확인 실패", "badge badge-warn"
+
+
+def apply_bird_to_page(html: str, b: dict) -> str:
+    """보조 섹션의 네이버 버드(Bird) 초대 링크 배지·확인 시각을 data/status.json 기준으로 동기화한다."""
+    if not isinstance(b, dict) or not b.get("code"):
+        return html
+    state = str(b.get("status", "unknown"))
+    badge_text, badge_cls = bird_badge(state)
+    html = re.sub(
+        r'<span id="bird-badge"[^>]*>.*?</span>',
+        f'<span id="bird-badge" class="{badge_cls}">{badge_text}</span>',
+        html,
+        count=1,
+    )
+    checked = escape(fmt_kst(b.get("checked_at") or b.get("last_ok_at") or ""))
+    html = re.sub(
+        r'(<time id="bird-checked">).*?(</time>)',
+        lambda m: m.group(1) + checked + m.group(2),
+        html,
+        count=1,
+    )
+    return html
+
+
+def apply_status_to_page(html: str, p: dict, bird: dict | None = None) -> str:
     """초대장 상태 배지·확인 시각·현재 링크·후보 목록을 data/status.json 기준으로 동기화한다."""
     state = str(p.get("status", "unknown"))
     badge_text, badge_cls = status_badge(state)
@@ -245,6 +275,7 @@ def apply_status_to_page(html: str, p: dict) -> str:
             count=1,
             flags=re.S,
         )
+    html = apply_bird_to_page(html, bird or {})
     return html
 
 
@@ -285,6 +316,7 @@ def main() -> None:
     status_path = ROOT / "data" / "status.json"
     status_data = json.loads(status_path.read_text(encoding="utf-8")) if status_path.exists() else {}
     p = status_data.get("pickle", {}) or {}
+    b = status_data.get("bird", {}) or {}
     state = str(p.get("status", "unknown"))
 
     if SITE.exists():
@@ -313,7 +345,7 @@ def main() -> None:
             count=1,
             flags=re.S,
         )
-        html = apply_status_to_page(html, p)
+        html = apply_status_to_page(html, p, b)
         html = re.sub(
             r'(<time id="events-updated">).*?(</time>)',
             lambda m: m.group(1) + ev_up + m.group(2),

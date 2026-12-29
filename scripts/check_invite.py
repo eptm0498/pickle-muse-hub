@@ -6,6 +6,8 @@
 - 초대자 이름 등 다른 응답 필드와 개인정보는 저장하지 않는다.
 - 가장 높은 순위의 열린(accepting:true) 링크 1개를 현재 링크로 기록하고,
   후보별 결과는 candidates 배열에 남긴다. 모두 마감이면 status 는 closed.
+- 보조 섹션의 네이버 버드(Bird) 초대 링크는 별도로 가볍게 확인해 bird 필드에 남긴다.
+  버드 확인이 실패해도 pickle·muse 기록과 스크립트 종료 코드에는 영향을 주지 않는다.
 - 외부 시크릿/토큰 없이 표준 라이브러리만으로 동작한다.
 """
 from __future__ import annotations
@@ -30,6 +32,11 @@ INVITE_CANDIDATES = [
 ]
 MUSE_CODE = "OOCCS3"
 MUSE_JOIN = "https://muse.ai/join"
+
+# 보조 섹션: 네이버 버드(Bird) 초대 링크. 공개 JSON API의 usable 불리언만 읽는다.
+BIRD_CODE = "BIRD-JMCYVJDX"
+BIRD_URL = f"https://bird.naver.com/invite/{BIRD_CODE}"
+BIRD_API = f"https://bird.naver.com/api/invites/v1/{BIRD_CODE}"
 
 KST = timezone(timedelta(hours=9))
 
@@ -98,6 +105,53 @@ def check_candidate(cand: dict) -> dict:
     return result
 
 
+def check_bird(prev_bird: dict) -> dict:
+    """네이버 버드 초대 링크 상태를 확인한다.
+
+    - 읽는 값: HTTP 상태 코드와 공개 API 응답의 usable (true/false) 뿐.
+    - 초대자 닉네임 등 다른 응답 필드는 읽지도 저장하지도 않는다.
+    - 어떤 실패가 나도 예외를 밖으로 던지지 않아 피클·뮤즈 점검을 깨뜨리지 않는다.
+    """
+    prev_bird = prev_bird if isinstance(prev_bird, dict) else {}
+    now = kst_now_iso()
+    result: dict = {
+        "code": BIRD_CODE,
+        "url": BIRD_URL,
+        "usable": None,
+        "http_status": None,
+        "status": "unknown",
+        "checked_at": now,
+        "last_ok_at": prev_bird.get("last_ok_at"),
+    }
+    try:
+        req = urllib.request.Request(
+            BIRD_API,
+            headers={
+                "User-Agent": "Mozilla/5.0 (compatible; pickle-muse-hub-status/1.0)",
+                "Accept": "application/json",
+                "Cache-Control": "no-cache",
+            },
+        )
+        with urllib.request.urlopen(req, timeout=25) as res:
+            http_status = res.status
+            body = res.read().decode("utf-8", "replace")
+        result["http_status"] = http_status
+        data = json.loads(body)
+        usable = data.get("usable") if isinstance(data, dict) else None
+        if isinstance(usable, bool):
+            result["usable"] = usable
+            result["status"] = "open" if usable else "closed"
+            result["last_ok_at"] = now
+        else:
+            print(
+                "[버드] usable 값을 찾지 못했습니다 (API 형식 변경 가능성)",
+                file=sys.stderr,
+            )
+    except Exception as exc:  # 봇 차단·네트워크 오류 등: unknown 으로 두고 피클·뮤즈는 계속
+        print(f"[버드] 초대 링크 상태 확인 실패: {exc}", file=sys.stderr)
+    return result
+
+
 def main() -> int:
     prev: dict = {}
     if STATUS_PATH.exists():
@@ -142,6 +196,7 @@ def main() -> int:
     out = {
         "pickle": pickle_status,
         "muse": {"code": MUSE_CODE, "join_url": MUSE_JOIN},
+        "bird": check_bird(prev.get("bird") if isinstance(prev, dict) else {}),
     }
     text = json.dumps(out, ensure_ascii=False, indent=2) + "\n"
 

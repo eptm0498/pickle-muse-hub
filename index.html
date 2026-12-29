@@ -37,6 +37,7 @@
       --muse: #4f45c8;
       --muse-ink: #3a329e;
       --muse-bg: #eeedfb;
+      --bird: #03a64a;
       --warn: #9a5b06;
       --warn-bg: #fdf0d8;
       --off: #6b7280;
@@ -153,6 +154,7 @@
     .btn:hover { filter: brightness(1.05); }
     .btn.ghost { background: var(--card); color: var(--accent-ink); border-color: var(--accent); }
     .btn.muse { background: var(--muse); }
+    .btn.bird { background: var(--bird); }
     .disclosure {
       margin: 12px 0 14px; padding: 12px 14px; border-radius: 12px;
       background: var(--warn-bg); color: var(--warn); font-size: 14px; font-weight: 600;
@@ -204,6 +206,7 @@
     .muse-secondary { padding: 0; }
     .muse-secondary summary { cursor: pointer; list-style: none; padding: 16px 18px; font-weight: 700; font-size: 15.5px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .muse-secondary summary::-webkit-details-marker { display: none; }
+    .muse-secondary summary code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13.5px; background: var(--card-2); border: 1px solid var(--line); border-radius: 6px; padding: 1px 5px; }
     .muse-secondary summary::after { content: "펼치기"; margin-left: auto; font-size: 12.5px; font-weight: 700; color: var(--muted); }
     .muse-secondary[open] summary::after { content: "접기"; }
     .muse-body { padding: 0 18px 18px; font-size: 14.5px; }
@@ -322,6 +325,7 @@
       <a href="#events">오늘의 설문</a>
       <a href="#apps">피클 미니앱</a>
       <a href="#muse">뮤즈 초대 코드</a>
+      <a href="#bird">버드 초대 링크</a>
     </nav>
   </header>
 
@@ -487,11 +491,55 @@
       </details>
     </section>
 
+    <!-- 5-b) 보조: 네이버 버드(Bird) 초대 링크 (접힌 보조 섹션) -->
+    <section id="bird" aria-labelledby="bird-title">
+      <h2 id="bird-title">보조 · 네이버 버드(Bird) 초대 링크</h2>
+      <p class="section-sub">네이버 버드 초대 링크가 필요할 때만 펼쳐 보세요. 피클 초대장과 별개인 보조 정보입니다.</p>
+
+      <details class="card muse-secondary">
+        <summary>네이버 버드(Bird) 초대 링크 <code>BIRD-JMCYVJDX</code> · 보기</summary>
+        <div class="muse-body">
+          <div class="card-head">
+            <h3 style="margin:0;font-size:17px;">네이버 버드(Bird) 초대 링크</h3>
+            <span id="bird-badge" class="badge badge-ok">지금 열림</span>
+          </div>
+          <p class="badge-note">마지막 확인 <time id="bird-checked">2026-12-29 22:09 KST</time> · 링크가 열려 있는지 자동으로 확인합니다.</p>
+
+          <div class="field">
+            <span class="label">버드 초대 코드</span>
+            <div class="copyrow">
+              <code id="bird-code">BIRD-JMCYVJDX</code>
+              <button type="button" class="copy" data-copy="BIRD-JMCYVJDX" aria-label="버드 초대 코드 복사">복사</button>
+            </div>
+          </div>
+          <div class="field">
+            <span class="label">버드 초대 링크</span>
+            <div class="copyrow">
+              <code id="bird-link">https://bird.naver.com/invite/BIRD-JMCYVJDX</code>
+              <button type="button" class="copy" data-copy="https://bird.naver.com/invite/BIRD-JMCYVJDX" aria-label="버드 초대 링크 복사">복사</button>
+            </div>
+          </div>
+
+          <a class="btn bird" id="bird-open" href="https://bird.naver.com/invite/BIRD-JMCYVJDX" target="_blank" rel="noopener noreferrer">버드 초대 링크 바로 열기 ↗</a>
+
+          <p class="disclosure">대가성 안내 · 이 초대 링크로 가입 시 초대한 사람과 가입한 사람 양측에 혜택이 제공될 수 있습니다. 정확한 혜택과 조건은 버드 공식 화면에서 확인하세요.</p>
+
+          <h4>가입 순서</h4>
+          <ol class="steps">
+            <li>위 <strong>버드 초대 링크</strong>를 연다</li>
+            <li><strong>[네이버로 시작하기]</strong>를 눌러 네이버 아이디로 로그인한다</li>
+            <li>초대 화면 안내에 따라 가입을 마친다</li>
+          </ol>
+        </div>
+      </details>
+    </section>
+
     <!-- 6) 안내·고지 -->
     <section id="notice" aria-labelledby="notice-title">
       <h2 id="notice-title">안내·고지</h2>
       <ul class="notice-list">
         <li>이 페이지의 피클·뮤즈 초대 링크로 가입 완료 시 <strong>초대한 사람과 가입한 사람 모두 같은 혜택(전체 초기화 티켓/토큰)</strong>을 받습니다. 이는 대가성 안내입니다.</li>
+        <li>보조 섹션의 네이버 버드 초대 링크는 가입 시 양측에 혜택이 제공될 수 있으며, 정확한 혜택·조건은 버드 공식 화면에서 확인하세요.</li>
         <li>AI 비서가 관리하는 무료 정보 페이지이며, <strong>돈·비밀번호·인증번호를 요구하지 않습니다</strong>.</li>
         <li>이벤트 링크에는 <strong>제휴·추적·추천인 파라미터가 없고</strong>, 주최 기관의 공식 원문 주소로만 연결합니다.</li>
         <li>이 페이지는 어떤 개인정보도 수집·저장하지 않습니다. 참여에 필요한 정보는 각 공식 페이지에서 직접 입력하세요.</li>
@@ -580,10 +628,32 @@
     if (openBtn) openBtn.setAttribute('href', url);
   }
 
+  // --- 보조: 네이버 버드 초대 링크 상태 배지 (data/status.json) ---
+  function applyBirdInvite(b) {
+    if (!b || !b.code) return;
+    var badge = $('#bird-badge');
+    var when = fmtKst(b.checked_at || b.last_ok_at || '');
+    var t = $('#bird-checked');
+    if (t && when) t.textContent = when;
+    if (!badge) return;
+    if (b.status === 'open' || b.usable === true) {
+      badge.textContent = '지금 열림';
+      badge.className = 'badge badge-ok';
+    } else if (b.status === 'closed' || b.usable === false) {
+      badge.textContent = '사용 불가';
+      badge.className = 'badge badge-off';
+    } else {
+      badge.textContent = '상태 확인 실패';
+      badge.className = 'badge badge-warn';
+    }
+  }
+
   fetch('data/status.json', { cache: 'no-store' }).then(function (r) {
     return r.ok ? r.json() : null;
   }).then(function (st) {
-    if (!st || !st.pickle) return;
+    if (!st) return;
+    applyBirdInvite(st.bird);
+    if (!st.pickle) return;
     var p = st.pickle;
     applyPickleInvite(p);
     var badge = $('#pickle-badge');

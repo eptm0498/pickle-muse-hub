@@ -16,13 +16,13 @@
 ## 구성
 | 경로 | 설명 |
 | --- | --- |
-| `index.html` | 홈 템플릿 (피클(Pickle) 초대장 올인 첫 화면·가입 순서·FAQ·`FAQPage`/`WebSite` JSON-LD + 정적 HTML·경량 JS: 복사 버튼, `data/*.json` 새로고침, `data/status.json`의 현재 최우선 열린 초대 링크 자동 반영, 뮤즈는 맨 아래 보조 접힘 섹션) |
+| `index.html` | 홈 템플릿 (피클(Pickle) 초대장 올인 첫 화면·가입 순서·FAQ·`FAQPage`/`WebSite` JSON-LD + 정적 HTML·경량 JS: 복사 버튼, `data/*.json` 새로고침, `data/status.json`의 현재 최우선 열린 초대 링크 자동 반영, 맨 아래 보조 접힘 섹션에 뮤즈·네이버 버드 초대 링크) |
 | `pickle-invite/index.html` | 실시간 열린 피클 초대 링크 서브페이지 템플릿 (현재 최우선 링크 + 우선순위 후보 `open`/`closed` 상태, JS로 `data/status.json` 실시간 반영) |
 | `faq/index.html` | 피클 초대장 FAQ 서브페이지 템플릿 (`FAQPage` JSON-LD: 마감 해결·리필·가입 순서·초기화 티켓·일일 한도) |
 | `data/events.json` | 오늘의 공개 비로그인 설문·기프티콘 이벤트 피드 |
 | `_site/feed.xml` | `data/events.json`에서 빌드 시 자동 생성되는 RSS 2.0 피드 (`https://eptm0498.github.io/pickle-muse-hub/feed.xml`) |
-| `data/status.json` | 피클 초대장 상태 (우선순위 점검 결과: 현재 링크 `code`·`url`·`priority`와 후보별 `candidates`) |
-| `scripts/check_invite.py` | 우선순위 후보 목록(`INVITE_CANDIDATES`)을 1순위부터 확인해 가장 높은 순위의 열린 링크를 `data/status.json`에 기록 |
+| `data/status.json` | 피클 초대장 상태 (우선순위 점검 결과: 현재 링크 `code`·`url`·`priority`와 후보별 `candidates`) + 보조 `bird`(네이버 버드 초대 링크 `usable`/`status`/확인 시각 — 초대자 닉네임 등은 저장하지 않음) |
+| `scripts/check_invite.py` | 우선순위 후보 목록(`INVITE_CANDIDATES`)을 1순위부터 확인해 가장 높은 순위의 열린 링크를 `data/status.json`에 기록. 보조로 네이버 버드 공개 API(`/api/invites/v1/BIRD-JMCYVJDX`)의 `usable` 불리언만 확인해 `bird`에 기록(실패해도 피클·뮤즈 점검과 종료 코드에 영향 없음) |
 | `scripts/build_site.py` | `data/*.json`을 읽어 `_site/` 정적 사이트 생성 (홈+서브페이지 2장 빌드, 이벤트 카드 주입, 상태 배지·후보 목록·확인 시각 동기화, `sitemap.xml` 자동 생성, IndexNow 키 파일 복사, RSS `feed.xml`) |
 | `scripts/ping_indexnow.py` | 저장소 루트의 IndexNow 키 파일을 읽어 홈·`pickle-invite/`·`faq/` 3개 URL을 `https://api.indexnow.org/indexnow`로 통지 (실패해도 배포를 깨지 않음) |
 | `{32자리 hex}.txt` | IndexNow 소유 확인용 키 파일 (키 문자열만 저장, 빌드 시 `_site/` 루트로 복사) |
@@ -63,7 +63,8 @@
 
 ## 원칙
 - 이벤트 목록은 **제휴·추적·추천인 파라미터 0건**, 주최 기관 **공식 원문 URL 직행**만 사용합니다.
-- 피클 초대장은 페이지 최상단에 대가성 안내와 함께 두며, 뮤즈 초대 코드는 맨 아래 보조 섹션으로 분리합니다.
+- 피클 초대장은 페이지 최상단에 대가성 안내와 함께 두며, 뮤즈 초대 코드와 네이버 버드 초대 링크는 맨 아래 보조 섹션으로 분리합니다.
+- 네이버 버드 초대 링크: `https://bird.naver.com/invite/BIRD-JMCYVJDX` (코드 `BIRD-JMCYVJDX`). 초대자 닉네임·실명 등 개인정보는 페이지·`data/status.json` 어디에도 기록하지 않습니다. 확인된 혜택이 없으므로 "가입 시 양측에 혜택이 제공될 수 있습니다" 수준으로만 안내합니다.
 - 초대 링크 근처에 "초대 링크로 가입(휴대폰 문자 인증 완료)하면 초대한 사람과 가입한 사람 모두 전체 초기화 티켓을 받습니다"와 **무료·돈/비밀번호/인증번호 요구 없음** 고지를 유지합니다.
 - 돈·비밀번호·인증번호를 요구하지 않으며, 개인정보를 수집하지 않습니다.
 
