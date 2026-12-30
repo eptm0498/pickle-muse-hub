@@ -1,35 +1,8 @@
 {
- "updated_at": "2026-12-29T20:25:00+09:00",
+ "updated_at": "2026-12-30T10:30:00+09:00",
  "timezone": "Asia/Seoul",
  "policy": "주최 기관의 공식 원문 링크 직행 · 제휴·추적·추천인 파라미터 0건 · 로그인 없이 참여 가능한 공개 항목만 수록",
  "events": [
-  {
-   "title": "세종연구원 — 2027년 시민 AI 교육 수요조사 ([시민] 2027년 AI 교육 수요조사)",
-   "organizer": "세종연구원 (공직자교육센터)",
-   "deadline": "2026-12-29 23:30 KST (선착순 시민 153명 · 조기 마감 가능)",
-   "prize": "스타벅스 아메리카노 Tall 기프티콘 (선착순 시민 153명)",
-   "login_required": false,
-   "source_url": "https://sri.re.kr/nuri/board/detail.do?bbsSn=111&bbsWrSn=5804&menuId=0201",
-   "updated_at": "2026-12-28T10:25:00+09:00"
-  },
-  {
-   "title": "2026년 알기 쉬운 입법예고 만족도 조사",
-   "organizer": "법제처",
-   "deadline": "2026-12-29 23:59 KST",
-   "prize": "커피 기프티콘 10명 추첨",
-   "login_required": false,
-   "source_url": "https://blog.naver.com/molegin/224526815142",
-   "updated_at": "2026-12-27T02:35:00+09:00"
-  },
-  {
-   "title": "건설근로자공제회와 함께하는 겨울철 낱말 퀴즈 이벤트",
-   "organizer": "건설근로자공제회",
-   "deadline": "2026-12-29 (블로그 기준 · 응모 폼 2026-12-30까지)",
-   "prize": "메가커피 상품권 추첨 (인원 미표기)",
-   "login_required": false,
-   "source_url": "https://blog.naver.com/cwmaphoto/224528163096",
-   "updated_at": "2026-12-27T20:15:00+09:00"
-  },
   {
    "title": "서울특별시의회 — 월간 <서울의회> 웹진 vol.290(2026년 12월호) 가로세로 낱말퀴즈",
    "organizer": "서울특별시의회 (월간 서울의회)",
@@ -38,6 +11,24 @@
    "login_required": false,
    "source_url": "https://webzine.smc.seoul.kr/2026/12/event.html",
    "updated_at": "2026-12-29T20:25:00+09:00"
+  },
+  {
+   "title": "한국콘텐츠진흥원(KOCCA) — 2026년 SNS 이용 만족도 및 정책사업 체감도 조사",
+   "organizer": "한국콘텐츠진흥원(KOCCA)",
+   "deadline": "2026-12-30 23:59 KST (조사기간 2026-12-21 10:00~12-30 23:59)",
+   "prize": "네이버페이 포인트 1만원권 (250명 추첨)",
+   "login_required": false,
+   "source_url": "https://form.naver.com/response/9y1ZKj5HJeS",
+   "updated_at": "2026-12-30T10:30:00+09:00"
+  },
+  {
+   "title": "유네스코창의도시청주 — Cheongju Guardian 공예문화상품 소비자 반응 및 선호도 조사",
+   "organizer": "유네스코창의도시청주 (공식 인스타그램 @cheongjucity_uccn)",
+   "deadline": "2026-12-30 (마감 시각 미표기 · 당첨 발표 2026-12-31 개별 연락)",
+   "prize": "청주 공예문화상품 3종(청주 수호 오브제 세트·자개 텀블러·트윌리 스카프) 중 1종 랜덤 (30명 추첨 · 수령 후 사용후기 회신 조건)",
+   "login_required": false,
+   "source_url": "https://docs.google.com/forms/d/e/1FAIpQLSf0iMz6HkmyyuxsP_-3vtHQ33oS2_r4i9-7YqkoAml_Hrj6mQ/viewform",
+   "updated_at": "2026-12-30T10:30:00+09:00"
   },
   {
    "title": "2026년도 한국철도 베스트 서비스 국민투표",
@@ -92,6 +83,15 @@
    "login_required": false,
    "source_url": "https://www.kocca.kr/global/2026_9+10/survey.html",
    "updated_at": "2026-12-29T20:25:00+09:00"
+  },
+  {
+   "title": "서울특별시교육청 — 「서울, 모두를 위한 기본교육」 다음 공익캠페인 참여 이벤트 3종 (퀴즈·짝꿍 맞추기·정책 선택)",
+   "organizer": "서울특별시교육청 (다음 공익캠페인)",
+   "deadline": "2026-12-31 23:59 KST (당첨자 발표 2027-01-08 11:00 캠페인 페이지)",
+   "prize": "3종 합산 495명 추첨 — BHC 후라이드콤보+콜라 1.25L 15명·메가MGC커피 달콤 한잔 세트 150명 / 뚜레쥬르 진한 가나슈 케이크 15명·이디야 HOT 아메리카노 150명 / 도미노피자 슈퍼디럭스 M 15명·투썸플레이스 아메리카노 R 150명",
+   "login_required": false,
+   "source_url": "https://campaign.daum-kg.net/edu4all/",
+   "updated_at": "2026-12-30T10:30:00+09:00"
   },
   {
    "title": "통일플러스센터 2026년도 만족도 설문조사",
