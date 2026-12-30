@@ -39,13 +39,13 @@ jobs:
         run: python scripts/check_invite.py
 
       - name: 정적 사이트 빌드 (_site)
-        run: python scripts/build_site.py
+        run: UPDATE_README=1 python scripts/build_site.py
 
       - name: 상태 변경분 커밋 (Pickle AI 비서 자동 갱신)
         run: |
           git config user.name "pickle-muse-hub[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/status.json sitemap.xml
+          git add data/status.json sitemap.xml README.md
           if ! git diff --cached --quiet; then
             git commit -m "chore(status): 피클 초대장 상태 자동 점검 — Pickle AI 비서"
             if git pull --rebase origin main; then
