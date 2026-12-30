@@ -36,10 +36,11 @@ INVITE_CANDIDATES = [
 ]
 MUSE_CODE = "OOCCS3"
 MUSE_JOIN = "https://muse.ai/join"
-# 보조 섹션: 뮤즈(Muse) 초대 코드 2개(1호 OOCCS3, 2호 OMCAIU). 외부에는 중립 라벨만 쓴다.
+# 보조 섹션: 뮤즈(Muse) 초대 코드 3개(1호 OOCCS3, 2호 OMCAIU, 3호 N8PG7E). 외부에는 중립 라벨만 쓴다.
 MUSE_CODES = [
     {"slot": 1, "label": "뮤즈 초대 코드 1", "code": "OOCCS3"},
     {"slot": 2, "label": "뮤즈 초대 코드 2", "code": "OMCAIU"},
+    {"slot": 3, "label": "뮤즈 초대 코드 3", "code": "N8PG7E"},
 ]
 
 # 보조 섹션: 네이버 버드(Bird) 초대 링크. 공개 JSON API의 usable 불리언만 읽는다.

@@ -38,6 +38,7 @@ DEFAULT_MUSE_URL = "https://muse.ai/join"
 DEFAULT_MUSE_LINKS = [
     {"slot": 1, "label": "뮤즈 초대 코드 1", "code": "OOCCS3", "join_url": DEFAULT_MUSE_URL},
     {"slot": 2, "label": "뮤즈 초대 코드 2", "code": "OMCAIU", "join_url": DEFAULT_MUSE_URL},
+    {"slot": 3, "label": "뮤즈 초대 코드 3", "code": "N8PG7E", "join_url": DEFAULT_MUSE_URL},
 ]
 DEFAULT_BIRD_CODE = "BIRD-JMCYVJDX"
 DEFAULT_KEYRING_CODE = "A3B5ZTA9"

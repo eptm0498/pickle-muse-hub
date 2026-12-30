@@ -47,6 +47,12 @@
         "label": "뮤즈 초대 코드 2",
         "code": "OMCAIU",
         "join_url": "https://muse.ai/join"
+      },
+      {
+        "slot": 3,
+        "label": "뮤즈 초대 코드 3",
+        "code": "N8PG7E",
+        "join_url": "https://muse.ai/join"
       }
     ]
   },
