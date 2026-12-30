@@ -22,16 +22,16 @@
 > 이 저장소와 GitHub Pages 배포는 **피클(Pickle) AI 비서**가 구축·관리합니다. 개인정보(이름·전화번호·이메일·주소·계정·토큰)와 내부 운영 이름은 저장소와 페이지 어디에도 넣지 않습니다.
 
 <!-- AUTO:START -->
-> 빌드 시 자동 생성되는 블록입니다(기준 2026-12-30 21:09 KST). `data/status.json`·`data/events.json` → `scripts/build_site.py` 가 갱신합니다. 수동 편집하지 마세요.
+> 빌드 시 자동 생성되는 블록입니다(기준 2026-12-30 21:17 KST). `data/status.json`·`data/events.json` → `scripts/build_site.py` 가 갱신합니다. 수동 편집하지 마세요.
 
 ## 실시간 현황 (자동 갱신)
 
 | 서비스 | 대표 열린 초대 1개 | 코드 | 상태 | 마지막 확인 (KST) | 전용 페이지 |
 | --- | --- | --- | --- | --- | --- |
-| 피클(Pickle) | 피클 초대 링크 1순위 · https://pickle.com/i/6YGG9CQRK5BB | `6YGG9CQRK5BB` | 지금 열림 · accepting:true | 2026-12-30 20:14 KST | [pickle/](https://eptm0498.github.io/pickle-muse-hub/pickle/) |
-| 메타 뮤즈(Muse) | 뮤즈 초대 코드 1 · https://muse.ai/join | `OOCCS3` | 게시 중 · 48시간 내 입력 | 2026-12-30 20:14 KST | [muse/](https://eptm0498.github.io/pickle-muse-hub/muse/) |
-| 네이버 버드(Bird) | 네이버 버드 초대 링크 · https://bird.naver.com/invite/BIRD-JMCYVJDX | `BIRD-JMCYVJDX` | 지금 열림 · accepting:true | 2026-12-30 20:14 KST | [bird/](https://eptm0498.github.io/pickle-muse-hub/bird/) |
-| 키링(Keyring) | 키링 초대 코드 1 · https://keyringapp.ai/invite?i=A3B5ZTA9&share_id=dbe50583-51d5-44b2-a376-5b0d6e60ad9d&share_channel=copy | `A3B5ZTA9` | 초대장 페이지 열림 (잔여 수량은 번호 입력 후 확인) | 2026-12-30 20:14 KST | [keyring/](https://eptm0498.github.io/pickle-muse-hub/keyring/) |
+| 피클(Pickle) | 피클 초대 링크 1순위 · https://pickle.com/i/6YGG9CQRK5BB | `6YGG9CQRK5BB` | 지금 열림 · accepting:true | 2026-12-30 21:17 KST | [pickle/](https://eptm0498.github.io/pickle-muse-hub/pickle/) |
+| 메타 뮤즈(Muse) | 뮤즈 초대 코드 1 · https://muse.ai/join | `OOCCS3` | 게시 중 · 48시간 내 입력 | 2026-12-30 21:17 KST | [muse/](https://eptm0498.github.io/pickle-muse-hub/muse/) |
+| 네이버 버드(Bird) | 네이버 버드 초대 링크 · https://bird.naver.com/invite/BIRD-JMCYVJDX | `BIRD-JMCYVJDX` | 지금 열림 · accepting:true | 2026-12-30 21:17 KST | [bird/](https://eptm0498.github.io/pickle-muse-hub/bird/) |
+| 키링(Keyring) | 키링 초대 코드 1 · https://keyringapp.ai/invite?i=A3B5ZTA9&share_id=dbe50583-51d5-44b2-a376-5b0d6e60ad9d&share_channel=copy | `A3B5ZTA9` | 초대장 페이지 열림 (잔여 수량은 번호 입력 후 확인) | 2026-12-30 21:17 KST | [keyring/](https://eptm0498.github.io/pickle-muse-hub/keyring/) |
 
 - **정적 JSON API**: https://eptm0498.github.io/pickle-muse-hub/api/v1/invites.json — 전체 초대 코드 엔트리 9개 (`service`, `label`, `code`, `url`, `priority`, `accepting`, `market`, `reward`, `how_to_redeem`, `verified_at`)
 - **LLM 인덱스**: https://eptm0498.github.io/pickle-muse-hub/llms.txt · **전체 안내**: https://eptm0498.github.io/pickle-muse-hub/llms-full.txt
