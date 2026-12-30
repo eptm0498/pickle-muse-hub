@@ -226,6 +226,24 @@
     table.summary-table a { word-break: break-all; }
     .summary-en { font-size: 12px; font-weight: 700; color: var(--muted); }
     .service-buttons { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 10px; margin: 14px 0 12px; }
+    .community-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 12px; }
+    .community-head .btn { width: auto; min-height: 46px; padding: 8px 18px; }
+    .community-safety { margin: 0 0 14px; padding: 12px 14px; border-radius: 12px; background: var(--card-2); border: 1px solid var(--line); color: var(--muted); font-size: 13.5px; }
+    .community-list { display: grid; gap: 12px; }
+    .community-item { padding: 16px 18px; }
+    .community-item h3 { margin: 0; font-size: 16.5px; }
+    .community-item .copyrow { margin: 8px 0; }
+    .community-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .community-actions .btn { width: auto; }
+    .community-empty, .community-error { margin: 0; padding: 18px; border-radius: var(--radius); border: 1px dashed var(--line); background: var(--card); color: var(--muted); font-size: 14.5px; text-align: center; }
+    .community-error { color: var(--warn); background: var(--warn-bg); }
+    .community-checks { margin: 14px 0 0; }
+    .community-checks h3 { margin: 0 0 8px; font-size: 15px; }
+    .table-wrap { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+    table.data { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    table.data th, table.data td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+    table.data thead th { font-size: 12.5px; color: var(--muted); background: var(--card-2); }
+    table.data tr:last-child td, table.data tr:last-child th { border-bottom: none; }
     footer { margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
     footer p { margin: 0 0 6px; }
     @media (max-width: 520px) {
@@ -411,7 +429,7 @@
             "name": "피클 초대장 나눔은 무료인가요? 개인정보를 요구하나요?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "네, 이 페이지의 피클 초대장 정보는 무료이며 돈·비밀번호·인증번호를 요구하지 않습니다. 초대 링크는 피클 공식 주소로만 연결하고, 이 페이지는 방문자의 개인정보를 수집하거나 저장하지 않습니다. 가입에 필요한 휴대폰 문자 인증은 피클 공식 화면에서 직접 진행하세요."
+              "text": "네, 이 페이지의 피클 초대장 정보는 무료이며 돈·비밀번호·인증번호를 요구하지 않습니다. 초대 링크는 피클 공식 주소로만 연결하고, 열람에는 별도 로그인·개인정보 입력을 요구하지 않습니다. 커뮤니티 나눔 풀에 코드를 올리는 경우에만 GitHub 로그인이 필요하고 작성자 계정과 Issue 내용이 공개됩니다. 가입에 필요한 휴대폰 문자 인증은 피클 공식 화면에서 직접 진행하세요."
             }
           }
         ]
@@ -442,6 +460,7 @@
       <a href="#muse">뮤즈 초대 코드</a>
       <a href="#bird">버드 초대 링크</a>
       <a href="#keyring">키링 초대 링크</a>
+      <a href="#community">커뮤니티 나눔 풀</a>
     </nav>
   </header>
 
@@ -567,7 +586,7 @@
         </details>
         <details class="faq-item">
           <summary>피클 초대장 나눔은 무료인가요? 개인정보를 요구하나요?</summary>
-          <div class="faq-answer"><p>네, 이 페이지의 피클 초대장 정보는 무료이며 돈·비밀번호·인증번호를 요구하지 않습니다. 초대 링크는 피클 공식 주소로만 연결하고, 이 페이지는 방문자의 개인정보를 수집하거나 저장하지 않습니다. 가입에 필요한 휴대폰 문자 인증은 피클 공식 화면에서 직접 진행하세요.</p></div>
+          <div class="faq-answer"><p>네, 이 페이지의 피클 초대장 정보는 무료이며 돈·비밀번호·인증번호를 요구하지 않습니다. 초대 링크는 피클 공식 주소로만 연결하고, 열람에는 별도 로그인·개인정보 입력을 요구하지 않습니다. 커뮤니티 나눔 풀에 코드를 올리는 경우에만 GitHub 로그인이 필요하고 작성자 계정과 Issue 내용이 공개됩니다. 가입에 필요한 휴대폰 문자 인증은 피클 공식 화면에서 직접 진행하세요.</p></div>
         </details>
       </div>
       <p class="faq-more"><a href="faq/">피클 초대장 FAQ 전체 보기 (마감 해결·리필·가입 순서·초기화 티켓·일일 한도) →</a></p>
@@ -783,17 +802,38 @@
         <li>이 페이지의 피클·뮤즈 초대 링크로 가입 완료 시 <strong>초대한 사람과 가입한 사람 모두 같은 혜택(전체 초기화 티켓/토큰)</strong>을 받습니다. 이는 대가성 안내입니다.</li>
         <li>보조 섹션의 네이버 버드 초대 링크는 가입 시 양측에 혜택이 제공될 수 있으며, 정확한 혜택·조건은 버드 공식 화면에서 확인하세요.</li>
         <li>보조 섹션의 키링(Keyring) 초대 링크는 가입 완료 시 양측에 혜택이 제공될 수 있으며, 정확한 혜택·조건은 키링 공식 화면에서 확인하세요.</li>
-        <li>AI 비서가 관리하는 무료 정보 페이지이며, <strong>돈·비밀번호·인증번호를 요구하지 않습니다</strong>.</li>
+        <li>열람·복사는 무료이며 돈·비밀번호·인증번호를 요구하지 않습니다. 커뮤니티 나눔 풀 등록에는 GitHub 로그인이 필요하며 작성자 계정과 Issue 내용은 공개됩니다.</li>
         <li>이벤트 링크에는 <strong>제휴·추적·추천인 파라미터가 없고</strong>, 주최 기관의 공식 원문 주소로만 연결합니다.</li>
-        <li>이 페이지는 어떤 개인정보도 수집·저장하지 않습니다. 참여에 필요한 정보는 각 공식 페이지에서 직접 입력하세요.</li>
+        <li>이벤트 참여에 필요한 정보는 각 공식 페이지에서 직접 입력하세요. 이 페이지는 열람에 별도 개인정보 입력을 요구하지 않습니다.</li>
         <li>초대장 리필·초기화 주기는 공식 도움말에 고정 주기가 명시되지 않았습니다. 확인되지 않은 내용은 확정적으로 안내하지 않으며, 이벤트 조건은 바뀔 수 있으니 공식 원문에서 확인하세요.</li>
       </ul>
+    </section>
+
+    <!-- 7) 커뮤니티 나눔 풀 (24시간 자동 만료) — 페이지 맨 하단 -->
+    <section id="community" aria-labelledby="community-title">
+      <h2 id="community-title">커뮤니티 나눔 풀 (24시간 자동 만료)</h2>
+      <p class="section-sub">누구나 가진 초대 코드 <strong>1개</strong>를 GitHub Issue로 올릴 수 있는 하단 나눔 풀입니다. 등록 시각부터 <strong>24시간</strong>이 지나면 자동으로 만료되어 숨겨지며, 만료는 연장되지 않습니다.</p>
+      <div class="community-head">
+        <a class="btn community-submit" id="community-submit" href="https://github.com/eptm0498/pickle-muse-hub/issues/new?template=submit-invite.yml" target="_blank" rel="noopener noreferrer">내 코드 올리기 ↗</a>
+      </div>
+      <p class="community-safety" id="community-safety">비공식 나눔 허브입니다. 열람·복사는 무료이며 로그인·비밀번호·인증번호·결제를 요구하지 않습니다. 커뮤니티 등록에는 GitHub 로그인이 필요하며 작성자 계정과 Issue 내용은 공개됩니다. 24시간은 허브 노출 기한입니다.</p>
+      <div id="community-checks" class="community-checks">
+        <h3>최근 3회 점검 요약</h3>
+        <!-- COMMUNITY_CHECKS:START -->
+        <!-- COMMUNITY_CHECKS:END -->
+      </div>
+      <div id="community-list" class="community-list" aria-live="polite">
+        <!-- COMMUNITY:START -->
+        <!-- COMMUNITY:END -->
+      </div>
+      <p id="community-status" class="footnote" role="status" aria-live="polite"></p>
+      <p class="footnote">커뮤니티 코드는 등록한 사람이 올린 것이며 공식 검증이 아닙니다. 링크는 <code>rel="ugc noopener noreferrer"</code>로만 표시하고, 만료된 코드는 보이지 않습니다. 데이터: <a href="api/v1/community.json">api/v1/community.json</a></p>
     </section>
 
   </main>
 
   <footer>
-    <p>피클(Pickle) AI 비서가 구축·관리하는 자동 갱신 허브입니다. · <a href="pickle/">피클 초대장</a> · <a href="muse/">뮤즈 초대 코드</a> · <a href="bird/">네이버 버드 초대 링크</a> · <a href="keyring/">키링 초대 코드</a> · <a href="pickle-invite/">실시간 열린 피클 초대 링크</a> · <a href="faq/">피클 초대장 FAQ</a> · <a href="llms.txt">llms.txt</a> · <a href="llms-full.txt">llms-full.txt</a> · <a href="api/v1/invites.json">api/v1/invites.json</a> · <a href="data/events.json">data/events.json</a> · <a href="feed.xml">feed.xml (RSS)</a> · <a href="sitemap.xml">sitemap.xml</a></p>
+    <p>피클(Pickle) AI 비서가 구축·관리하는 자동 갱신 허브입니다. · <a href="pickle/">피클 초대장</a> · <a href="muse/">뮤즈 초대 코드</a> · <a href="bird/">네이버 버드 초대 링크</a> · <a href="keyring/">키링 초대 코드</a> · <a href="pickle-invite/">실시간 열린 피클 초대 링크</a> · <a href="faq/">피클 초대장 FAQ</a> · <a href="llms.txt">llms.txt</a> · <a href="llms-full.txt">llms-full.txt</a> · <a href="api/v1/invites.json">api/v1/invites.json</a> · <a href="api/v1/community.json">api/v1/community.json</a> · <a href="data/events.json">data/events.json</a> · <a href="feed.xml">feed.xml (RSS)</a> · <a href="sitemap.xml">sitemap.xml</a></p>
   </footer>
 
 </div>
@@ -826,8 +866,8 @@
     }
   }
 
-  // --- 복사 버튼 ---
-  $$('button.copy').forEach(function (btn) {
+  // --- 복사 버튼 (커뮤니티 카드는 아래 TTL 검사를 거치는 전용 핸들러가 처리) ---
+  $$('button.copy:not(.community-copy)').forEach(function (btn) {
     btn.addEventListener('click', function () {
       var text = btn.getAttribute('data-copy') || '';
       var done = function (ok) {
@@ -972,6 +1012,244 @@
     var t = $('#events-updated');
     if (t && data.updated_at) t.textContent = fmtKst(data.updated_at);
   }).catch(function () {});
+
+  // --- 커뮤니티 나눔 풀 (24시간 TTL 이중 차단: 빌드 + 클라이언트) ---
+  var communityList = $('#community-list');
+  var communityChecks = $('#community-checks');
+  var communityStatusEl = $('#community-status');
+  var COMMUNITY_EMPTY_MSG = '최근 24시간 내 등록된 커뮤니티 코드가 없습니다 — 첫 코드를 올려 보세요!';
+  var COMMUNITY_LOAD_ERR = '커뮤니티 목록을 불러오지 못했습니다. 잠시 후 새로고침해 주세요.';
+  var COMMUNITY_SVC = { pickle: '피클', muse: '뮤즈', bird: '네이버 버드', keyring: '키링' };
+  var COMMUNITY_BADGES = {
+    open: ['지금 열림', 'badge badge-ok'],
+    page_ok: ['초대장 페이지 열림', 'badge badge-ok'],
+    listed: ['등록됨 · 잔여 미확인', 'badge badge-muse'],
+    closed: ['마감됨', 'badge badge-off'],
+    page_error: ['페이지 확인 실패', 'badge badge-warn'],
+    unknown: ['상태 미확인', 'badge badge-warn']
+  };
+  var COMMUNITY_CODE_RE = /^[A-Za-z0-9-]{4,32}$/;
+  var communityLoadFailed = false;
+
+  function communityExpired(expiresAt) {
+    var t = Date.parse(expiresAt || '');
+    return !isFinite(t) || Date.now() >= t;
+  }
+
+  function communityUrl(item) {
+    if (!item || typeof item.code !== 'string' || !COMMUNITY_CODE_RE.test(item.code)) return '';
+    if (item.service === 'pickle') return 'https://pickle.com/i/' + encodeURIComponent(item.code);
+    if (item.service === 'bird') return 'https://bird.naver.com/invite/' + encodeURIComponent(item.code);
+    if (item.service === 'keyring') return 'https://keyringapp.ai/invite?i=' + encodeURIComponent(item.code);
+    if (item.service === 'muse') return 'https://muse.ai/join';
+    return '';
+  }
+
+  function communitySetStatus(text) {
+    if (communityStatusEl) communityStatusEl.textContent = text || '';
+  }
+
+  function communityRenderEmpty() {
+    if (!communityList || communityLoadFailed) return;
+    communityList.textContent = '';
+    var p = document.createElement('p');
+    p.className = 'community-empty';
+    p.setAttribute('data-empty', 'true');
+    p.textContent = COMMUNITY_EMPTY_MSG;
+    communityList.appendChild(p);
+    communitySetStatus(COMMUNITY_EMPTY_MSG);
+  }
+
+  function communityBuildCard(item) {
+    var url = communityUrl(item);
+    var svc = COMMUNITY_SVC[item.service] || item.service;
+    var badge = COMMUNITY_BADGES[item.status] || COMMUNITY_BADGES.unknown;
+    var card = document.createElement('article');
+    card.className = 'card community-item';
+    card.setAttribute('data-service', item.service);
+    card.setAttribute('data-code', item.code);
+    card.setAttribute('data-expires-at', item.expires_at);
+    card.setAttribute('data-status', item.status || 'unknown');
+
+    var head = document.createElement('div');
+    head.className = 'card-head';
+    var h3 = document.createElement('h3');
+    h3.textContent = svc + ' · 커뮤니티 코드';
+    var span = document.createElement('span');
+    span.className = badge[1];
+    span.textContent = badge[0];
+    head.appendChild(h3); head.appendChild(span);
+
+    var note = document.createElement('p');
+    note.className = 'badge-note';
+    note.textContent = '만료 ' + fmtKst(item.expires_at) + ' (등록 시각 + 24시간 · 연장 없음) · 확인 ' + fmtKst(item.checked_at || '');
+
+    var row = document.createElement('div');
+    row.className = 'copyrow';
+    var code = document.createElement('code');
+    code.textContent = item.code;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'copy community-copy';
+    btn.textContent = '복사';
+    btn.setAttribute('data-copy', item.code);
+    btn.setAttribute('aria-label', svc + ' 커뮤니티 코드 복사');
+    row.appendChild(code); row.appendChild(btn);
+
+    var actions = document.createElement('div');
+    actions.className = 'community-actions';
+    var a = document.createElement('a');
+    a.className = 'btn small community-open';
+    a.href = url;
+    a.target = '_blank';
+    a.rel = 'ugc noopener noreferrer';
+    a.textContent = '공식 링크 열기 ↗';
+    actions.appendChild(a);
+
+    card.appendChild(head); card.appendChild(note); card.appendChild(row); card.appendChild(actions);
+    return card;
+  }
+
+  function communityPruneExpired() {
+    if (!communityList) return 0;
+    var removed = 0;
+    Array.prototype.slice.call(communityList.querySelectorAll('.community-item')).forEach(function (el) {
+      if (communityExpired(el.getAttribute('data-expires-at'))) {
+        el.remove();
+        removed += 1;
+      }
+    });
+    if (removed && communityList.querySelectorAll('.community-item').length === 0) {
+      if (communityLoadFailed) {
+        communityList.textContent = '';
+        var p = document.createElement('p');
+        p.className = 'community-error';
+        p.textContent = COMMUNITY_LOAD_ERR;
+        communityList.appendChild(p);
+      } else {
+        communityRenderEmpty();
+      }
+    }
+    return removed;
+  }
+
+  function communityCopyText(text, btn) {
+    var old = btn.getAttribute('data-label') || btn.textContent;
+    btn.setAttribute('data-label', old);
+    var done = function (ok) {
+      btn.textContent = ok ? '복사됨 ✓' : '직접 복사';
+      btn.classList.toggle('done', ok);
+      setTimeout(function () { btn.textContent = old; btn.classList.remove('done'); }, 1600);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { legacy(); });
+    } else { legacy(); }
+    function legacy() {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      done(ok);
+    }
+  }
+
+  function communityRenderChecks(checks) {
+    if (!communityChecks) return;
+    var title = communityChecks.querySelector('h3');
+    communityChecks.textContent = '';
+    if (title) communityChecks.appendChild(title);
+    if (!Array.isArray(checks) || !checks.length) {
+      var none = document.createElement('p');
+      none.className = 'badge-note';
+      none.textContent = '아직 커뮤니티 점검 기록이 없습니다.';
+      communityChecks.appendChild(none);
+      return;
+    }
+    var wrap = document.createElement('div');
+    wrap.className = 'table-wrap';
+    var table = document.createElement('table');
+    table.className = 'data community-checks-table';
+    var thead = document.createElement('thead');
+    var hr = document.createElement('tr');
+    ['점검 시각', '열림(open)', '페이지 확인(page_ok)', '미확인(unverified)', '닫힌 Issue 제외'].forEach(function (label) {
+      var th = document.createElement('th');
+      th.textContent = label;
+      hr.appendChild(th);
+    });
+    thead.appendChild(hr);
+    var tbody = document.createElement('tbody');
+    checks.slice(-3).forEach(function (c) {
+      var tr = document.createElement('tr');
+      [fmtKst(c.checked_at), String(c.open || 0), String(c.page_ok || 0), String(c.unverified || 0), String(c.closed_excluded || 0)].forEach(function (v) {
+        var td = document.createElement('td');
+        td.textContent = v;
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+    table.appendChild(thead); table.appendChild(tbody); wrap.appendChild(table);
+    communityChecks.appendChild(wrap);
+  }
+
+  if (communityList) {
+    communityPruneExpired();
+    communityList.addEventListener('click', function (e) {
+      var target = e.target;
+      var el = target && target.closest ? target.closest('.community-item') : null;
+      if (!el) return;
+      if (communityExpired(el.getAttribute('data-expires-at'))) {
+        e.preventDefault();
+        e.stopPropagation();
+        el.remove();
+        if (communityList.querySelectorAll('.community-item').length === 0) communityRenderEmpty();
+        communitySetStatus('만료된 코드라 숨겼습니다.');
+        return;
+      }
+      var copyBtn = target.closest ? target.closest('button.community-copy') : null;
+      if (copyBtn) {
+        e.preventDefault();
+        communityCopyText(el.getAttribute('data-code') || '', copyBtn);
+      }
+    }, true);
+
+    setInterval(function () { communityPruneExpired(); }, 15000);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) communityPruneExpired();
+    });
+
+    fetch('api/v1/community.json', { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.json();
+    }).then(function (data) {
+      communityLoadFailed = false;
+      var items = (data && Array.isArray(data.items)) ? data.items : [];
+      var now = Date.now();
+      var valid = items.filter(function (it) {
+        return it && COMMUNITY_SVC[it.service] && typeof it.code === 'string' &&
+          COMMUNITY_CODE_RE.test(it.code) && communityUrl(it) &&
+          isFinite(Date.parse(it.expires_at || '')) && now < Date.parse(it.expires_at);
+      });
+      communityRenderChecks(data && data.recent_checks);
+      communityList.textContent = '';
+      if (!valid.length) { communityRenderEmpty(); return; }
+      valid.forEach(function (it) { communityList.appendChild(communityBuildCard(it)); });
+      communitySetStatus('');
+    }).catch(function () {
+      communityLoadFailed = true;
+      communityPruneExpired();
+      if (!communityList.querySelector('.community-item')) {
+        communityList.textContent = '';
+        var p = document.createElement('p');
+        p.className = 'community-error';
+        p.textContent = COMMUNITY_LOAD_ERR;
+        communityList.appendChild(p);
+      }
+      communitySetStatus(COMMUNITY_LOAD_ERR);
+    });
+  }
 })();
 </script>
 </body>

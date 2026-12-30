@@ -1,5 +1,5 @@
-# 피클·뮤즈·버드·키링 초대장 허브 — 전체 공개 페이지 (개인정보·관리 경로 없음)
-# AI 에이전트용 인덱스: /llms.txt · /llms-full.txt · /api/v1/invites.json
+# 피클·뮤즈·버드·키링 초대장 허브 — 전체 공개 페이지
+# AI 에이전트용 인덱스: /llms.txt · /llms-full.txt · /api/v1/invites.json · /api/v1/community.json
 
 # 검색엔진
 User-agent: Googlebot

@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-12-30T16:31:23Z",
+  "checked_at": "2026-12-30T16:31:23Z",
+  "ttl_hours": 24,
+  "expires_rule": "expires_at = created_at + 24h (UTC). 수정·재개·재검증으로 만료를 연장하지 않습니다.",
+  "source_type": "community",
+  "is_operator_pinned": false,
+  "max_entries": 50,
+  "per_account_max": 2,
+  "safety_notice": "비공식 나눔 허브입니다. 열람·복사는 무료이며 로그인·비밀번호·인증번호·결제를 요구하지 않습니다. 커뮤니티 등록에는 GitHub 로그인이 필요하며 작성자 계정과 Issue 내용은 공개됩니다. 24시간은 허브 노출 기한입니다.",
+  "submit_url": "https://github.com/eptm0498/pickle-muse-hub/issues/new?template=submit-invite.yml",
+  "api_url": "https://eptm0498.github.io/pickle-muse-hub/api/v1/community.json",
+  "filter_hint": "items.filter(x => Date.parse(x.expires_at) > Date.now())",
+  "items": [],
+  "recent_checks": [
+    {
+      "checked_at": "2026-12-30T16:27:48Z",
+      "open": 0,
+      "page_ok": 0,
+      "unverified": 0,
+      "closed_excluded": 0
+    },
+    {
+      "checked_at": "2026-12-30T16:31:23Z",
+      "open": 0,
+      "page_ok": 0,
+      "unverified": 0,
+      "closed_excluded": 0
+    }
+  ],
+  "stats": {
+    "issues_seen": 0,
+    "pr_excluded": 0,
+    "closed_excluded": 0,
+    "expired_excluded": 0,
+    "rejected_invalid": 0,
+    "rejected_operator_duplicate": 0,
+    "rejected_duplicate": 0,
+    "rejected_account_limit": 0,
+    "rejected_cap": 0,
+    "accepted": 0
+  },
+  "api_status": "ok"
+}

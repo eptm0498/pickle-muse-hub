@@ -29,6 +29,7 @@ URLS = [
     SITE_URL + "llms.txt",
     SITE_URL + "llms-full.txt",
     SITE_URL + "api/v1/invites.json",
+    SITE_URL + "api/v1/community.json",
 ]
 KEY_FILE_RE = re.compile(r"^[0-9a-f]{32}\.txt$")
 KEY_RE = re.compile(r"^[0-9a-f]{32}$")
@@ -65,7 +66,7 @@ def main() -> int:
             method="POST",
             headers={
                 "Content-Type": "application/json; charset=utf-8",
-                "User-Agent": "pickle-muse-hub-indexnow/1.0",
+                "User-Agent": "invite-hub-indexnow/1.0",
             },
         )
         try:

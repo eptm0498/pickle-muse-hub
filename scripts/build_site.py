@@ -66,7 +66,36 @@ DEFAULT_KEYRING_LINKS = [
     },
 ]
 
-SAFETY_NOTICE = "무료 · 비밀번호/인증번호 요구 없음 · 공식 도메인 직행"
+SAFETY_NOTICE = "비공식 나눔 허브 · 열람·복사 무료 · 로그인·비밀번호·인증번호·결제 요구 없음"
+COMMUNITY_NOTICE = (
+    "비공식 나눔 허브입니다. 열람·복사는 무료이며 로그인·비밀번호·인증번호·결제를 요구하지 않습니다. "
+    "커뮤니티 등록에는 GitHub 로그인이 필요하며 작성자 계정과 Issue 내용은 공개됩니다. "
+    "24시간은 허브 노출 기한입니다."
+)
+COMMUNITY_TTL_HOURS = 24
+COMMUNITY_MAX_ENTRIES = 50
+COMMUNITY_PER_ACCOUNT = 2
+COMMUNITY_API_URL = SITE_URL + "api/v1/community.json"
+COMMUNITY_SUBMIT_URL = "https://github.com/eptm0498/pickle-muse-hub/issues/new?template=submit-invite.yml"
+COMMUNITY_EMPTY_MSG = "최근 24시간 내 등록된 커뮤니티 코드가 없습니다 — 첫 코드를 올려 보세요!"
+# _site/data/ 로 복사해도 되는 명시적 허용 목록(그 외 데이터 파일은 절대 공개하지 않는다).
+ALLOWED_PUBLIC_DATA_FILES = ("status.json", "events.json")
+COMMUNITY_CODE_PATTERNS = {
+    "pickle": re.compile(r"^[A-Za-z0-9]{4,24}$"),
+    "muse": re.compile(r"^[A-Za-z0-9]{4,24}$"),
+    "keyring": re.compile(r"^[A-Za-z0-9]{4,24}$"),
+    "bird": re.compile(r"^[A-Za-z0-9][A-Za-z0-9-]{3,31}$"),
+}
+COMMUNITY_STATUSES = ("open", "closed", "page_ok", "page_error", "listed", "unknown")
+COMMUNITY_STATUS_BADGES = {
+    "open": ("지금 열림", "badge badge-ok"),
+    "page_ok": ("초대장 페이지 열림", "badge badge-ok"),
+    "listed": ("등록됨 · 잔여 미확인", "badge badge-muse"),
+    "closed": ("마감됨", "badge badge-off"),
+    "page_error": ("페이지 확인 실패", "badge badge-warn"),
+    "unknown": ("상태 미확인", "badge badge-warn"),
+}
+COMMUNITY_SERVICE_KO = {"pickle": "피클", "muse": "뮤즈", "bird": "네이버 버드", "keyring": "키링"}
 PAID_DISCLOSURE = (
     "이 허브의 초대 링크·초대 코드로 가입하면 초대한 사람과 가입한 사람 모두 혜택"
     "(피클 전체 초기화 티켓, 뮤즈 Muse 토큰 10억 개 등)을 받거나, 버드·키링은 양측에 "
@@ -247,6 +276,10 @@ def llms_state_label(state: str) -> str:
         "open": "open (지금 열림)",
         "closed": "closed (마감)",
         "active": "active (게시 중)",
+        "listed": "listed (등록됨 · 잔여 미확인 / unverified)",
+        "page_ok": "page_ok (초대장 페이지 열림 · 잔여 미확인)",
+        "page_error": "page_error (페이지 확인 실패)",
+        "unknown": "unknown (확인 실패)",
     }.get(state, "unknown (확인 실패)")
 
 
@@ -436,7 +469,11 @@ def normalize_model(status_data: dict, now_iso: str) -> dict:
         "muse": {
             "code": muse_links[0]["code"],
             "url": muse_join,
-            "status": "active",
+            # 뮤즈 초대 코드는 공식 상태 확인 API가 없다. 정직하게 listed(등록됨·잔여 미확인), accepting null.
+            "status": "listed",
+            "accepting": None,
+            "verification_method": "listed_unverified",
+            "listed_at": muse_checked,
             "checked_at": muse_checked,
             "links": muse_links,
         },
@@ -446,6 +483,7 @@ def normalize_model(status_data: dict, now_iso: str) -> dict:
             "usable": bird_usable,
             "accepting": bird_usable,
             "status": bird_status,
+            "http_status": b.get("http_status"),
             "checked_at": bird_checked,
         },
         "keyring": {
@@ -461,6 +499,17 @@ def normalize_model(status_data: dict, now_iso: str) -> dict:
     model["services"] = build_service_summaries(model)
     model["faq"] = build_faq(model)
     return model
+
+
+def _operator_meta(verification_method: str) -> dict:
+    """운영자 고정 항목의 검증 수준을 정직하게 드러내는 공통 확장 필드."""
+    return {
+        "source_type": "operator",
+        "is_operator_pinned": True,
+        "ttl_hours": None,
+        "expires_at": None,
+        "verification_method": verification_method,
+    }
 
 
 def build_entries(model: dict) -> list[dict]:
@@ -484,6 +533,7 @@ def build_entries(model: dict) -> list[dict]:
                 "http_status": c["http_status"],
                 "is_primary": c["code"] == p["code"],
                 "service_page": SERVICE_META["pickle"]["url"],
+                **_operator_meta("invite_page_accepting"),
             }
         )
     m = model["muse"]
@@ -495,14 +545,18 @@ def build_entries(model: dict) -> list[dict]:
                 "code": ml["code"],
                 "url": ml["url"],
                 "priority": ml["priority"],
-                "accepting": True,
+                # 뮤즈는 상태 확인 API가 없어 코드 등록 상태만 표시한다(listed / unverified).
+                "accepting": None,
+                "accepting_note": "뮤즈는 상태 확인 API가 없어 코드 등록 상태만 표시합니다(잔여·유효 여부 미확인).",
                 "market": SERVICE_META["muse"]["market"],
                 "reward": SERVICE_META["muse"]["reward"],
                 "how_to_redeem": SERVICE_META["muse"]["how_to_redeem"],
-                "verified_at": m["checked_at"],
-                "status": "active",
+                "verified_at": None,
+                "listed_at": m["checked_at"],
+                "status": "listed",
                 "is_primary": ml["code"] == m["code"],
                 "service_page": SERVICE_META["muse"]["url"],
+                **_operator_meta("listed_unverified"),
             }
         )
     b = model["bird"]
@@ -519,8 +573,10 @@ def build_entries(model: dict) -> list[dict]:
             "how_to_redeem": SERVICE_META["bird"]["how_to_redeem"],
             "verified_at": b["checked_at"],
             "status": b["status"],
+            "http_status": b.get("http_status"),
             "is_primary": True,
             "service_page": SERVICE_META["bird"]["url"],
+            **_operator_meta("bird_invite_api_usable"),
         }
     )
     k = model["keyring"]
@@ -543,6 +599,7 @@ def build_entries(model: dict) -> list[dict]:
                 "http_status": kl["http_status"],
                 "is_primary": kl["code"] == k["code"],
                 "service_page": SERVICE_META["keyring"]["url"],
+                **_operator_meta("invite_page_reachable"),
             }
         )
     return entries
@@ -601,9 +658,9 @@ def build_service_summaries(model: dict) -> list[dict]:
             "code": m["code"],
             "url": m["url"],
             "priority": 1,
-            "status": "active",
-            "accepting": True,
-            "status_ko": "게시 중 · 48시간 내 입력",
+            "status": "listed",
+            "accepting": None,
+            "status_ko": "등록됨 · 잔여 미확인",
             "badge_cls": "badge badge-muse",
             "verified_at": m["checked_at"],
             "verified_kst": fmt_kst(m["checked_at"]),
@@ -679,7 +736,7 @@ def build_faq(model: dict) -> dict[str, list[tuple[str, str]]]:
             ),
             (
                 "뮤즈 초대 코드 1·2·3 중 어떤 것을 쓰나요?",
-                f"{muse_codes} 중 하나만 입력하면 됩니다. 코드 1·2·3은 같은 혜택이며, 중복 입력은 권장하지 않습니다.",
+                f"{muse_codes} 중 하나만 입력하면 됩니다. 코드 1·2·3은 같은 혜택이며, 중복 입력은 권장하지 않습니다. 뮤즈는 공개 상태 확인 API가 없어 이 허브는 코드 등록 상태만 안내합니다(listed / unverified · 잔여·유효 여부 미확인).",
             ),
             (
                 "뮤즈 초대 코드 혜택은 무엇인가요?",
@@ -687,11 +744,11 @@ def build_faq(model: dict) -> dict[str, list[tuple[str, str]]]:
             ),
             (
                 "Is the Meta Muse invite code free? How do I redeem it?",
-                f"Yes. Sign up at https://muse.ai/join, then within 48 hours enter one code ({muse_codes.replace(' · ', ', ')}) at Settings → General → Usage → Redeem invite code (Settings → Redeem token). Free; this hub asks for no payment, password, or verification code, and links go directly to muse.ai.",
+                f"Yes. Sign up at https://muse.ai/join, then within 48 hours enter one code ({muse_codes.replace(' · ', ', ')}) at Settings → General → Usage → Redeem invite code (Settings → Redeem token). Free; this hub asks for no payment, password, or verification code, and links go directly to muse.ai. Meta Muse has no public status API, so these codes are listed but unverified (accepting: null); confirm remaining validity in the official app.",
             ),
             (
                 "무료인가요? 개인정보를 요구하나요?",
-                "무료이며 이 페이지는 돈·비밀번호·인증번호를 요구하지 않고 개인정보를 수집·저장하지 않습니다. 가입과 코드 입력은 뮤즈 공식 화면에서 직접 진행합니다.",
+                "무료이며 이 페이지는 열람에 돈·비밀번호·인증번호를 요구하지 않습니다. 커뮤니티 나눔 풀에 코드를 올리는 경우에만 GitHub 로그인이 필요하고 작성자 계정과 Issue 내용이 공개됩니다. 가입과 코드 입력은 뮤즈 공식 화면에서 직접 진행합니다.",
             ),
         ],
         "bird": [
@@ -713,7 +770,7 @@ def build_faq(model: dict) -> dict[str, list[tuple[str, str]]]:
             ),
             (
                 "무료인가요? 개인정보를 요구하나요?",
-                "무료이며 이 페이지는 돈·비밀번호·인증번호를 요구하지 않고 개인정보를 수집·저장하지 않습니다. 가입은 네이버 버드 공식 화면에서 직접 진행합니다.",
+                "무료이며 이 페이지는 열람에 돈·비밀번호·인증번호를 요구하지 않습니다. 커뮤니티 나눔 풀에 코드를 올리는 경우에만 GitHub 로그인이 필요하고 작성자 계정과 Issue 내용이 공개됩니다. 가입은 네이버 버드 공식 화면에서 직접 진행합니다.",
             ),
         ],
         "keyring": [
@@ -735,8 +792,8 @@ def build_faq(model: dict) -> dict[str, list[tuple[str, str]]]:
             ),
             (
                 "무료인가요? 개인정보를 요구하나요?",
-                "무료이며 이 페이지는 돈·비밀번호·인증번호를 요구하지 않고 개인정보를 수집·저장하지 않습니다. 가입에 필요한 휴대폰 번호·문자 인증은 키링 공식 화면에서 직접 진행합니다.",
-            ),
+                "무료이며 이 페이지는 열람에 돈·비밀번호·인증번호를 요구하지 않습니다. 커뮤니티 나눔 풀에 코드를 올리는 경우에만 GitHub 로그인이 필요하고 작성자 계정과 Issue 내용이 공개됩니다. 가입에 필요한 휴대폰 번호·문자 인증은 키링 공식 화면에서 직접 진행합니다.",
+            )
         ],
     }
 
@@ -1011,19 +1068,280 @@ def apply_summary_to_page(html: str, model: dict) -> str:
 
 
 # ---------------------------------------------------------------------------
+# 커뮤니티 나눔 풀 (24시간 TTL · 빌드 1차 차단)
+# ---------------------------------------------------------------------------
+def _parse_utc(value):
+    if not isinstance(value, str) or not value:
+        return None
+    try:
+        s = value.strip()
+        if s.endswith("Z"):
+            s = s[:-1] + "+00:00"
+        dt = datetime.fromisoformat(s)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(timezone.utc)
+    except Exception:
+        return None
+
+
+def _to_z(dt: datetime) -> str:
+    return dt.astimezone(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+
+
+def community_url(service: str, code: str) -> str:
+    """커뮤니티 공식 URL은 서버측에서 서비스+코드로만 직접 조립한다."""
+    if service == "pickle":
+        return f"https://pickle.com/i/{code}"
+    if service == "bird":
+        return f"https://bird.naver.com/invite/{code}"
+    if service == "keyring":
+        return f"https://keyringapp.ai/invite?i={code}"
+    if service == "muse":
+        return "https://muse.ai/join"
+    return ""
+
+
+def _sanitize_stats(raw_stats) -> dict:
+    keys = (
+        "issues_seen",
+        "pr_excluded",
+        "closed_excluded",
+        "expired_excluded",
+        "rejected_invalid",
+        "rejected_operator_duplicate",
+        "rejected_duplicate",
+        "rejected_account_limit",
+        "rejected_cap",
+        "accepted",
+    )
+    out: dict = {}
+    if isinstance(raw_stats, dict):
+        for k in keys:
+            v = raw_stats.get(k)
+            if isinstance(v, int) and not isinstance(v, bool) and v >= 0:
+                out[k] = v
+    return out
+
+
+def load_community(now_utc: datetime) -> dict:
+    """data/community.json 을 읽어 공개 필드만 다시 정제한다.
+
+    - expires_at 은 항상 created_at + 24h 로 재계산한다(수정·재개·재검증 연장 불가).
+    - now(UTC) >= expires_at 인 항목은 제거한다(빌드 1차 차단).
+    - 파일이 없거나 깨졌어도 예외를 던지지 않고 빈 풀(유효 0건)을 만든다.
+    """
+    raw: dict = {}
+    path = ROOT / "data" / "community.json"
+    if path.exists():
+        try:
+            loaded = json.loads(path.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict):
+                raw = loaded
+        except Exception as exc:
+            print(f"[community] data/community.json 읽기 실패 — 빈 풀로 빌드: {exc}", file=sys.stderr)
+
+    method_by_service = {
+        "pickle": "invite_page_accepting",
+        "muse": "join_page_reachable",
+        "bird": "bird_invite_api_usable",
+        "keyring": "invite_page_reachable",
+    }
+    allowed_methods = tuple(method_by_service.values())
+
+    items: list[dict] = []
+    raw_items = raw.get("items") if isinstance(raw.get("items"), list) else []
+    for it in raw_items:
+        if not isinstance(it, dict):
+            continue
+        service = it.get("service")
+        code = it.get("code")
+        if service not in SERVICE_ORDER or not isinstance(code, str):
+            continue
+        pattern = COMMUNITY_CODE_PATTERNS.get(service)
+        if pattern is None or not pattern.fullmatch(code):
+            continue
+        created = _parse_utc(it.get("created_at"))
+        if created is None:
+            continue
+        expires = created + timedelta(hours=COMMUNITY_TTL_HOURS)
+        if now_utc >= expires:
+            continue
+        accepting = it.get("accepting") if isinstance(it.get("accepting"), bool) else None
+        http_status = it.get("http_status")
+        if not isinstance(http_status, int) or isinstance(http_status, bool):
+            http_status = None
+        status = it.get("status") if it.get("status") in COMMUNITY_STATUSES else "unknown"
+        method = it.get("verification_method")
+        if method not in allowed_methods:
+            method = method_by_service[service]
+        checked = _parse_utc(it.get("checked_at"))
+        verified = _parse_utc(it.get("verified_at"))
+        raw_id = it.get("id")
+        item_id = (
+            raw_id
+            if isinstance(raw_id, str) and re.fullmatch(r"[A-Za-z0-9_-]{1,40}", raw_id)
+            else f"community-{code[:12]}"
+        )
+        items.append(
+            {
+                "id": item_id,
+                "service": service,
+                "label": f"커뮤니티 {COMMUNITY_SERVICE_KO[service]} 코드",
+                "code": code,
+                "url": community_url(service, code),
+                "created_at": _to_z(created),
+                "expires_at": _to_z(expires),
+                "checked_at": _to_z(checked) if checked else None,
+                "verified_at": _to_z(verified) if verified else None,
+                "verification_method": method,
+                "accepting": accepting,
+                "http_status": http_status,
+                "status": status,
+                "source_type": "community",
+                "is_operator_pinned": False,
+                "ttl_hours": COMMUNITY_TTL_HOURS,
+            }
+        )
+    items = items[:COMMUNITY_MAX_ENTRIES]
+
+    checks: list[dict] = []
+    raw_checks = raw.get("recent_checks") if isinstance(raw.get("recent_checks"), list) else []
+    for c in raw_checks:
+        if not isinstance(c, dict):
+            continue
+        ts = _parse_utc(c.get("checked_at"))
+        if ts is None:
+            continue
+        entry = {"checked_at": _to_z(ts)}
+        for key in ("open", "page_ok", "unverified", "closed_excluded"):
+            v = c.get(key)
+            entry[key] = v if isinstance(v, int) and not isinstance(v, bool) and v >= 0 else 0
+        checks.append(entry)
+
+    return {
+        "schema_version": "1.0",
+        "updated_at": _to_z(now_utc),
+        "checked_at": _to_z(now_utc),
+        "ttl_hours": COMMUNITY_TTL_HOURS,
+        "expires_rule": "expires_at = created_at + 24h (UTC). 수정·재개·재검증으로 만료를 연장하지 않습니다.",
+        "source_type": "community",
+        "is_operator_pinned": False,
+        "max_entries": COMMUNITY_MAX_ENTRIES,
+        "per_account_max": COMMUNITY_PER_ACCOUNT,
+        "safety_notice": COMMUNITY_NOTICE,
+        "submit_url": COMMUNITY_SUBMIT_URL,
+        "api_url": COMMUNITY_API_URL,
+        "filter_hint": "items.filter(x => Date.parse(x.expires_at) > Date.now())",
+        "items": items,
+        "recent_checks": checks[-3:],
+        "stats": _sanitize_stats(raw.get("stats")),
+        "api_status": raw.get("api_status") if raw.get("api_status") in ("ok", "fallback_error") else "ok",
+    }
+
+
+def render_community_list(community: dict) -> str:
+    items = community.get("items") or []
+    if not items:
+        return f'<p class="community-empty" data-empty="true">{escape(COMMUNITY_EMPTY_MSG)}</p>'
+    cards: list[str] = []
+    for it in items:
+        status = it.get("status", "unknown")
+        badge_text, badge_cls = COMMUNITY_STATUS_BADGES.get(status, ("상태 미확인", "badge badge-warn"))
+        svc = COMMUNITY_SERVICE_KO.get(it["service"], it["service"])
+        code_h = escape(it["code"])
+        url_h = escape(it["url"], quote=True)
+        exp_iso = escape(it["expires_at"], quote=True)
+        exp_kst = escape(fmt_kst(it["expires_at"]))
+        checked_kst = escape(fmt_kst(it.get("checked_at") or ""))
+        cards.append(
+            f'<article class="card community-item" data-service="{escape(it["service"], quote=True)}" '
+            f'data-code="{code_h}" data-expires-at="{exp_iso}" data-status="{escape(status, quote=True)}">'
+            f'<div class="card-head"><h3>{escape(svc)} · 커뮤니티 코드</h3>'
+            f'<span class="{badge_cls}">{escape(badge_text)}</span></div>'
+            f'<p class="badge-note">만료 <time datetime="{exp_iso}">{exp_kst}</time> (등록 시각 + 24시간 · 연장 없음) · '
+            f"확인 {checked_kst}</p>"
+            f'<div class="copyrow"><code>{code_h}</code>'
+            f'<button type="button" class="copy community-copy" data-copy="{code_h}" '
+            f'aria-label="{escape(svc)} 커뮤니티 코드 복사">복사</button></div>'
+            f'<div class="community-actions"><a class="btn small community-open" href="{url_h}" target="_blank" '
+            f'rel="ugc noopener noreferrer">공식 링크 열기 ↗</a></div>'
+            "</article>"
+        )
+    return "\n".join(cards)
+
+
+def render_community_checks(community: dict) -> str:
+    checks = community.get("recent_checks") or []
+    if not checks:
+        return '<p class="badge-note">아직 커뮤니티 점검 기록이 없습니다.</p>'
+    rows: list[str] = []
+    for c in checks:
+        rows.append(
+            "<tr>"
+            f'<td><time datetime="{escape(c["checked_at"], quote=True)}">{escape(fmt_kst(c["checked_at"]))}</time></td>'
+            f"<td>{c['open']}</td><td>{c['page_ok']}</td><td>{c['unverified']}</td><td>{c['closed_excluded']}</td>"
+            "</tr>"
+        )
+    return (
+        '<div class="table-wrap"><table class="data community-checks-table">'
+        "<thead><tr><th>점검 시각</th><th>열림(open)</th><th>페이지 확인(page_ok)</th>"
+        "<th>미확인(unverified)</th><th>닫힌 Issue 제외</th></tr></thead>"
+        "<tbody>" + "".join(rows) + "</tbody></table></div>"
+    )
+
+
+def apply_community_to_page(html: str, community: dict) -> str:
+    html = re.sub(
+        r"<!-- COMMUNITY:START -->.*?<!-- COMMUNITY:END -->",
+        lambda _m: "<!-- COMMUNITY:START -->\n" + render_community_list(community) + "\n<!-- COMMUNITY:END -->",
+        html,
+        count=1,
+        flags=re.S,
+    )
+    html = re.sub(
+        r"<!-- COMMUNITY_CHECKS:START -->.*?<!-- COMMUNITY_CHECKS:END -->",
+        lambda _m: "<!-- COMMUNITY_CHECKS:START -->\n" + render_community_checks(community) + "\n<!-- COMMUNITY_CHECKS:END -->",
+        html,
+        count=1,
+        flags=re.S,
+    )
+    return html
+
+
+# ---------------------------------------------------------------------------
 # 에이전트용 정적 API · llms.txt · llms-full.txt
 # ---------------------------------------------------------------------------
-def render_invites_api(model: dict, events_data: dict, now_iso: str) -> str:
+def render_invites_api(model: dict, events_data: dict, now_iso: str, community: dict | None = None) -> str:
     events = events_data.get("events") if isinstance(events_data.get("events"), list) else []
+    community = community or {}
     data = {
         "schema_version": "1.0",
         "updated_at": now_iso,
         "hub_url": SITE_URL,
-        "safety_notice": SAFETY_NOTICE + " · 개인정보 수집·저장 없음 · 이벤트는 공식 원문 직행",
+        "safety_notice": COMMUNITY_NOTICE,
         "paid_referral_disclosure": PAID_DISCLOSURE,
         "priority_rule": "서비스별 priority 오름차순(1이 최우선). 피클은 가장 높은 순위의 accepting:true 후보 1개가 is_primary:true로 선택됩니다. 마감 시 다음 순위로 자동 폴백합니다.",
+        "verification_fields_note": (
+            "운영자 고정 항목은 source_type:operator · is_operator_pinned:true · ttl_hours:null · expires_at:null · "
+            "verification_method 를 포함합니다. 뮤즈는 공개 상태 확인 API가 없어 status:listed · accepting:null · "
+            "verification_method:listed_unverified(등록됨 · 잔여 미확인)입니다. 커뮤니티 항목은 "
+            "/api/v1/community.json 에만 있습니다(source_type:community, is_operator_pinned:false, ttl_hours:24)."
+        ),
         "services": model["entries"],
         "service_pages": {s["service"]: s["page"] for s in model["services"]},
+        "community_api": {
+            "url": COMMUNITY_API_URL,
+            "ttl_hours": COMMUNITY_TTL_HOURS,
+            "expires_rule": "expires_at = created_at + 24h (UTC). 수정·재개·재검증으로 만료를 연장하지 않습니다.",
+            "max_entries": COMMUNITY_MAX_ENTRIES,
+            "per_account_max": COMMUNITY_PER_ACCOUNT,
+            "source_type": "community",
+            "is_operator_pinned": False,
+            "submit_url": COMMUNITY_SUBMIT_URL,
+            "filter_hint": "items.filter(x => Date.parse(x.expires_at) > Date.now())",
+            "items_count": len(community.get("items") or []),
+        },
         "llms_url": SITE_URL + "llms.txt",
         "llms_full_url": SITE_URL + "llms-full.txt",
         "sitemap_url": SITE_URL + "sitemap.xml",
@@ -1037,10 +1355,12 @@ def render_invites_api(model: dict, events_data: dict, now_iso: str) -> str:
     return json.dumps(data, ensure_ascii=False, indent=2) + "\n"
 
 
-def render_llms(model: dict, events_data: dict, now_iso: str) -> str:
+def render_llms(model: dict, events_data: dict, now_iso: str, community: dict | None = None) -> str:
     """AI 에이전트용 간결 인덱스(llms.txt)."""
     p, m, b, k = model["pickle"], model["muse"], model["bird"], model["keyring"]
     events = events_data.get("events") if isinstance(events_data.get("events"), list) else []
+    community = community or {}
+    community_count = len(community.get("items") or [])
     muse_codes = " · ".join(f"`{x['code']}`" for x in m["links"])
     kr_codes = " · ".join(f"`{x['code']}`" for x in k["links"])
     kb_text, _ = keyring_badge(k["page_ok"])
@@ -1053,12 +1373,18 @@ def render_llms(model: dict, events_data: dict, now_iso: str) -> str:
         "",
         "## 서비스별 한 줄 요약",
         f"- 피클(Pickle) 초대 링크 — {llms_state_label(p['status'])} ({accepting_text(p['accepting'])}): {p['url']} (초대 코드 `{p['code']}`, {p['priority']}순위 · 마지막 확인 {fmt_kst(p['checked_at'])}) → 전용 페이지 {SERVICE_META['pickle']['url']}",
-        f"- 메타 뮤즈(Meta Muse) 초대 코드 — {muse_codes}, 가입 후 48시간 내 설정 → 일반 → 사용량 → 초대 코드 사용, 가입 {m['url']} → 전용 페이지 {SERVICE_META['muse']['url']}",
+        f"- 메타 뮤즈(Meta Muse) 초대 코드 — {muse_codes}, 가입 후 48시간 내 설정 → 일반 → 사용량 → 초대 코드 사용, 가입 {m['url']} · 상태: listed / unverified (등록됨 · 잔여 미확인) · accepting:null · 상태 확인 API 없음 · 등록 시각 {fmt_kst(m['checked_at'])} → 전용 페이지 {SERVICE_META['muse']['url']}",
         f"- 네이버 버드(Naver Bird) 초대 링크 — {b['url']} ({llms_state_label(b['status'])} · {accepting_text(b['accepting'])} · 마지막 확인 {fmt_kst(b['checked_at'])}) → 전용 페이지 {SERVICE_META['bird']['url']}",
         f"- 키링(Keyring) 초대 코드 — {kr_codes}, {kb_text} (마지막 확인 {fmt_kst(k['checked_at'])}) → 전용 페이지 {SERVICE_META['keyring']['url']}",
         "",
+        "## 커뮤니티 나눔 풀 (24시간 TTL)",
+        f"- [api/v1/community.json]({COMMUNITY_API_URL}): 유효 {community_count}개 — source_type:community · is_operator_pinned:false · ttl_hours:24 · expires_at = created_at + 24h (UTC, 연장 없음), 최대 {COMMUNITY_MAX_ENTRIES}개, 1계정 최대 {COMMUNITY_PER_ACCOUNT}개 선착순",
+        "- 소비 시 만료 필터: `items.filter(x => Date.parse(x.expires_at) > Date.now())` — expires_at 이 지난 항목은 절대 노출·사용하지 마세요.",
+        "- 등록은 GitHub Issues(템플릿 submit-invite.yml)로만: service enum + ASCII 코드 1개만 수집하고 제목·자유 텍스트·메모·닉네임·URL은 버립니다. 모든 커뮤니티 링크는 rel=\"ugc noopener noreferrer\".",
+        "- 최근 3회 점검 집계: checked_at · open · page_ok · unverified · closed_excluded.",
+        "",
         "## 에이전트용 데이터",
-        f"- [정적 JSON API]({SITE_URL}api/v1/invites.json): 모든 초대 코드 엔트리 {len(model['entries'])}개 — service·label·code·url·priority·accepting·market·reward·how_to_redeem·verified_at",
+        f"- [정적 JSON API]({SITE_URL}api/v1/invites.json): 운영자 고정 엔트리 {len(model['entries'])}개 — service·label·code·url·priority·accepting·market·reward·how_to_redeem·verified_at·status·verification_method·source_type(operator)·is_operator_pinned(true)·ttl_hours(null)·expires_at(null)",
         f"- [llms-full.txt]({SITE_URL}llms-full.txt): 전체 코드·폴백 순서·입력 경로·한·영 FAQ·안전 고지·무료 설문·퀴즈 {len(events)}건 전체 목록",
         f"- [sitemap.xml]({SITE_URL}sitemap.xml) · [data/status.json]({SITE_URL}data/status.json) · [data/events.json]({SITE_URL}data/events.json) · [feed.xml]({SITE_URL}feed.xml)",
         "",
@@ -1070,7 +1396,9 @@ def render_llms(model: dict, events_data: dict, now_iso: str) -> str:
         f"- [홈 허브]({SITE_URL}) · [실시간 열린 피클 링크]({SITE_URL}pickle-invite/) · [피클 초대장 FAQ]({SITE_URL}faq/)",
         "",
         "## 안전 · 대가성 고지",
-        f"- {SAFETY_NOTICE}. 개인정보를 수집·저장하지 않습니다.",
+        f"- {COMMUNITY_NOTICE}",
+        "- 운영자 섹션은 열람에 별도 로그인·개인정보 입력을 요구하지 않으며, 확인되는 값은 각 서비스 공개 화면의 상태뿐입니다.",
+        f"- 뮤즈 초대 코드는 공개 상태 확인 API가 없어 listed / unverified(등록됨 · 잔여 미확인, accepting:null)로 표시합니다.",
         f"- {PAID_DISCLOSURE}",
         "- 무료 설문·퀴즈 이벤트는 제휴·추적·추천인 파라미터 0건이며 주최 기관 공식 원문 URL로 직행합니다.",
         "",
@@ -1078,19 +1406,22 @@ def render_llms(model: dict, events_data: dict, now_iso: str) -> str:
     return "\n".join(lines)
 
 
-def render_llms_full(model: dict, events_data: dict, now_iso: str) -> str:
+def render_llms_full(model: dict, events_data: dict, now_iso: str, community: dict | None = None) -> str:
     """모든 활성 초대 코드·폴백 순서·입력 경로·한·영 FAQ·안전 고지·이벤트 전체 목록(llms-full.txt)."""
     p, m, b, k = model["pickle"], model["muse"], model["bird"], model["keyring"]
     events = events_data.get("events") if isinstance(events_data.get("events"), list) else []
     faq = model["faq"]
+    community = community or {}
+    c_items = community.get("items") or []
+    c_checks = community.get("recent_checks") or []
     lines: list[str] = [
         "# 피클·뮤즈·버드·키링 초대장 허브 — 전체 안내 (llms-full.txt)",
         "",
-        f"기준 시각: {fmt_kst(now_iso)} · 허브: {SITE_URL} · 정적 JSON API: {SITE_URL}api/v1/invites.json",
+        f"기준 시각: {fmt_kst(now_iso)} · 허브: {SITE_URL} · 정적 JSON API: {SITE_URL}api/v1/invites.json · 커뮤니티 API: {COMMUNITY_API_URL}",
         "",
         "## 안전 고지 · 대가성 고지",
-        f"- {SAFETY_NOTICE}.",
-        "- 이 허브는 개인정보를 수집·저장하지 않습니다.",
+        f"- {COMMUNITY_NOTICE}",
+        "- 운영자 섹션은 열람에 별도 로그인·개인정보 입력을 요구하지 않으며, 확인하는 값은 각 서비스 공개 화면의 상태뿐입니다.",
         f"- {PAID_DISCLOSURE}",
         "- 모든 초대 링크는 서비스 공식 도메인으로만 연결합니다.",
         "- 무료 설문·퀴즈 이벤트는 제휴·추적·추천인 파라미터 0건이며 주최 기관 공식 원문 URL로 직행합니다.",
@@ -1099,6 +1430,7 @@ def render_llms_full(model: dict, events_data: dict, now_iso: str) -> str:
         f"- 현재 선택된 링크: {p['url']}",
         f"- 현재 초대 코드: `{p['code']}` ({p['priority']}순위)",
         f"- 상태: {llms_state_label(p['status'])} ({accepting_text(p['accepting'])}) · 마지막 확인 {fmt_kst(p['checked_at'])}",
+        "- 운영자 고정 항목 메타: source_type:operator · is_operator_pinned:true · ttl_hours:null · expires_at:null · verification_method:invite_page_accepting",
         "- 폴백 규칙: 우선순위 후보를 1순위부터 확인해 accepting:true인 가장 높은 순위의 링크 1개를 자동 선택합니다. 1순위가 마감되면 다음 순위로 넘어가고, 1순위가 다시 열리면 1순위로 돌아옵니다.",
         "- 우선순위 후보:",
     ]
@@ -1114,7 +1446,9 @@ def render_llms_full(model: dict, events_data: dict, now_iso: str) -> str:
         "",
         "## 2. 메타 뮤즈(Meta Muse) 초대 코드",
         f"- 가입 링크: {m['url']}",
-        f"- 상태: 게시 중(active) · 가입 후 48시간 이내 입력 · 마지막 확인 {fmt_kst(m['checked_at'])}",
+        f"- 상태: {llms_state_label(m['status'])} · accepting:null · verification_method:listed_unverified · source_type:operator · is_operator_pinned:true · ttl_hours:null · expires_at:null",
+        "- 정직 표기: 뮤즈는 공개 상태 확인 API가 없어 이 허브는 코드 등록 상태만 안내합니다(listed / unverified · 잔여·유효 여부 미확인). 가입 후 48시간 이내 입력.",
+        f"- 목록 등록 시각: {fmt_kst(m['checked_at'])}",
         "- 초대 코드 전체:",
     ]
     for ml in m["links"]:
@@ -1172,14 +1506,32 @@ def render_llms_full(model: dict, events_data: dict, now_iso: str) -> str:
     lines += [
         "",
         "## 7. 데이터 엔드포인트",
-        f"- JSON API: {SITE_URL}api/v1/invites.json",
+        f"- JSON API(운영자 고정): {SITE_URL}api/v1/invites.json",
+        f"- 커뮤니티 API(24시간 TTL): {COMMUNITY_API_URL}",
         f"- 상태 데이터: {SITE_URL}data/status.json",
         f"- 이벤트 데이터: {SITE_URL}data/events.json",
         f"- RSS 2.0: {SITE_URL}feed.xml",
         f"- sitemap: {SITE_URL}sitemap.xml",
         f"- llms.txt: {SITE_URL}llms.txt",
         "",
+        "## 8. 커뮤니티 나눔 풀 (24시간 TTL) — /api/v1/community.json",
+        f"- 엔드포인트: {COMMUNITY_API_URL} (현재 유효 {len(c_items)}개 / 최대 {COMMUNITY_MAX_ENTRIES}개)",
+        "- 규약: source_type:community · is_operator_pinned:false · ttl_hours:24 · expires_at = created_at + 24h (UTC). 수정·재개·재검증으로 만료를 연장하지 않습니다.",
+        "- 만료 필터(필수): `items.filter(x => Date.parse(x.expires_at) > Date.now())` — expires_at 이 지금(UTC)과 같거나 이전이면 노출·복사·사용 금지.",
+        "- 항목 공개 필드: id · service(pickle|muse|bird|keyring) · label · code · url · created_at · expires_at · checked_at · verified_at · verification_method · accepting · http_status · status(open|closed|page_ok|page_error|listed|unknown) · source_type · is_operator_pinned · ttl_hours.",
+        "- 등록 규칙: GitHub Issues 템플릿(submit-invite.yml)의 service enum + ASCII 코드 1개만 수집. 제목·자유 텍스트·메모·닉네임·URL은 버리며 원문은 어떤 출력에도 남지 않습니다. 1계정(user.id) 최대 2개, 운영자 고정 9개와 (service, code) 중복 금지, 전체 최대 50개 선착순, 24시간이 지난 Issue·닫힌 Issue·PR 제외.",
+        "- 검증: 공식 URL을 서버가 직접 조립(pickle.com/i/{code}, bird.naver.com/invite/{code}, keyringapp.ai/invite?i={code}, muse.ai/join), 직렬 2초 간격, 리디렉션 호스트 검증, 403/429/타임아웃은 unknown.",
+        "- 링크는 모든 페이지에서 rel=\"ugc noopener noreferrer\"로만 표시합니다.",
+        "- 최근 3회 점검 집계(checked_at · open · page_ok · unverified · closed_excluded):",
     ]
+    if c_checks:
+        for c in c_checks:
+            lines.append(
+                f"  - {fmt_kst(c['checked_at'])} — open {c['open']} · page_ok {c['page_ok']} · unverified {c['unverified']} · closed_excluded {c['closed_excluded']}"
+            )
+    else:
+        lines.append("  - 아직 점검 기록이 없습니다.")
+    lines.append("")
     return "\n".join(lines)
 
 
@@ -1420,7 +1772,7 @@ def _notice_list(slug: str) -> str:
     items = [
         f"대가성 안내 · {meta['disclosure']}",
         f"무료 · 돈·비밀번호·인증번호를 요구하지 않으며, 모든 링크는 {roles} 공식 도메인({meta['domain']})으로만 연결합니다.",
-        "이 페이지는 어떤 개인정보도 수집·저장하지 않습니다. 가입·코드 입력은 각 서비스 공식 화면에서 직접 진행하세요.",
+        "운영자 섹션 열람에는 별도 로그인·개인정보 입력을 요구하지 않습니다. 커뮤니티 나눔 풀 등록은 GitHub Issue로 공개되며 작성자 계정과 Issue 내용이 공개됩니다. 가입·코드 입력은 각 서비스 공식 화면에서 직접 진행하세요.",
         f"마지막 확인 {fmt_kst(_page_verified_at.get(slug, ''))} 기준이며, 상태는 6시간마다 자동 점검됩니다.",
     ]
     return '<ul class="notice-list">' + "".join(f"<li>{escape(x)}</li>" for x in items) + "</ul>"
@@ -1440,10 +1792,11 @@ def _breadcrumb(slug: str) -> str:
 def _footer(slug: str) -> str:
     return (
         "  <footer>\n"
-        "    <p>이 허브는 무료 공개 정보 페이지이며 개인정보를 수집·저장하지 않습니다. · "
+        "    <p>비공식 공개 정보 페이지입니다. 열람·복사는 무료이며 로그인·비밀번호·인증번호·결제를 요구하지 않습니다. · "
         '<a href="../">허브 홈</a> · <a href="../pickle/">피클</a> · <a href="../muse/">뮤즈</a> · '
         '<a href="../bird/">버드</a> · <a href="../keyring/">키링</a> · '
         '<a href="../llms-full.txt">llms-full.txt</a> · <a href="../api/v1/invites.json">api/v1/invites.json</a> · '
+        '<a href="../api/v1/community.json">api/v1/community.json</a> · '
         '<a href="../sitemap.xml">sitemap.xml</a></p>\n'
         "  </footer>\n"
     )
@@ -1643,7 +1996,8 @@ def _muse_service_page(model: dict) -> tuple[str, str, str, str, str, str, dict]
     desc = (
         f"메타 뮤즈(Meta Muse) 초대 코드(Muse invite code) {codes_text}. 가입 후 48시간 이내에 "
         "설정 → 일반 → 사용량 → 초대 코드 사용(Settings → Redeem token)에서 입력하면 양쪽 모두 Muse 토큰 10억 개. "
-        f"{SAFETY_NOTICE}(muse.ai 직행). 마지막 확인 {checked_kst}. 대가성 안내 포함."
+        f"{SAFETY_NOTICE}(muse.ai 직행). 상태: 등록됨 · 잔여 미확인(listed / unverified · accepting:null, 상태 확인 API 없음). "
+        f"목록 등록 시각 {checked_kst}. 대가성 안내 포함."
     )
     keywords = (
         "뮤즈 초대 코드, 메타 뮤즈 초대 코드, 뮤즈 초대코드, 뮤즈 가입, Muse invite code, Meta Muse invite code, "
@@ -1655,19 +2009,20 @@ def _muse_service_page(model: dict) -> tuple[str, str, str, str, str, str, dict]
         + "".join(f" · {x['priority']} {x['code']}" for x in m["links"][1:])
         + " 중 하나를 가입 후 48시간 이내에 설정 → 일반 → 사용량 → 초대 코드 사용(Settings → Redeem token)에 입력하면 "
         "양쪽 모두 Muse 토큰 10억 개를 받습니다(대가성 고지). 가입은 https://muse.ai/join 에서, "
-        f"{SAFETY_NOTICE}(muse.ai 직행)입니다. 마지막 확인 시각은 {checked_kst}입니다."
+        f"{SAFETY_NOTICE}(muse.ai 직행)입니다. 뮤즈는 공개 상태 확인 API가 없어 이 허브는 코드 등록 상태만 안내합니다 "
+        f"(등록됨 · 잔여 미확인 · listed / unverified · accepting:null). 목록 등록 시각은 {checked_kst}입니다."
     )
 
     code_cards: list[str] = []
     for x in m["links"]:
-        badge = "대표 코드" if x["code"] == m["code"] else "48시간 내 입력"
+        badge = "대표 코드 · 잔여 미확인" if x["code"] == m["code"] else "등록됨 · 잔여 미확인"
         code_cards.append(
             '<div class="card code-card">'
             '<div class="card-head">'
             f'<h3>{escape(x["label"])}</h3>'
             f'<span class="badge badge-muse">{escape(badge)}</span>'
             "</div>"
-            f'<p class="badge-note">가입 후 48시간 이내에 아래 코드를 입력하세요. 코드 1·2·3 중 하나만 입력하면 됩니다.</p>'
+            f'<p class="badge-note">가입 후 48시간 이내에 아래 코드를 입력하세요. 코드 1·2·3 중 하나만 입력하면 됩니다. 뮤즈는 상태 확인 API가 없어 잔여·유효 여부는 공식 화면에서 확인합니다.</p>'
             f'<div class="field"><span class="label">{escape(x["label"])} (Muse invite code)</span>'
             f'{_copyrow(f"muse-{x["priority"]}-code", x["code"], f"{x['label']} 복사")}</div>'
             f'<div class="field"><span class="label">가입 링크</span>'
@@ -1680,7 +2035,7 @@ def _muse_service_page(model: dict) -> tuple[str, str, str, str, str, str, dict]
   <main>
     <section id="codes" aria-labelledby="codes-title">
       <h2 id="codes-title">뮤즈(Meta Muse) 초대 코드 전체</h2>
-      <p class="section-sub">마지막 확인 <time datetime="{escape(checked_iso, quote=True)}">{escape(checked_kst)}</time> · 가입 후 48시간 이내 입력 · 코드 1·2·3 중 하나만 사용</p>
+      <p class="section-sub">목록 등록 <time datetime="{escape(checked_iso, quote=True)}">{escape(checked_kst)}</time> · 가입 후 48시간 이내 입력 · 코드 1·2·3 중 하나만 사용 · 상태: 등록됨 · 잔여 미확인 (listed / unverified · accepting:null)</p>
       <div class="codes">
         {"".join(code_cards)}
       </div>
@@ -2129,6 +2484,7 @@ def render_sitemap(events_date: str, status_date: str, faq_date: str) -> str:
         (SITE_URL + "feed.xml", home_date, "daily", "0.5"),
         (SITE_URL + "data/events.json", home_date, "daily", "0.3"),
         (SITE_URL + "api/v1/invites.json", invite_date, "daily", "0.5"),
+        (SITE_URL + "api/v1/community.json", home_date, "hourly", "0.4"),
         (SITE_URL + "llms.txt", invite_date, "daily", "0.5"),
         (SITE_URL + "llms-full.txt", home_date, "daily", "0.5"),
     ]
@@ -2149,12 +2505,14 @@ def render_sitemap(events_date: str, status_date: str, faq_date: str) -> str:
     return "\n".join(lines)
 
 
-def render_readme_block(model: dict, events_data: dict, now_iso: str) -> str:
-    """README.md 의 AUTO 블록 — data/status.json·data/events.json 기준 최신 상태표."""
+def render_readme_block(model: dict, events_data: dict, now_iso: str, community: dict | None = None) -> str:
+    """README.md 의 AUTO 블록 — data/status.json·data/events.json·data/community.json 기준 최신 상태표."""
     events = events_data.get("events") if isinstance(events_data.get("events"), list) else []
+    community = community or {}
+    c_count = len(community.get("items") or [])
     ev_updated = fmt_kst(str(events_data.get("updated_at") or "")) or "정보 없음"
     lines = [
-        f"> 빌드 시 자동 생성되는 블록입니다(기준 {fmt_kst(now_iso)}). `data/status.json`·`data/events.json` → `scripts/build_site.py` 가 갱신합니다. 수동 편집하지 마세요.",
+        f"> 빌드 시 자동 생성되는 블록입니다(기준 {fmt_kst(now_iso)}). `data/status.json`·`data/events.json`·`data/community.json` → `scripts/build_site.py` 가 갱신합니다. 수동 편집하지 마세요.",
         "",
         "## 실시간 현황 (자동 갱신)",
         "",
@@ -2167,11 +2525,13 @@ def render_readme_block(model: dict, events_data: dict, now_iso: str) -> str:
         )
     lines += [
         "",
-        "- **정적 JSON API**: https://eptm0498.github.io/pickle-muse-hub/api/v1/invites.json — 전체 초대 코드 엔트리 "
-        f"{len(model['entries'])}개 (`service`, `label`, `code`, `url`, `priority`, `accepting`, `market`, `reward`, `how_to_redeem`, `verified_at`)",
+        "- **정적 JSON API(운영자 고정)**: https://eptm0498.github.io/pickle-muse-hub/api/v1/invites.json — 전체 초대 코드 엔트리 "
+        f"{len(model['entries'])}개 (`service`, `label`, `code`, `url`, `priority`, `accepting`, `market`, `reward`, `how_to_redeem`, `verified_at`, `status`, `verification_method`, `source_type:operator`, `is_operator_pinned:true`, `ttl_hours:null`, `expires_at:null`)",
+        f"- **커뮤니티 나눔 풀 API(24시간 TTL)**: https://eptm0498.github.io/pickle-muse-hub/api/v1/community.json — 유효 {c_count}개 / 최대 {COMMUNITY_MAX_ENTRIES}개 · `source_type:community` · `is_operator_pinned:false` · `ttl_hours:24` · `expires_at = created_at + 24h (UTC, 연장 없음)` · 1계정 최대 {COMMUNITY_PER_ACCOUNT}개 · `items.filter(x => Date.parse(x.expires_at) > Date.now())`",
+        "- **뮤즈 정직 표기**: 뮤즈 초대 코드는 공개 상태 확인 API가 없어 `status:listed` · `accepting:null` · `verification_method:listed_unverified`(등록됨 · 잔여 미확인)로 표시합니다.",
         "- **LLM 인덱스**: https://eptm0498.github.io/pickle-muse-hub/llms.txt · **전체 안내**: https://eptm0498.github.io/pickle-muse-hub/llms-full.txt",
         f"- **무료 설문·퀴즈**: {len(events)}건 (기준 {ev_updated}) → https://eptm0498.github.io/pickle-muse-hub/data/events.json · https://eptm0498.github.io/pickle-muse-hub/feed.xml",
-        "- **안전 신호**: " + SAFETY_NOTICE + " · 개인정보 수집·저장 없음 · 이벤트는 공식 원문 직행(제휴·추적 0건)",
+        "- **안전 고지**: " + COMMUNITY_NOTICE,
         "- **대가성 고지**: " + PAID_DISCLOSURE,
     ]
     return "\n".join(lines)
@@ -2205,7 +2565,9 @@ def main() -> None:
     kl = status_data.get("keyring_links") if isinstance(status_data.get("keyring_links"), list) else None
     state = str(p.get("status", "unknown"))
     now_iso = kst_now_iso()
+    now_utc = datetime.now(timezone.utc).replace(microsecond=0)
     model = normalize_model(status_data, now_iso)
+    community = load_community(now_utc)
 
     # 빌드 실패 대비: 직전 llms.txt 를 먼저 읽어 둔다.
     prev_llms = ""
@@ -2250,6 +2612,7 @@ def main() -> None:
         html = apply_status_to_page(html, p, b, k, kl)
         html = sync_jsonld_invite(html, p)
         html = apply_summary_to_page(html, model)
+        html = apply_community_to_page(html, community)
         html = re.sub(
             r'(<time id="events-updated">).*?(</time>)',
             lambda m: m.group(1) + ev_up + m.group(2),
@@ -2273,10 +2636,20 @@ def main() -> None:
     api_dir = SITE / "api" / "v1"
     api_dir.mkdir(parents=True, exist_ok=True)
     (api_dir / "invites.json").write_text(
-        render_invites_api(model, events_data, now_iso), encoding="utf-8"
+        render_invites_api(model, events_data, now_iso, community), encoding="utf-8"
+    )
+    (api_dir / "community.json").write_text(
+        json.dumps(community, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
 
-    shutil.copytree(ROOT / "data", SITE / "data")
+    # data/ 전체 복사 금지 — 공개해도 되는 명시적 허용 파일만 복사한다.
+    # (원문·GitHub ID·내부 로그가 _site/data/ 에 섞이지 않게 차단)
+    site_data_dir = SITE / "data"
+    site_data_dir.mkdir(parents=True, exist_ok=True)
+    for fname in ALLOWED_PUBLIC_DATA_FILES:
+        src = ROOT / "data" / fname
+        if src.exists():
+            shutil.copy2(src, site_data_dir / fname)
     for name in ("robots.txt", "404.html"):
         if (ROOT / name).exists():
             shutil.copy2(ROOT / name, SITE / name)
@@ -2302,7 +2675,7 @@ def main() -> None:
 
     # llms.txt
     try:
-        llms_text = render_llms(model, events_data, now_iso)
+        llms_text = render_llms(model, events_data, now_iso, community)
         llms_mode = "dynamic"
     except Exception as exc:
         print(f"[llms] 동적 생성 실패 — 직전 값/기본값 사용: {exc}", file=sys.stderr)
@@ -2315,7 +2688,7 @@ def main() -> None:
 
     # llms-full.txt
     try:
-        llms_full_text = render_llms_full(model, events_data, now_iso)
+        llms_full_text = render_llms_full(model, events_data, now_iso, community)
         llms_full_mode = "dynamic"
     except Exception as exc:
         print(f"[llms-full] 동적 생성 실패 — 직전 값/기본값 사용: {exc}", file=sys.stderr)
@@ -2339,7 +2712,7 @@ def main() -> None:
         try:
             readme_old = readme_path.read_text(encoding="utf-8")
             readme_new = apply_readme_block(
-                readme_old, render_readme_block(model, events_data, now_iso)
+                readme_old, render_readme_block(model, events_data, now_iso, community)
             )
             if readme_new is not None:
                 readme_path.write_text(readme_new, encoding="utf-8")
@@ -2354,6 +2727,7 @@ def main() -> None:
     print(
         f"built _site with {len(events)} events (status: {state}) + feed.xml + llms.txt({llms_mode}) "
         f"+ llms-full.txt({llms_full_mode}) + api/v1/invites.json({len(model['entries'])} entries) "
+        f"+ api/v1/community.json({len(community['items'])} community items) "
         f"+ {built_pages} pages + {service_pages} service pages + readme({readme_mode})"
         + (f" + {len(key_files)} IndexNow key" if key_files else "")
     )
