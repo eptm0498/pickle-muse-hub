@@ -1,28 +1,31 @@
-name: "초대장 상태 점검 · 허브 자동 갱신 · GitHub Pages 배포"
+name: "초대장 상태 점검 · 커뮤니티 나눔 풀 · 허브 자동 갱신 · GitHub Pages 배포"
 
 on:
   push:
     branches: [main]
   schedule:
-    # 6시간마다(UTC 00:17, 06:17, 12:17, 18:17 = KST 09:17, 15:17, 21:17, 03:17)
+    # 6시간마다 전체 점검 (UTC 00:17, 06:17, 12:17, 18:17 = KST 09:17, 15:17, 21:17, 03:17)
     - cron: "17 */6 * * *"
+    # 매시간 커뮤니티 나눔 풀만 갱신 (24시간 TTL 신선도 유지 · 운영자 상태 점검은 위 6시간 주기 그대로)
+    - cron: "47 * * * *"
   workflow_dispatch:
 
-permissions:
-  contents: write
-  pages: write
-  id-token: write
+permissions: {}
 
 concurrency:
   group: pages
   cancel-in-progress: false
 
+env:
+  PYTHON_VERSION: "3.12"
+
 jobs:
-  update-and-deploy:
+  collect:
+    name: 상태·커뮤니티 수집 (읽기 전용)
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      contents: read
+      issues: read
     steps:
       - name: 저장소 체크아웃
         uses: actions/checkout@v4
@@ -33,21 +36,63 @@ jobs:
       - name: Python 설정
         uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: ${{ env.PYTHON_VERSION }}
 
-      - name: 피클 초대장 accepting 상태 확인 (data/status.json 갱신)
+      - name: 피클 초대장 accepting 상태 확인 (6시간 주기 실행에만)
+        if: github.event_name != 'schedule' || github.event.schedule == '17 */6 * * *'
         run: python scripts/check_invite.py
 
-      - name: 정적 사이트 빌드 (_site)
-        run: UPDATE_README=1 python scripts/build_site.py
+      - name: 커뮤니티 나눔 풀 수집·검증 (24시간 TTL · 실패해도 상단 빌드 유지)
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          COMMUNITY_REPO: ${{ github.repository }}
+        run: python scripts/fetch_community.py
 
-      - name: 상태 변경분 커밋 (Pickle AI 비서 자동 갱신)
+      - name: 수집 데이터 아티팩트 업로드
+        uses: actions/upload-artifact@v4
+        with:
+          name: hub-data
+          path: data/
+          if-no-files-found: warn
+          retention-days: 1
+
+  build:
+    name: 빌드·커밋·Pages 아티팩트 업로드
+    needs: collect
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: 저장소 체크아웃
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Python 설정
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: 수집 데이터 아티팩트 다운로드
+        uses: actions/download-artifact@v4
+        with:
+          name: hub-data
+          path: data
+
+      - name: 정적 사이트 빌드 (_site)
+        env:
+          UPDATE_README: "1"
+        run: python scripts/build_site.py
+
+      - name: 상태·커뮤니티 변경분 커밋 (Pickle AI 비서 자동 갱신)
         run: |
           git config user.name "pickle-muse-hub[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/status.json sitemap.xml README.md
+          git add data/status.json data/community.json sitemap.xml README.md
           if ! git diff --cached --quiet; then
-            git commit -m "chore(status): 피클 초대장 상태 자동 점검 — Pickle AI 비서"
+            git commit -m "chore(status): 피클 초대장 상태·커뮤니티 나눔 풀 자동 갱신 — Pickle AI 비서"
             if git pull --rebase origin main; then
               git push origin HEAD:main
             else
@@ -58,19 +103,26 @@ jobs:
             echo "변경 없음 — 커밋 생략"
           fi
 
-      - name: GitHub Pages 설정
-        uses: actions/configure-pages@v5
-
       - name: Pages 아티팩트 업로드
         uses: actions/upload-pages-artifact@v3
         with:
           path: _site
 
+      - name: IndexNow 자동 색인 핑 (실패해도 배포에 영향 없음)
+        continue-on-error: true
+        run: python scripts/ping_indexnow.py
+
+  deploy:
+    name: GitHub Pages 배포
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: GitHub Pages 배포
         id: deployment
         uses: actions/deploy-pages@v4
-
-      - name: IndexNow 자동 색인 핑 (실패해도 배포에 영향 없음)
-        if: success()
-        continue-on-error: true
-        run: python scripts/ping_indexnow.py
