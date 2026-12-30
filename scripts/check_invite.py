@@ -293,6 +293,10 @@ def main() -> int:
         "muse": {
             "code": MUSE_CODE,
             "join_url": MUSE_JOIN,
+            # 뮤즈 초대 코드는 상태 점검 API 가 없어 고정 목록을 "active" 로 표시하고,
+            # 이 점검이 목록을 확인한 시각을 checked_at 에 남긴다.
+            "status": "active",
+            "checked_at": now,
             "links": [
                 {
                     "slot": m["slot"],

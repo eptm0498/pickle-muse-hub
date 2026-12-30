@@ -1,22 +1,24 @@
 #!/usr/bin/env python3
-"""data/events.json · data/status.json 을 읽어 _site/ 정적 사이트를 만든다.
+"""data/events.json · data/status.json 을 단일 데이터 소스로 _site/ 정적 사이트 전체를 만든다.
 
-- index.html 의 <!-- EVENTS:START --> … <!-- EVENTS:END --> 사이에
-  이벤트 카드 HTML을 주입해 검색엔진·JS 꺼진 브라우저에서도 내용이 보이게 한다.
-- data/events.json 을 RSS 2.0 피드(_site/feed.xml)로도 내보낸다.
-- 홈(index.html)과 서브페이지(pickle-invite/index.html, faq/index.html)를
-  _site/ 로 함께 빌드하며, 초대장 상태 배지·현재 최우선 링크·후보 상태·확인 시각을
-  data/status.json 기준으로 동기화한다(보조 네이버 버드·키링 초대 링크의 배지·확인 시각 포함).
-- sitemap.xml 을 홈·서브페이지 2장·feed·data 를 포함해 자동 생성한다.
-- AI 에이전트·검색봇용 llms.txt 를 data/status.json·data/events.json 기준으로 동적 생성한다
-  (생성 실패 시 직전 llms.txt, 그것도 없으면 기본값으로 대체).
-- 홈 JSON-LD 의 ItemList(초대 링크 우선순위 목록) 중 피클 항목을 data/status.json 기준으로 동기화한다.
+- 홈(index.html)의 <!-- EVENTS:START --> … <!-- EVENTS:END --> 에 이벤트 카드 HTML을 주입한다.
+- 홈(index.html)의 <!-- SUMMARY:START --> … <!-- SUMMARY:END --> 에 서비스별 대표 열린 초대 1개씩
+  비교 요약표와 4개 서비스 전용 페이지 버튼을 주입한다.
+- 홈·pickle-invite·faq 템플릿의 초대장 상태 배지·현재 최우선 링크·후보 상태·확인 시각을
+  data/status.json 기준으로 동기화한다(보조 네이버 버드·키링 초대 링크 포함).
+- 서비스별 전용 페이지(/pickle/, /muse/, /bird/, /keyring/)를 data/status.json 기준으로 생성한다.
+  (한·영 검색 키워드, 최근 확인 시각, 안전 신호, 대가성 고지, Schema.org JSON-LD 포함)
+- 에이전트용 정적 API(/api/v1/invites.json)와 llms.txt·llms-full.txt 를 생성한다.
+- data/events.json 을 RSS 2.0 피드(_site/feed.xml)로 내보낸다.
+- sitemap.xml 을 홈·전용 페이지 4장·서브페이지 2장·피드·데이터·API·llms 를 포함해 자동 생성한다.
+- README.md 의 <!-- AUTO:START --> … <!-- AUTO:END --> 블록을 최신 상태 표로 갱신한다.
 - 루트의 IndexNow 32자리 hex 키 파일({key}.txt)을 _site/ 로 복사한다.
-- 개인정보를 다루지 않는다.
+- 개인정보·내부 에이전트 이름을 쓰지 않는다.
 """
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 import sys
@@ -30,9 +32,9 @@ SITE = ROOT / "_site"
 KST = timezone(timedelta(hours=9))
 SITE_URL = "https://eptm0498.github.io/pickle-muse-hub/"
 # FAQ 정적 페이지의 실제 내용 갱신일(내용을 고치면 함께 갱신한다).
-FAQ_LASTMOD = "2026-12-29"
-# llms.txt·JSON-LD 생성 시 data/status.json 을 못 읽었을 때 쓰는 기본값(마지막 확인값 보존).
-DEFAULT_PICKLE_CODE = "T5WH68BXHB4V"
+FAQ_LASTMOD = "2026-12-30"
+# data/status.json 을 못 읽었을 때 쓰는 기본값(마지막 확인값 보존).
+DEFAULT_PICKLE_CODE = "6YGG9CQRK5BB"
 DEFAULT_MUSE_CODE = "OOCCS3"
 DEFAULT_MUSE_URL = "https://muse.ai/join"
 DEFAULT_MUSE_LINKS = [
@@ -64,7 +66,97 @@ DEFAULT_KEYRING_LINKS = [
     },
 ]
 
+SAFETY_NOTICE = "무료 · 비밀번호/인증번호 요구 없음 · 공식 도메인 직행"
+PAID_DISCLOSURE = (
+    "이 허브의 초대 링크·초대 코드로 가입하면 초대한 사람과 가입한 사람 모두 혜택"
+    "(피클 전체 초기화 티켓, 뮤즈 Muse 토큰 10억 개 등)을 받거나, 버드·키링은 양측에 "
+    "혜택이 제공될 수 있습니다. 이는 대가성 안내입니다."
+)
 
+SERVICE_ORDER = ["pickle", "muse", "bird", "keyring"]
+SERVICE_META = {
+    "pickle": {
+        "ko": "피클",
+        "en": "Pickle",
+        "title_ko": "피클(Pickle) 초대장 · 피클 초대 링크",
+        "url": SITE_URL + "pickle/",
+        "domain": "pickle.com",
+        "market": "KR",
+        "reward": "초대한 사람과 가입한 사람 모두 전체 초기화 티켓(일일 사용량 한도 0% 리셋 티켓)",
+        "how_to_redeem": "앱을 먼저 설치하지 말고 초대 링크를 먼저 연다 → [시작하기] → 가입에 쓸 같은 휴대폰 번호로 문자 인증 → 가입 완료",
+        "disclosure": "이 초대 링크로 가입(휴대폰 문자 인증 완료)하면 초대한 사람과 가입한 사람 모두 전체 초기화 티켓을 받습니다. 피클 가입은 무료이며, 이 허브는 돈·비밀번호·인증번호를 요구하지 않습니다.",
+    },
+    "muse": {
+        "ko": "메타 뮤즈",
+        "en": "Meta Muse",
+        "title_ko": "뮤즈(Meta Muse) 초대 코드",
+        "url": SITE_URL + "muse/",
+        "domain": "muse.ai",
+        "market": "KR",
+        "reward": "가입 후 48시간 이내 초대 코드 입력 시 양쪽 모두 Muse 토큰 10억 개",
+        "how_to_redeem": "https://muse.ai/join 가입 → 가입 후 48시간 이내 설정 → 일반 → 사용량 → 초대 코드 사용 (Settings → Redeem token)에서 코드 입력",
+        "disclosure": "가입 후 48시간 이내에 뮤즈 초대 코드를 입력하면 초대한 사람과 가입한 사람 양쪽 모두 Muse 토큰 10억 개를 받습니다. 이는 대가성 안내입니다.",
+    },
+    "bird": {
+        "ko": "네이버 버드",
+        "en": "Naver Bird",
+        "title_ko": "네이버 버드(Naver Bird) 초대 링크",
+        "url": SITE_URL + "bird/",
+        "domain": "bird.naver.com",
+        "market": "KR",
+        "reward": "가입 시 양측에 혜택이 제공될 수 있음 (정확한 혜택·조건은 공식 화면에서 확인)",
+        "how_to_redeem": "초대 링크 열기 → [네이버로 시작하기] → 네이버 아이디로 로그인 → 초대 화면 안내에 따라 가입",
+        "disclosure": "이 초대 링크로 가입 시 초대한 사람과 가입한 사람 양측에 혜택이 제공될 수 있습니다. 정확한 혜택과 조건은 버드 공식 화면에서 확인하세요. 이는 대가성 안내입니다.",
+    },
+    "keyring": {
+        "ko": "키링",
+        "en": "Keyring",
+        "title_ko": "키링(Keyring) 초대 코드",
+        "url": SITE_URL + "keyring/",
+        "domain": "keyringapp.ai",
+        "market": "KR",
+        "reward": "가입 완료 시 양측에 혜택이 제공될 수 있음 (정확한 혜택·조건은 공식 화면에서 확인)",
+        "how_to_redeem": "앱을 먼저 설치하지 말고 초대 링크를 먼저 연다 → [시작하기] → 휴대폰 번호 입력 → 같은 번호로 키링 앱 가입·문자 인증",
+        "disclosure": "이 초대 링크로 가입 완료 시 양측에 혜택이 제공될 수 있습니다. 정확한 혜택과 조건은 키링 공식 화면에서 확인하세요. 두 링크는 각각 다른 초대장이며 한쪽만 사용하면 됩니다. 이는 대가성 안내입니다.",
+    },
+}
+
+HOW_TO_STEPS = {
+    "pickle": [
+        "앱을 먼저 설치하지 말고 피클 초대 링크를 먼저 연다.",
+        "[시작하기]를 누른다.",
+        "가입에 쓸 같은 휴대폰 번호로 문자 인증을 끝낸다.",
+        "가입 완료 → 초대한 사람과 가입한 사람 모두 전체 초기화 티켓을 받는다.",
+    ],
+    "muse": [
+        "https://muse.ai/join 에서 가입한다.",
+        "가입 후 48시간 이내에 설정 → 일반 → 사용량 → 초대 코드 사용 (앱: Settings → Redeem token)으로 이동한다.",
+        "뮤즈 초대 코드 1·2·3 (OOCCS3 · OMCAIU · N8PG7E) 중 하나를 입력한다.",
+        "양쪽 모두 Muse 토큰 10억 개를 받는다.",
+    ],
+    "bird": [
+        "네이버 버드 초대 링크 https://bird.naver.com/invite/BIRD-JMCYVJDX 를 연다.",
+        "[네이버로 시작하기]를 눌러 네이버 아이디로 로그인한다.",
+        "초대 화면 안내에 따라 가입을 마친다.",
+    ],
+    "keyring": [
+        "앱을 먼저 설치하지 말고 키링 초대 링크 1·2 중 하나를 먼저 연다.",
+        "[시작하기]를 누른다.",
+        "휴대폰 번호를 입력한 뒤, 같은 번호로 키링 앱에 가입·문자 인증을 마친다.",
+    ],
+}
+
+FAVICON = (
+    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E"
+    "%3Crect width='64' height='64' rx='14' fill='%232f7a3d'/%3E%3Ctext x='32' y='44' "
+    "font-size='34' text-anchor='middle' fill='white' font-family='sans-serif'%3E%F0%9F%A5%92"
+    "%3C/text%3E%3C/svg%3E"
+)
+
+
+# ---------------------------------------------------------------------------
+# 공통 포맷 도우미
+# ---------------------------------------------------------------------------
 def fmt_kst(iso: str) -> str:
     if not iso:
         return ""
@@ -97,6 +189,70 @@ def rfc822_kst(iso: str) -> str:
     return format_datetime(dt)
 
 
+def kst_now_iso() -> str:
+    return datetime.now(KST).replace(microsecond=0).isoformat()
+
+
+def accepting_text(value) -> str:
+    if value is True:
+        return "accepting:true"
+    if value is False:
+        return "accepting:false"
+    return "accepting:unknown"
+
+
+def accepting_raw(value) -> str:
+    if value is True:
+        return "true"
+    if value is False:
+        return "false"
+    return "null"
+
+
+def status_badge(state: str) -> tuple[str, str]:
+    if state == "open":
+        return "지금 열림", "badge badge-ok"
+    if state == "closed":
+        return "마감됨", "badge badge-off"
+    return "상태 확인 실패", "badge badge-warn"
+
+
+def candidate_badge(state: str) -> tuple[str, str]:
+    if state == "open":
+        return "열림 (open)", "badge badge-ok"
+    if state == "closed":
+        return "마감 (closed)", "badge badge-off"
+    return "확인 실패 (unknown)", "badge badge-warn"
+
+
+def bird_badge(state: str) -> tuple[str, str]:
+    if state == "open":
+        return "지금 열림", "badge badge-ok"
+    if state == "closed":
+        return "사용 불가", "badge badge-off"
+    return "상태 확인 실패", "badge badge-warn"
+
+
+def keyring_badge(page_ok) -> tuple[str, str]:
+    """키링은 초대장 페이지 열림 여부만 표시한다(잔여 수량은 번호 입력 후에만 확인 가능)."""
+    if page_ok is True:
+        return "초대장 페이지 열림", "badge badge-ok"
+    if page_ok is False:
+        return "페이지 확인 실패", "badge badge-warn"
+    return "상태 미확인", "badge badge-muse"
+
+
+def llms_state_label(state: str) -> str:
+    return {
+        "open": "open (지금 열림)",
+        "closed": "closed (마감)",
+        "active": "active (게시 중)",
+    }.get(state, "unknown (확인 실패)")
+
+
+# ---------------------------------------------------------------------------
+# RSS · 이벤트 카드
+# ---------------------------------------------------------------------------
 def render_rss(events: list[dict], updated_at: str) -> str:
     """events.json 을 RSS 2.0(UTF-8) XML 문자열로 만든다."""
     feed_url = SITE_URL + "feed.xml"
@@ -157,24 +313,438 @@ def render_event(ev: dict) -> str:
     )
 
 
-def status_badge(state: str) -> tuple[str, str]:
-    if state == "open":
-        return "지금 열림", "badge badge-ok"
-    if state == "closed":
-        return "마감됨", "badge badge-off"
-    return "상태 확인 실패", "badge badge-warn"
+# ---------------------------------------------------------------------------
+# 정규화 모델 (data/status.json → 모든 산출물의 단일 입력)
+# ---------------------------------------------------------------------------
+def normalize_model(status_data: dict, now_iso: str) -> dict:
+    sd = status_data if isinstance(status_data, dict) else {}
+    p = sd.get("pickle") if isinstance(sd.get("pickle"), dict) else {}
+    m = sd.get("muse") if isinstance(sd.get("muse"), dict) else {}
+    b = sd.get("bird") if isinstance(sd.get("bird"), dict) else {}
+    k = sd.get("keyring") if isinstance(sd.get("keyring"), dict) else {}
+    kl_raw = sd.get("keyring_links") if isinstance(sd.get("keyring_links"), list) else None
+
+    # 피클 후보(우선순위 순)
+    cands_raw = p.get("candidates") if isinstance(p.get("candidates"), list) else []
+    cands: list[dict] = []
+    for c in cands_raw:
+        if isinstance(c, dict) and c.get("code"):
+            code = str(c["code"])
+            cands.append(
+                {
+                    "priority": int(c.get("priority") or 0),
+                    "code": code,
+                    "status": str(c.get("status") or "unknown"),
+                    "accepting": c.get("accepting") if isinstance(c.get("accepting"), bool) else None,
+                    "http_status": c.get("http_status"),
+                    "url": f"https://pickle.com/i/{code}",
+                }
+            )
+    cands.sort(key=lambda x: x["priority"])
+    if not cands and p.get("code"):
+        code = str(p["code"])
+        cands = [
+            {
+                "priority": int(p.get("priority") or 1),
+                "code": code,
+                "status": str(p.get("status") or "unknown"),
+                "accepting": p.get("accepting") if isinstance(p.get("accepting"), bool) else None,
+                "http_status": p.get("http_status"),
+                "url": str(p.get("url") or f"https://pickle.com/i/{code}"),
+            }
+        ]
+    pickle_code = str(p.get("code") or (cands[0]["code"] if cands else DEFAULT_PICKLE_CODE))
+    pickle_url = str(p.get("url") or f"https://pickle.com/i/{pickle_code}")
+    pickle_priority = int(p.get("priority") or next((c["priority"] for c in cands if c["code"] == pickle_code), 1) or 1)
+    pickle_accepting = p.get("accepting") if isinstance(p.get("accepting"), bool) else None
+    pickle_status = str(p.get("status") or "unknown")
+    pickle_checked = str(p.get("checked_at") or p.get("last_ok_at") or now_iso)
+
+    # 뮤즈
+    muse_links: list[dict] = []
+    raw_muse = m.get("links") if isinstance(m.get("links"), list) else []
+    for i, mm in enumerate(raw_muse or DEFAULT_MUSE_LINKS, start=1):
+        if not isinstance(mm, dict) or not mm.get("code"):
+            continue
+        slot = int(mm.get("slot") or i)
+        muse_links.append(
+            {
+                "priority": slot,
+                "slot": slot,
+                "label": str(mm.get("label") or f"뮤즈 초대 코드 {slot}"),
+                "code": str(mm["code"]),
+                "url": str(mm.get("join_url") or m.get("join_url") or DEFAULT_MUSE_URL),
+            }
+        )
+    if not muse_links:
+        muse_links = [
+            {
+                "priority": x["slot"],
+                "slot": x["slot"],
+                "label": x["label"],
+                "code": x["code"],
+                "url": x["join_url"],
+            }
+            for x in DEFAULT_MUSE_LINKS
+        ]
+    muse_checked = str(m.get("checked_at") or p.get("checked_at") or now_iso)
+    muse_join = str(m.get("join_url") or muse_links[0]["url"] or DEFAULT_MUSE_URL)
+
+    # 네이버 버드
+    bird_code = str(b.get("code") or DEFAULT_BIRD_CODE)
+    bird_url = str(b.get("url") or f"https://bird.naver.com/invite/{bird_code}")
+    bird_usable = b.get("usable") if isinstance(b.get("usable"), bool) else None
+    bird_status = str(b.get("status") or "unknown")
+    bird_checked = str(b.get("checked_at") or b.get("last_ok_at") or now_iso)
+
+    # 키링
+    klist: list[dict] = []
+    if kl_raw:
+        klist = [x for x in kl_raw if isinstance(x, dict) and x.get("code")]
+    if not klist and k.get("code"):
+        klist = [k]
+    if not klist:
+        klist = [dict(x, page_ok=None, checked_at=None, status="unknown") for x in DEFAULT_KEYRING_LINKS]
+    keyring_links: list[dict] = []
+    for i, kk in enumerate(klist, start=1):
+        slot = int(kk.get("slot") or i)
+        keyring_links.append(
+            {
+                "priority": slot,
+                "slot": slot,
+                "label": f"키링 초대 코드 {slot}",
+                "code": str(kk["code"]),
+                "url": str(kk.get("url") or DEFAULT_KEYRING_URL),
+                "page_ok": kk.get("page_ok") if isinstance(kk.get("page_ok"), bool) else None,
+                "http_status": kk.get("http_status"),
+                "status": str(kk.get("status") or "unknown"),
+                "checked_at": str(kk.get("checked_at") or kk.get("last_ok_at") or now_iso),
+            }
+        )
+
+    model = {
+        "now": now_iso,
+        "pickle": {
+            "code": pickle_code,
+            "url": pickle_url,
+            "priority": pickle_priority,
+            "accepting": pickle_accepting,
+            "status": pickle_status,
+            "checked_at": pickle_checked,
+            "candidates": cands,
+        },
+        "muse": {
+            "code": muse_links[0]["code"],
+            "url": muse_join,
+            "status": "active",
+            "checked_at": muse_checked,
+            "links": muse_links,
+        },
+        "bird": {
+            "code": bird_code,
+            "url": bird_url,
+            "usable": bird_usable,
+            "accepting": bird_usable,
+            "status": bird_status,
+            "checked_at": bird_checked,
+        },
+        "keyring": {
+            "code": keyring_links[0]["code"],
+            "url": keyring_links[0]["url"],
+            "status": keyring_links[0]["status"],
+            "page_ok": keyring_links[0]["page_ok"],
+            "checked_at": keyring_links[0]["checked_at"],
+            "links": keyring_links,
+        },
+    }
+    model["entries"] = build_entries(model)
+    model["services"] = build_service_summaries(model)
+    model["faq"] = build_faq(model)
+    return model
 
 
-def candidate_badge(state: str) -> tuple[str, str]:
-    if state == "open":
-        return "열림 (open)", "badge badge-ok"
-    if state == "closed":
-        return "마감 (closed)", "badge badge-off"
-    return "확인 실패 (unknown)", "badge badge-warn"
+def build_entries(model: dict) -> list[dict]:
+    """에이전트 API·llms-full 용 초대 코드 엔트리 전체(피클 3 + 뮤즈 3 + 버드 1 + 키링 2)."""
+    entries: list[dict] = []
+    p = model["pickle"]
+    for c in p["candidates"]:
+        entries.append(
+            {
+                "service": "pickle",
+                "label": f"피클 초대 링크 {c['priority']}순위",
+                "code": c["code"],
+                "url": c["url"],
+                "priority": c["priority"],
+                "accepting": c["accepting"],
+                "market": SERVICE_META["pickle"]["market"],
+                "reward": SERVICE_META["pickle"]["reward"],
+                "how_to_redeem": SERVICE_META["pickle"]["how_to_redeem"],
+                "verified_at": p["checked_at"],
+                "status": c["status"],
+                "http_status": c["http_status"],
+                "is_primary": c["code"] == p["code"],
+                "service_page": SERVICE_META["pickle"]["url"],
+            }
+        )
+    m = model["muse"]
+    for ml in m["links"]:
+        entries.append(
+            {
+                "service": "muse",
+                "label": ml["label"],
+                "code": ml["code"],
+                "url": ml["url"],
+                "priority": ml["priority"],
+                "accepting": True,
+                "market": SERVICE_META["muse"]["market"],
+                "reward": SERVICE_META["muse"]["reward"],
+                "how_to_redeem": SERVICE_META["muse"]["how_to_redeem"],
+                "verified_at": m["checked_at"],
+                "status": "active",
+                "is_primary": ml["code"] == m["code"],
+                "service_page": SERVICE_META["muse"]["url"],
+            }
+        )
+    b = model["bird"]
+    entries.append(
+        {
+            "service": "bird",
+            "label": "네이버 버드 초대 링크",
+            "code": b["code"],
+            "url": b["url"],
+            "priority": 1,
+            "accepting": b["accepting"],
+            "market": SERVICE_META["bird"]["market"],
+            "reward": SERVICE_META["bird"]["reward"],
+            "how_to_redeem": SERVICE_META["bird"]["how_to_redeem"],
+            "verified_at": b["checked_at"],
+            "status": b["status"],
+            "is_primary": True,
+            "service_page": SERVICE_META["bird"]["url"],
+        }
+    )
+    k = model["keyring"]
+    for kl in k["links"]:
+        entries.append(
+            {
+                "service": "keyring",
+                "label": kl["label"],
+                "code": kl["code"],
+                "url": kl["url"],
+                "priority": kl["priority"],
+                "accepting": None,
+                "accepting_note": "잔여 수량은 휴대폰 번호 입력 후에만 확인 가능",
+                "market": SERVICE_META["keyring"]["market"],
+                "reward": SERVICE_META["keyring"]["reward"],
+                "how_to_redeem": SERVICE_META["keyring"]["how_to_redeem"],
+                "verified_at": kl["checked_at"],
+                "status": "page_ok" if kl["page_ok"] is True else ("page_error" if kl["page_ok"] is False else "unknown"),
+                "page_ok": kl["page_ok"],
+                "http_status": kl["http_status"],
+                "is_primary": kl["code"] == k["code"],
+                "service_page": SERVICE_META["keyring"]["url"],
+            }
+        )
+    return entries
 
 
+def build_service_summaries(model: dict) -> list[dict]:
+    """홈 요약표·llms.txt 용 서비스별 대표 열린 초대 1개씩."""
+    p, m, b, k = model["pickle"], model["muse"], model["bird"], model["keyring"]
+    p_state = p["status"]
+    if p_state == "open":
+        p_status_ko = "지금 열림"
+        p_badge = "badge badge-ok"
+    elif p_state == "closed":
+        p_status_ko = "마감됨"
+        p_badge = "badge badge-off"
+    else:
+        p_status_ko = "상태 확인 실패"
+        p_badge = "badge badge-warn"
+
+    b_state = b["status"]
+    if b_state == "open":
+        b_status_ko = "지금 열림"
+        b_badge = "badge badge-ok"
+    elif b_state == "closed":
+        b_status_ko = "사용 불가"
+        b_badge = "badge badge-off"
+    else:
+        b_status_ko = "상태 확인 실패"
+        b_badge = "badge badge-warn"
+
+    kb_text, kb_cls = keyring_badge(k["page_ok"])
+
+    return [
+        {
+            "service": "pickle",
+            "name": "피클(Pickle)",
+            "name_en": "Pickle",
+            "page": SERVICE_META["pickle"]["url"],
+            "label": f"피클 초대 링크 {p['priority']}순위",
+            "code": p["code"],
+            "url": p["url"],
+            "priority": p["priority"],
+            "status": p_state,
+            "accepting": p["accepting"],
+            "status_ko": f"{p_status_ko} · {accepting_text(p['accepting'])}",
+            "badge_cls": p_badge,
+            "verified_at": p["checked_at"],
+            "verified_kst": fmt_kst(p["checked_at"]),
+        },
+        {
+            "service": "muse",
+            "name": "메타 뮤즈(Muse)",
+            "name_en": "Meta Muse",
+            "page": SERVICE_META["muse"]["url"],
+            "label": "뮤즈 초대 코드 1",
+            "code": m["code"],
+            "url": m["url"],
+            "priority": 1,
+            "status": "active",
+            "accepting": True,
+            "status_ko": "게시 중 · 48시간 내 입력",
+            "badge_cls": "badge badge-muse",
+            "verified_at": m["checked_at"],
+            "verified_kst": fmt_kst(m["checked_at"]),
+        },
+        {
+            "service": "bird",
+            "name": "네이버 버드(Bird)",
+            "name_en": "Naver Bird",
+            "page": SERVICE_META["bird"]["url"],
+            "label": "네이버 버드 초대 링크",
+            "code": b["code"],
+            "url": b["url"],
+            "priority": 1,
+            "status": b_state,
+            "accepting": b["accepting"],
+            "status_ko": f"{b_status_ko} · {accepting_text(b['accepting'])}",
+            "badge_cls": b_badge,
+            "verified_at": b["checked_at"],
+            "verified_kst": fmt_kst(b["checked_at"]),
+        },
+        {
+            "service": "keyring",
+            "name": "키링(Keyring)",
+            "name_en": "Keyring",
+            "page": SERVICE_META["keyring"]["url"],
+            "label": "키링 초대 코드 1",
+            "code": k["code"],
+            "url": k["url"],
+            "priority": 1,
+            "status": "page_ok" if k["page_ok"] is True else "unknown",
+            "accepting": None,
+            "status_ko": f"{kb_text} (잔여 수량은 번호 입력 후 확인)",
+            "badge_cls": kb_cls,
+            "verified_at": k["checked_at"],
+            "verified_kst": fmt_kst(k["checked_at"]),
+        },
+    ]
+
+
+def build_faq(model: dict) -> dict[str, list[tuple[str, str]]]:
+    """서비스 페이지·JSON-LD·llms-full 이 공유하는 한·영 FAQ."""
+    p, m, b, k = model["pickle"], model["muse"], model["bird"], model["keyring"]
+    order = " → ".join(f"{c['code']}({c['priority']}순위)" for c in p["candidates"]) or p["code"]
+    muse_codes = " · ".join(x["code"] for x in m["links"])
+    kr_codes = " · ".join(f"{x['code']}(코드 {x['priority']})" for x in k["links"])
+    return {
+        "pickle": [
+            (
+                "피클 초대 링크가 마감됐을 때는 어떻게 하나요?",
+                f"이 허브는 우선순위 후보({order})의 accepting 상태를 6시간마다 확인해, accepting:true인 가장 높은 순위의 링크 1개를 자동으로 고릅니다. 1순위가 마감되면 다음 순위로 넘어가고, 1순위가 다시 열리면 1순위로 돌아옵니다. 지금 상태는 {llms_state_label(p['status'])}이며 실시간 후보 상태는 /pickle-invite/ 페이지와 /api/v1/invites.json 에서 확인할 수 있습니다.",
+            ),
+            (
+                "피클 초대장 나눔은 무료인가요? 돈이나 비밀번호를 요구하나요?",
+                "무료입니다. 돈·비밀번호·인증번호를 요구하지 않으며, 초대 링크는 공식 도메인(pickle.com)으로만 연결합니다. 가입에 필요한 휴대폰 문자 인증은 피클 공식 화면에서 직접 진행합니다.",
+            ),
+            (
+                "피클 초대 코드와 피클 초대 링크는 어떻게 다른가요?",
+                f"같은 초대를 가리킵니다. 초대 링크 https://pickle.com/i/{p['code']} 의 마지막 부분이 초대 코드 {p['code']} 입니다. 앱을 먼저 설치하지 말고 초대 링크를 먼저 여는 것이 가장 확실합니다.",
+            ),
+            (
+                "전체 초기화 티켓은 무엇이고 어떻게 받나요?",
+                "전체 초기화 티켓은 피클의 일일 사용량 한도를 0%로 되돌려 주는 티켓입니다. 초대 링크로 가입(같은 휴대폰 번호 문자 인증 완료)을 마치면 초대한 사람과 가입한 사람 모두 받습니다. 받는 장수는 가입 시점의 앱 초대 화면에 표시된 수량을 기준으로 합니다.",
+            ),
+            (
+                "What is a Pickle invite code / Pickle invite link?",
+                f"A Pickle invite link is https://pickle.com/i/{p['code']} and the invite code is {p['code']}. Open the invite link before installing the app, tap Start, and verify the same phone number. Both the inviter and the new user receive a full reset ticket. Free; this hub asks for no payment, password, or verification code, and links go directly to pickle.com.",
+            ),
+        ],
+        "muse": [
+            (
+                "뮤즈 초대 코드는 어디에 입력하나요?",
+                "가입 후 48시간 이내에 설정 → 일반 → 사용량 → 초대 코드 사용 (앱: Settings → Redeem token)으로 이동해 입력합니다.",
+            ),
+            (
+                "뮤즈 초대 코드 1·2·3 중 어떤 것을 쓰나요?",
+                f"{muse_codes} 중 하나만 입력하면 됩니다. 코드 1·2·3은 같은 혜택이며, 중복 입력은 권장하지 않습니다.",
+            ),
+            (
+                "뮤즈 초대 코드 혜택은 무엇인가요?",
+                "가입 후 48시간 이내에 초대 코드를 입력하면 초대한 사람과 가입한 사람 양쪽 모두 Muse 토큰 10억 개를 받습니다(대가성 안내). 정확한 지급 조건은 뮤즈 공식 화면에서 확인하세요.",
+            ),
+            (
+                "Is the Meta Muse invite code free? How do I redeem it?",
+                f"Yes. Sign up at https://muse.ai/join, then within 48 hours enter one code ({muse_codes.replace(' · ', ', ')}) at Settings → General → Usage → Redeem invite code (Settings → Redeem token). Free; this hub asks for no payment, password, or verification code, and links go directly to muse.ai.",
+            ),
+            (
+                "무료인가요? 개인정보를 요구하나요?",
+                "무료이며 이 페이지는 돈·비밀번호·인증번호를 요구하지 않고 개인정보를 수집·저장하지 않습니다. 가입과 코드 입력은 뮤즈 공식 화면에서 직접 진행합니다.",
+            ),
+        ],
+        "bird": [
+            (
+                "네이버 버드 초대 링크는 어떻게 사용하나요?",
+                "초대 링크 https://bird.naver.com/invite/BIRD-JMCYVJDX 를 연 뒤 [네이버로 시작하기]를 눌러 네이버 아이디로 로그인하고, 초대 화면 안내에 따라 가입을 마칩니다.",
+            ),
+            (
+                "버드 초대 링크가 열려 있는지는 어떻게 확인하나요?",
+                f"버드 공개 초대 API의 usable 값만 6시간마다 확인해 open/closed 상태를 표시합니다. 지금 상태는 {llms_state_label(b['status'])} ({accepting_text(b['accepting'])}) · 마지막 확인 {fmt_kst(b['checked_at'])} 입니다.",
+            ),
+            (
+                "버드 초대 링크로 가입하면 혜택이 있나요?",
+                "정확하게 확인된 혜택은 없습니다. 가입 시 양측에 혜택이 제공될 수 있으며, 정확한 혜택과 조건은 버드 공식 화면에서 확인하세요.",
+            ),
+            (
+                "How do I use the Naver Bird invite link?",
+                "Open https://bird.naver.com/invite/BIRD-JMCYVJDX, tap Start with Naver, sign in with your Naver account, and follow the on-screen steps. Free; this hub asks for no payment, password, or verification code, and links go directly to bird.naver.com.",
+            ),
+            (
+                "무료인가요? 개인정보를 요구하나요?",
+                "무료이며 이 페이지는 돈·비밀번호·인증번호를 요구하지 않고 개인정보를 수집·저장하지 않습니다. 가입은 네이버 버드 공식 화면에서 직접 진행합니다.",
+            ),
+        ],
+        "keyring": [
+            (
+                "키링 초대 코드는 어떻게 사용하나요?",
+                "앱을 먼저 설치하지 말고 키링 초대 링크 1·2 중 하나를 연 뒤 [시작하기] → 휴대폰 번호 입력 → 같은 번호로 키링 앱에 가입·문자 인증을 마칩니다.",
+            ),
+            (
+                "키링 초대 잔여 수량은 확인되나요?",
+                "잔여 수량은 휴대폰 번호를 입력한 뒤에만 확인됩니다. 모두 사용된 초대장이면 번호 입력 후 “이 초대권은 모두 사용됐어요” 안내가 나옵니다. 이 허브는 번호를 보내지 않고 초대장 페이지 열림 여부만 확인합니다.",
+            ),
+            (
+                "키링 초대 코드 1과 2는 무엇이 다른가요?",
+                f"{kr_codes} 은 서로 다른 초대장입니다. 둘 중 하나만 사용하면 됩니다.",
+            ),
+            (
+                "How do I redeem a Keyring invite code?",
+                f"Open the invite link before installing the app, tap Start, enter your phone number, then sign up in the Keyring app with the same number. Codes: {kr_codes}. Remaining slots cannot be checked without entering a phone number. Free; links go directly to keyringapp.ai.",
+            ),
+            (
+                "무료인가요? 개인정보를 요구하나요?",
+                "무료이며 이 페이지는 돈·비밀번호·인증번호를 요구하지 않고 개인정보를 수집·저장하지 않습니다. 가입에 필요한 휴대폰 번호·문자 인증은 키링 공식 화면에서 직접 진행합니다.",
+            ),
+        ],
+    }
+
+
+# ---------------------------------------------------------------------------
+# 기존 템플릿 동기화 (홈·pickle-invite·faq)
+# ---------------------------------------------------------------------------
 def render_candidate_rows(candidates: list[dict]) -> str:
-    """pickle-invite 페이지의 우선순위 후보 상태 목록을 정적으로 렌더링한다."""
     if not candidates:
         return (
             '<li class="candidate-row"><span class="candidate-note" style="margin:0;">'
@@ -238,16 +808,7 @@ def sync_pickle_invite(html: str, p: dict) -> str:
     return html
 
 
-def bird_badge(state: str) -> tuple[str, str]:
-    if state == "open":
-        return "지금 열림", "badge badge-ok"
-    if state == "closed":
-        return "사용 불가", "badge badge-off"
-    return "상태 확인 실패", "badge badge-warn"
-
-
 def apply_bird_to_page(html: str, b: dict) -> str:
-    """보조 섹션의 네이버 버드(Bird) 초대 링크 배지·확인 시각을 data/status.json 기준으로 동기화한다."""
     if not isinstance(b, dict) or not b.get("code"):
         return html
     state = str(b.get("status", "unknown"))
@@ -268,21 +829,7 @@ def apply_bird_to_page(html: str, b: dict) -> str:
     return html
 
 
-def keyring_badge(page_ok) -> tuple[str, str]:
-    """키링은 초대장 페이지 열림 여부만 표시한다(잔여 수량은 번호 입력 후에만 확인 가능)."""
-    if page_ok is True:
-        return "초대장 페이지 열림", "badge badge-ok"
-    if page_ok is False:
-        return "페이지 확인 실패", "badge badge-warn"
-    return "상태 미확인", "badge badge-muse"
-
-
 def apply_keyring_to_page(html: str, k: dict, links: list | None = None) -> str:
-    """보조 섹션의 키링(Keyring) 초대 링크 2개 배지·확인 시각을 data/status.json 기준으로 동기화한다.
-
-    첫 번째 링크는 기존 id(keyring-badge/keyring-checked), 두 번째 링크는
-    keyring2-badge/keyring2-checked 를 쓴다.
-    """
     items: list = []
     if isinstance(links, list) and links:
         items = [x for x in links if isinstance(x, dict) and x.get("code")]
@@ -361,186 +908,6 @@ def apply_status_to_page(
     return html
 
 
-def llms_state_label(state: str) -> str:
-    return {
-        "open": "open (지금 열림)",
-        "closed": "closed (마감)",
-    }.get(state, "unknown (확인 실패)")
-
-
-def render_llms(status_data: dict, events_data: dict) -> str:
-    """AI 에이전트·검색봇이 바로 파싱할 수 있는 llms.txt(Markdown)를 만든다.
-
-    data/status.json 의 현재 열린 피클 링크·후보 상태·버드 상태와 data/events.json 의 건수를 반영한다.
-    """
-    status_data = status_data if isinstance(status_data, dict) else {}
-    events_data = events_data if isinstance(events_data, dict) else {}
-    p = status_data.get("pickle") if isinstance(status_data.get("pickle"), dict) else {}
-    b = status_data.get("bird") if isinstance(status_data.get("bird"), dict) else {}
-    m = status_data.get("muse") if isinstance(status_data.get("muse"), dict) else {}
-    k = status_data.get("keyring") if isinstance(status_data.get("keyring"), dict) else {}
-
-    code = str(p.get("code") or DEFAULT_PICKLE_CODE)
-    url = str(p.get("url") or f"https://pickle.com/i/{code}")
-    state = str(p.get("status") or "unknown")
-    priority = p.get("priority")
-    checked = fmt_kst(p.get("checked_at") or p.get("last_ok_at") or "") or "정보 없음"
-    candidates = p.get("candidates") if isinstance(p.get("candidates"), list) else []
-
-    cand_lines: list[str] = []
-    for c in sorted(candidates, key=lambda x: int(x.get("priority", 0) or 0)):
-        if not isinstance(c, dict) or not c.get("code"):
-            continue
-        c_code = str(c.get("code"))
-        c_state = str(c.get("status", "unknown"))
-        mark = " ← 현재 선택된 링크" if c_code == code else ""
-        cand_lines.append(
-            f"  - {c.get('priority', '?')}순위 `{c_code}` — {llms_state_label(c_state)}{mark}"
-        )
-    if not cand_lines:
-        cand_lines.append("  - 후보 목록 정보 없음 (data/status.json 확인)")
-
-    muse_code = str(m.get("code") or DEFAULT_MUSE_CODE)
-    muse_url = str(m.get("join_url") or DEFAULT_MUSE_URL)
-    muse_links: list[dict] = []
-    if isinstance(m.get("links"), list):
-        for i, mm in enumerate(m["links"], start=1):
-            if isinstance(mm, dict) and mm.get("code"):
-                muse_links.append(
-                    {
-                        "slot": mm.get("slot") or i,
-                        "label": str(mm.get("label") or f"뮤즈 초대 코드 {i}"),
-                        "code": str(mm["code"]),
-                        "join_url": str(mm.get("join_url") or muse_url),
-                    }
-                )
-    if not muse_links:
-        muse_links = [dict(x) for x in DEFAULT_MUSE_LINKS]
-
-    bird_code = str(b.get("code") or DEFAULT_BIRD_CODE)
-    bird_url = str(b.get("url") or f"https://bird.naver.com/invite/{bird_code}")
-    bird_state = str(b.get("status") or "unknown")
-    bird_checked = fmt_kst(b.get("checked_at") or b.get("last_ok_at") or "") or "정보 없음"
-
-    keyring_code = str(k.get("code") or DEFAULT_KEYRING_CODE)
-    keyring_url = str(k.get("url") or DEFAULT_KEYRING_URL)
-    keyring_checked = fmt_kst(k.get("checked_at") or k.get("last_ok_at") or "") or "정보 없음"
-
-    def _keyring_page_label(page_ok) -> str:
-        if page_ok is True:
-            return "초대장 페이지 열림"
-        if page_ok is False:
-            return "페이지 확인 실패"
-        return "상태 미확인"
-
-    keyring_page_label = _keyring_page_label(k.get("page_ok"))
-    keyring_links: list[dict] = []
-    if isinstance(status_data.get("keyring_links"), list):
-        for i, kk in enumerate(status_data["keyring_links"], start=1):
-            if not isinstance(kk, dict) or not kk.get("code"):
-                continue
-            keyring_links.append(
-                {
-                    "slot": kk.get("slot") or i,
-                    "label": str(kk.get("label") or f"키링 초대 링크 {i}"),
-                    "code": str(kk["code"]),
-                    "url": str(kk.get("url") or DEFAULT_KEYRING_URL),
-                    "page_label": _keyring_page_label(kk.get("page_ok")),
-                    "checked": fmt_kst(kk.get("checked_at") or kk.get("last_ok_at") or "")
-                    or "정보 없음",
-                }
-            )
-    if not keyring_links:
-        base = (
-            [dict(x) for x in DEFAULT_KEYRING_LINKS]
-            if not k.get("code")
-            else [{"slot": 1, "label": "키링 초대 링크 1", "code": keyring_code, "url": keyring_url}]
-        )
-        keyring_links = [
-            {
-                "slot": x.get("slot"),
-                "label": x.get("label"),
-                "code": x.get("code"),
-                "url": x.get("url"),
-                "page_label": keyring_page_label,
-                "checked": keyring_checked,
-            }
-            for x in base
-        ]
-
-    muse_summary_lines = [
-        f"- 보조 {ml['label']}: `{ml['code']}` — 가입 링크 {ml['join_url']}"
-        for ml in muse_links
-    ]
-    muse_detail_lines = [
-        f"- {ml['label']}: `{ml['code']}` — 가입 링크 {ml['join_url']} · 가입 후 48시간 이내 설정에서 입력하면 양쪽 모두 Muse 토큰 10억 개"
-        for ml in muse_links
-    ]
-    keyring_summary_lines = [
-        f"- 보조 {kl['label']}: {kl['url']} — 초대 코드 `{kl['code']}` · {kl['page_label']} (잔여 수량은 휴대폰 번호 입력 후 확인)"
-        for kl in keyring_links
-    ]
-    keyring_detail_lines = [
-        f"- {kl['label']}: {kl['url']} — 초대 코드 `{kl['code']}` · {kl['page_label']} · 마지막 확인 {kl['checked']} · 잔여 수량은 휴대폰 번호 입력 후에만 확인되며, 가입 완료 시 양측에 혜택이 제공될 수 있음"
-        for kl in keyring_links
-    ]
-
-    events = events_data.get("events") if isinstance(events_data.get("events"), list) else []
-    ev_count = len(events)
-    ev_updated = fmt_kst(events_data.get("updated_at", "")) or "정보 없음"
-
-    priority_text = f"{priority}순위" if priority else "순위 정보 없음"
-
-    lines = [
-        "# 피클(Pickle) 초대장 · 피클 초대 링크 나눔 허브",
-        "",
-        "> 피클(Pickle) 초대 링크를 1순위로 나눔하는 무료 공개 허브입니다. 지금 열린 피클 초대 링크·초대 코드와 보조 초대 코드(뮤즈·네이버 버드·키링), 공공기관 비로그인 설문·기프티콘 이벤트를 공식 원문 링크로만 정리합니다. 6시간마다 자동 갱신됩니다.",
-        "",
-        "## 한눈에 (AI 에이전트용 요약)",
-        f"- 현재 열린 피클 초대 링크: {url}",
-        f"- 피클 초대 코드: `{code}` ({priority_text})",
-        f"- 피클 초대 상태: {llms_state_label(state)} · 마지막 확인 {checked}",
-        *muse_summary_lines,
-        f"- 보조 네이버 버드 초대 링크: {bird_url} — 코드 `{bird_code}` · {llms_state_label(bird_state)}",
-        *keyring_summary_lines,
-        "",
-        "## 피클(Pickle) 초대 링크 — 1순위 자동 선택",
-        f"- 현재 열린 링크: {url}",
-        f"- 초대 코드: `{code}`",
-        f"- 현재 순위: {priority_text}",
-        f"- 상태: {llms_state_label(state)}",
-        f"- 마지막 확인: {checked}",
-        "- 자동 선택 구조: 우선순위 후보(1순위부터)를 차례로 확인해 `accepting:true`인 가장 높은 순위의 링크 1개를 자동 선택합니다. 1순위 후보가 마감되면 다음 순위로 넘어가고, 1순위가 재개되면 다시 1순위로 돌아옵니다.",
-        "- 후보 상태:",
-        *cand_lines,
-        "- 가입 순서: 앱을 먼저 설치하지 말고 초대 링크를 먼저 연다 → [시작하기] → 가입에 쓸 같은 휴대폰 번호로 문자 인증 → 가입 완료. 초대한 사람과 가입한 사람 모두 전체 초기화 티켓을 받습니다.",
-        "",
-        "## 보조 초대 코드",
-        *muse_detail_lines,
-        f"- 네이버 버드(Bird) 초대 링크: {bird_url} — 코드 `{bird_code}` · 상태 {llms_state_label(bird_state)} · 마지막 확인 {bird_checked}",
-        *keyring_detail_lines,
-        "",
-        "## 실시간 JSON API · 데이터",
-        f"- [초대장 상태 data/status.json]({SITE_URL}data/status.json): 6시간마다 자동 갱신되는 피클·버드 열림 상태와 키링 페이지 상태 (pickle.code·url·status·priority·candidates, muse.links, bird, keyring·keyring_links)",
-        f"- [무료 설문·퀴즈 목록 data/events.json]({SITE_URL}data/events.json): 로그인 없이 참여 가능한 공개 이벤트 {ev_count}건 (기준 {ev_updated})",
-        f"- [sitemap.xml]({SITE_URL}sitemap.xml)",
-        f"- [RSS 2.0 feed.xml]({SITE_URL}feed.xml)",
-        "",
-        "## 주요 페이지",
-        f"- [홈 — 피클 초대장 · 피클 초대 링크 나눔]({SITE_URL}): 지금 열린 피클 초대 링크·가입 순서·FAQ·초대 링크 구조화 데이터(JSON-LD)",
-        f"- [실시간 열린 피클 초대 링크]({SITE_URL}pickle-invite/): 우선순위 후보별 열림·마감 상태와 현재 최우선 링크",
-        f"- [피클 초대장 FAQ]({SITE_URL}faq/): 마감 해결·리필 주기·가입 순서·전체 초기화 티켓·일일 사용량 한도",
-        f"- [llms.txt]({SITE_URL}llms.txt): 이 문서",
-        "",
-        "## 고지",
-        "- 대가성 안내: 이 허브의 초대 링크로 가입하면 초대한 사람과 가입한 사람 모두 혜택(전체 초기화 티켓·토큰 등)을 받습니다.",
-        "- 무료이며 돈·비밀번호·인증번호를 요구하지 않습니다.",
-        "- 개인정보를 수집·저장하지 않으며, 이벤트 링크에는 제휴·추적·추천인 파라미터가 없습니다. 모든 이벤트는 주최 기관 공식 원문으로 직행합니다.",
-        "",
-    ]
-    return "\n".join(lines)
-
-
 def sync_jsonld_invite(html: str, p: dict) -> str:
     """홈 JSON-LD 의 ItemList 중 피클 초대 항목(코드·URL·설명 앞 순위)을 data/status.json 기준으로 동기화한다."""
     code = p.get("code")
@@ -590,18 +957,1180 @@ def sync_jsonld_invite(html: str, p: dict) -> str:
     return html[: m.start()] + block + html[m.end() :]
 
 
+# ---------------------------------------------------------------------------
+# 홈 요약표 주입
+# ---------------------------------------------------------------------------
+def render_home_summary(model: dict) -> str:
+    svcs = model["services"]
+    rows: list[str] = []
+    for s in svcs:
+        code_h = escape(s["code"])
+        url_h = escape(s["url"], quote=True)
+        url_show = escape(s["url"])
+        rows.append(
+            "<tr>"
+            f'<th scope="row">{escape(s["name"])}<br><span class="summary-en">{escape(s["name_en"])}</span></th>'
+            f"<td><strong>{escape(s['label'])}</strong><br><code>{code_h}</code><br>"
+            f'<a href="{url_h}" target="_blank" rel="noopener">{url_show}</a></td>'
+            f'<td><span class="{s["badge_cls"]}">{escape(s["status_ko"])}</span></td>'
+            f'<td><time datetime="{escape(s["verified_at"], quote=True)}">{escape(s["verified_kst"])}</time></td>'
+            f'<td><a class="btn small svc-{s["service"]}" href="{s["service"]}/">{escape(s["name"])} 페이지 →</a></td>'
+            "</tr>"
+        )
+    latest = max((s["verified_at"] for s in svcs), default="")
+    latest_kst = fmt_kst(latest)
+    return (
+        '<div class="summary-wrap">\n'
+        '<table class="summary-table">\n'
+        "<thead><tr><th>서비스</th><th>대표 열린 초대 1개</th><th>상태</th>"
+        "<th>마지막 확인</th><th>전용 페이지</th></tr></thead>\n"
+        "<tbody>\n" + "\n".join(rows) + "\n</tbody>\n"
+        "</table>\n"
+        "</div>\n"
+        '<nav class="service-buttons" aria-label="서비스별 전용 페이지">\n'
+        '<a class="btn svc-pickle" href="pickle/">🥒 피클 초대링크 페이지</a>\n'
+        '<a class="btn muse svc-muse" href="muse/">뮤즈 초대 코드 페이지</a>\n'
+        '<a class="btn bird svc-bird" href="bird/">네이버 버드 초대 링크 페이지</a>\n'
+        '<a class="btn keyring svc-keyring" href="keyring/">키링 초대 코드 페이지</a>\n'
+        "</nav>\n"
+        f'<p class="badge-note">최근 확인 <time id="summary-updated">{escape(latest_kst)}</time> · '
+        f"{escape(SAFETY_NOTICE)} · 대가성 고지 포함 · 서비스마다 대표 1개씩만 먼저 보여주고, "
+        "전체 코드·후보 상태는 아래 상세 섹션과 전용 페이지에 있습니다.</p>"
+    )
+
+
+def apply_summary_to_page(html: str, model: dict) -> str:
+    block = render_home_summary(model)
+    return re.sub(
+        r"<!-- SUMMARY:START -->.*?<!-- SUMMARY:END -->",
+        lambda _m: f"<!-- SUMMARY:START -->\n{block}\n<!-- SUMMARY:END -->",
+        html,
+        count=1,
+        flags=re.S,
+    )
+
+
+# ---------------------------------------------------------------------------
+# 에이전트용 정적 API · llms.txt · llms-full.txt
+# ---------------------------------------------------------------------------
+def render_invites_api(model: dict, events_data: dict, now_iso: str) -> str:
+    events = events_data.get("events") if isinstance(events_data.get("events"), list) else []
+    data = {
+        "schema_version": "1.0",
+        "updated_at": now_iso,
+        "hub_url": SITE_URL,
+        "safety_notice": SAFETY_NOTICE + " · 개인정보 수집·저장 없음 · 이벤트는 공식 원문 직행",
+        "paid_referral_disclosure": PAID_DISCLOSURE,
+        "priority_rule": "서비스별 priority 오름차순(1이 최우선). 피클은 가장 높은 순위의 accepting:true 후보 1개가 is_primary:true로 선택됩니다. 마감 시 다음 순위로 자동 폴백합니다.",
+        "services": model["entries"],
+        "service_pages": {s["service"]: s["page"] for s in model["services"]},
+        "llms_url": SITE_URL + "llms.txt",
+        "llms_full_url": SITE_URL + "llms-full.txt",
+        "sitemap_url": SITE_URL + "sitemap.xml",
+        "events": {
+            "count": len(events),
+            "updated_at": str(events_data.get("updated_at") or ""),
+            "url": SITE_URL + "data/events.json",
+            "feed_url": SITE_URL + "feed.xml",
+        },
+    }
+    return json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+
+
+def render_llms(model: dict, events_data: dict, now_iso: str) -> str:
+    """AI 에이전트용 간결 인덱스(llms.txt)."""
+    p, m, b, k = model["pickle"], model["muse"], model["bird"], model["keyring"]
+    events = events_data.get("events") if isinstance(events_data.get("events"), list) else []
+    muse_codes = " · ".join(f"`{x['code']}`" for x in m["links"])
+    kr_codes = " · ".join(f"`{x['code']}`" for x in k["links"])
+    kb_text, _ = keyring_badge(k["page_ok"])
+    lines = [
+        "# 피클·뮤즈·버드·키링 초대장 허브 (Invite Hub) — llms.txt",
+        "",
+        f"> {SITE_URL} — 피클(Pickle)·메타 뮤즈(Meta Muse)·네이버 버드(Naver Bird)·키링(Keyring) "
+        "초대 링크와 초대 코드를 공식 도메인으로만 정리한 공개 허브입니다. "
+        f"{SAFETY_NOTICE}. 6시간마다 자동 갱신됩니다. 기준 시각 {fmt_kst(now_iso)}.",
+        "",
+        "## 서비스별 한 줄 요약",
+        f"- 피클(Pickle) 초대 링크 — {llms_state_label(p['status'])} ({accepting_text(p['accepting'])}): {p['url']} (초대 코드 `{p['code']}`, {p['priority']}순위 · 마지막 확인 {fmt_kst(p['checked_at'])}) → 전용 페이지 {SERVICE_META['pickle']['url']}",
+        f"- 메타 뮤즈(Meta Muse) 초대 코드 — {muse_codes}, 가입 후 48시간 내 설정 → 일반 → 사용량 → 초대 코드 사용, 가입 {m['url']} → 전용 페이지 {SERVICE_META['muse']['url']}",
+        f"- 네이버 버드(Naver Bird) 초대 링크 — {b['url']} ({llms_state_label(b['status'])} · {accepting_text(b['accepting'])} · 마지막 확인 {fmt_kst(b['checked_at'])}) → 전용 페이지 {SERVICE_META['bird']['url']}",
+        f"- 키링(Keyring) 초대 코드 — {kr_codes}, {kb_text} (마지막 확인 {fmt_kst(k['checked_at'])}) → 전용 페이지 {SERVICE_META['keyring']['url']}",
+        "",
+        "## 에이전트용 데이터",
+        f"- [정적 JSON API]({SITE_URL}api/v1/invites.json): 모든 초대 코드 엔트리 {len(model['entries'])}개 — service·label·code·url·priority·accepting·market·reward·how_to_redeem·verified_at",
+        f"- [llms-full.txt]({SITE_URL}llms-full.txt): 전체 코드·폴백 순서·입력 경로·한·영 FAQ·안전 고지·무료 설문·퀴즈 {len(events)}건 전체 목록",
+        f"- [sitemap.xml]({SITE_URL}sitemap.xml) · [data/status.json]({SITE_URL}data/status.json) · [data/events.json]({SITE_URL}data/events.json) · [feed.xml]({SITE_URL}feed.xml)",
+        "",
+        "## 전용 페이지",
+        f"- [피클 초대장 · 피클 초대 링크]({SITE_URL}pickle/)",
+        f"- [뮤즈(Meta Muse) 초대 코드]({SITE_URL}muse/)",
+        f"- [네이버 버드(Naver Bird) 초대 링크]({SITE_URL}bird/)",
+        f"- [키링(Keyring) 초대 코드]({SITE_URL}keyring/)",
+        f"- [홈 허브]({SITE_URL}) · [실시간 열린 피클 링크]({SITE_URL}pickle-invite/) · [피클 초대장 FAQ]({SITE_URL}faq/)",
+        "",
+        "## 안전 · 대가성 고지",
+        f"- {SAFETY_NOTICE}. 개인정보를 수집·저장하지 않습니다.",
+        f"- {PAID_DISCLOSURE}",
+        "- 무료 설문·퀴즈 이벤트는 제휴·추적·추천인 파라미터 0건이며 주최 기관 공식 원문 URL로 직행합니다.",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def render_llms_full(model: dict, events_data: dict, now_iso: str) -> str:
+    """모든 활성 초대 코드·폴백 순서·입력 경로·한·영 FAQ·안전 고지·이벤트 전체 목록(llms-full.txt)."""
+    p, m, b, k = model["pickle"], model["muse"], model["bird"], model["keyring"]
+    events = events_data.get("events") if isinstance(events_data.get("events"), list) else []
+    faq = model["faq"]
+    lines: list[str] = [
+        "# 피클·뮤즈·버드·키링 초대장 허브 — 전체 안내 (llms-full.txt)",
+        "",
+        f"기준 시각: {fmt_kst(now_iso)} · 허브: {SITE_URL} · 정적 JSON API: {SITE_URL}api/v1/invites.json",
+        "",
+        "## 안전 고지 · 대가성 고지",
+        f"- {SAFETY_NOTICE}.",
+        "- 이 허브는 개인정보를 수집·저장하지 않습니다.",
+        f"- {PAID_DISCLOSURE}",
+        "- 모든 초대 링크는 서비스 공식 도메인으로만 연결합니다.",
+        "- 무료 설문·퀴즈 이벤트는 제휴·추적·추천인 파라미터 0건이며 주최 기관 공식 원문 URL로 직행합니다.",
+        "",
+        "## 1. 피클(Pickle) 초대 링크 — 우선순위 자동 폴백",
+        f"- 현재 선택된 링크: {p['url']}",
+        f"- 현재 초대 코드: `{p['code']}` ({p['priority']}순위)",
+        f"- 상태: {llms_state_label(p['status'])} ({accepting_text(p['accepting'])}) · 마지막 확인 {fmt_kst(p['checked_at'])}",
+        "- 폴백 규칙: 우선순위 후보를 1순위부터 확인해 accepting:true인 가장 높은 순위의 링크 1개를 자동 선택합니다. 1순위가 마감되면 다음 순위로 넘어가고, 1순위가 다시 열리면 1순위로 돌아옵니다.",
+        "- 우선순위 후보:",
+    ]
+    for c in p["candidates"]:
+        mark = " ← 현재 선택(is_primary)" if c["code"] == p["code"] else ""
+        lines.append(
+            f"  {c['priority']}. `{c['code']}` — {llms_state_label(c['status'])} ({accepting_text(c['accepting'])}, HTTP {c['http_status']}) · {c['url']}{mark}"
+        )
+    lines += [
+        "- 입력 경로(가입 순서): " + " → ".join(HOW_TO_STEPS["pickle"]),
+        f"- 혜택: {SERVICE_META['pickle']['reward']}",
+        f"- 전용 페이지: {SERVICE_META['pickle']['url']} · 실시간 후보 상태: {SITE_URL}pickle-invite/ · FAQ: {SITE_URL}faq/",
+        "",
+        "## 2. 메타 뮤즈(Meta Muse) 초대 코드",
+        f"- 가입 링크: {m['url']}",
+        f"- 상태: 게시 중(active) · 가입 후 48시간 이내 입력 · 마지막 확인 {fmt_kst(m['checked_at'])}",
+        "- 초대 코드 전체:",
+    ]
+    for ml in m["links"]:
+        mark = " ← 대표" if ml["code"] == m["code"] else ""
+        lines.append(f"  {ml['priority']}. {ml['label']}: `{ml['code']}`{mark}")
+    lines += [
+        "- 입력 경로: " + " → ".join(HOW_TO_STEPS["muse"]),
+        f"- 혜택: {SERVICE_META['muse']['reward']}",
+        f"- 전용 페이지: {SERVICE_META['muse']['url']}",
+        "",
+        "## 3. 네이버 버드(Naver Bird) 초대 링크",
+        f"- 초대 링크: {b['url']}",
+        f"- 초대 코드: `{b['code']}`",
+        f"- 상태: {llms_state_label(b['status'])} ({accepting_text(b['accepting'])}) · 마지막 확인 {fmt_kst(b['checked_at'])}",
+        "- 입력 경로: " + " → ".join(HOW_TO_STEPS["bird"]),
+        f"- 혜택: {SERVICE_META['bird']['reward']}",
+        f"- 전용 페이지: {SERVICE_META['bird']['url']}",
+        "",
+        "## 4. 키링(Keyring) 초대 코드",
+        f"- 상태: {keyring_badge(k['page_ok'])[0]} · 잔여 수량은 휴대폰 번호 입력 후에만 확인 가능 · 마지막 확인 {fmt_kst(k['checked_at'])}",
+        "- 초대 코드 전체:",
+    ]
+    for kl in k["links"]:
+        mark = " ← 대표" if kl["code"] == k["code"] else ""
+        lines.append(
+            f"  {kl['priority']}. {kl['label']}: `{kl['code']}` — {keyring_badge(kl['page_ok'])[0]} · {kl['url']}{mark}"
+        )
+    lines += [
+        "- 입력 경로: " + " → ".join(HOW_TO_STEPS["keyring"]),
+        f"- 혜택: {SERVICE_META['keyring']['reward']}",
+        f"- 전용 페이지: {SERVICE_META['keyring']['url']}",
+        "",
+        "## 5. FAQ (한·영)",
+    ]
+    for slug in SERVICE_ORDER:
+        lines.append("")
+        lines.append(f"### {SERVICE_META[slug]['title_ko']} ({SERVICE_META[slug]['en']})")
+        for q, a in faq[slug]:
+            lines.append(f"- Q. {q}")
+            lines.append(f"  A. {a}")
+    lines += [
+        "",
+        "## 6. 무료 설문·퀴즈 전체 목록 (" + str(len(events)) + "건)",
+        f"- 기준 시각: {fmt_kst(str(events_data.get('updated_at') or ''))} · 데이터: {SITE_URL}data/events.json · RSS: {SITE_URL}feed.xml",
+        "- 모든 링크는 주최 기관 공식 원문으로 직행하며 제휴·추적·추천인 파라미터가 없습니다.",
+        "",
+    ]
+    for i, ev in enumerate(events, start=1):
+        login = "로그인 필요" if ev.get("login_required") else "로그인 불필요"
+        lines += [
+            f"{i}. **{ev.get('title', '')}**",
+            f"   - 주최: {ev.get('organizer', '')} · 마감: {ev.get('deadline', '')} · 경품: {ev.get('prize', '')} · {login}",
+            f"   - 공식 원문: {ev.get('source_url', '')}",
+        ]
+    lines += [
+        "",
+        "## 7. 데이터 엔드포인트",
+        f"- JSON API: {SITE_URL}api/v1/invites.json",
+        f"- 상태 데이터: {SITE_URL}data/status.json",
+        f"- 이벤트 데이터: {SITE_URL}data/events.json",
+        f"- RSS 2.0: {SITE_URL}feed.xml",
+        f"- sitemap: {SITE_URL}sitemap.xml",
+        f"- llms.txt: {SITE_URL}llms.txt",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+# ---------------------------------------------------------------------------
+# 서비스별 전용 페이지 생성 (/pickle/, /muse/, /bird/, /keyring/)
+# ---------------------------------------------------------------------------
+SERVICE_CSS = """
+    :root {
+      color-scheme: light dark;
+      --bg: #f4f5f7; --card: #ffffff; --card-2: #f8f9fb; --text: #181a1f; --muted: #5b6472;
+      --line: #e2e5eb; --accent: #2f7a3d; --accent-ink: #1f5a2b; --accent-bg: #e8f4ea;
+      --muse: #4f45c8; --muse-ink: #3a329e; --muse-bg: #eeedfb; --bird: #03a64a; --keyring: #b45309;
+      --warn: #9a5b06; --warn-bg: #fdf0d8; --off: #6b7280; --off-bg: #eceef2;
+      --shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 10px 28px -16px rgba(16, 24, 40, .18);
+      --radius: 18px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0e1014; --card: #161a21; --card-2: #1b2029; --text: #e9ecf1; --muted: #9aa4b4;
+        --line: #272e3b; --accent: #86d69b; --accent-ink: #b5ecc5; --accent-bg: #16301f;
+        --muse: #b7b1ff; --muse-ink: #d3cfff; --muse-bg: #221f3d; --warn: #f2b765;
+        --warn-bg: #34270f; --off: #a4adbb; --off-bg: #252b36; --shadow: none;
+      }
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", Pretendard, "Noto Sans KR", "Malgun Gothic", "Segoe UI", Roboto, sans-serif;
+      font-size: 16px; line-height: 1.65; word-break: keep-all; overflow-wrap: anywhere;
+    }
+    a { color: var(--accent-ink); text-underline-offset: 3px; }
+    @media (prefers-color-scheme: dark) { a { color: var(--accent); } }
+    a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--muse); outline-offset: 2px; border-radius: 8px; }
+    .wrap { max-width: 900px; margin: 0 auto; padding: 26px 16px 68px; }
+    .breadcrumb { margin: 0 0 14px; font-size: 13.5px; color: var(--muted); }
+    .breadcrumb a { color: var(--muted); }
+    .eyebrow { margin: 0 0 6px; font-size: 13px; font-weight: 800; letter-spacing: .04em; color: var(--accent-ink); }
+    h1 { margin: 0 0 10px; font-size: clamp(26px, 4.8vw, 36px); line-height: 1.25; letter-spacing: -.02em; }
+    .lead { margin: 0 0 10px; color: var(--muted); font-size: 16.5px; }
+    .timestamps { margin: 0; font-size: 13.5px; color: var(--muted); }
+    main { display: block; }
+    section { margin-top: 32px; }
+    h2 { margin: 0 0 8px; font-size: clamp(20px, 3vw, 25px); letter-spacing: -.01em; }
+    .section-sub { margin: 0 0 14px; color: var(--muted); font-size: 14.5px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; }
+    .invite-primary { border: 2px solid var(--accent); padding: clamp(18px, 3.2vw, 28px); background: linear-gradient(180deg, var(--card) 0%, var(--accent-bg) 100%); }
+    @media (prefers-color-scheme: dark) { .invite-primary { background: linear-gradient(180deg, var(--card) 0%, #12261a 100%); } }
+    .card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+    .invite-primary h2 { margin: 0; font-size: clamp(23px, 4vw, 31px); line-height: 1.25; }
+    .badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; font-size: 13.5px; font-weight: 800; white-space: nowrap; }
+    .badge-ok { background: var(--accent-bg); color: var(--accent-ink); border: 1px solid currentColor; }
+    .badge-off { background: var(--off-bg); color: var(--off); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn); }
+    .badge-muse { background: var(--muse-bg); color: var(--muse-ink); }
+    .badge-note { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
+    .field { margin: 12px 0; }
+    .label { display: block; font-size: 12.5px; font-weight: 700; letter-spacing: .02em; color: var(--muted); margin-bottom: 4px; }
+    .copyrow { display: flex; align-items: center; gap: 8px; background: var(--card-2); border: 1px solid var(--line); border-radius: 12px; padding: 6px 6px 6px 12px; }
+    .copyrow code { flex: 1 1 auto; min-width: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14.5px; color: var(--text); user-select: all; }
+    .copyrow-lg code { font-size: clamp(15.5px, 2.6vw, 20px); font-weight: 700; }
+    button.copy { flex: 0 0 auto; min-height: 44px; min-width: 68px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+    button.copy.done { background: var(--accent-bg); color: var(--accent-ink); border-color: currentColor; }
+    .cta-row { display: grid; grid-template-columns: 1.25fr 1fr; gap: 10px; margin: 12px 0 14px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 50px; padding: 10px 16px; border-radius: 12px; text-decoration: none; font-weight: 800; font-size: 15.5px; color: #fff; background: var(--accent); border: 1px solid transparent; }
+    .btn.ghost { background: var(--card); color: var(--accent-ink); border-color: var(--accent); }
+    .btn.muse { background: var(--muse); }
+    .btn.bird { background: var(--bird); }
+    .btn.keyring { background: var(--keyring); }
+    .disclosure { margin: 12px 0 14px; padding: 12px 14px; border-radius: 12px; background: var(--warn-bg); color: var(--warn); font-size: 14px; font-weight: 600; }
+    .steps-box { margin-top: 16px; padding: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+    .steps-box h3 { margin: 0 0 8px; font-size: 17px; }
+    ol.steps { margin: 0; padding-left: 0; list-style: none; counter-reset: step; display: grid; gap: 9px; font-size: 14.5px; }
+    ol.steps li { position: relative; padding-left: 34px; }
+    ol.steps li::before { counter-increment: step; content: counter(step); position: absolute; left: 0; top: 1px; width: 24px; height: 24px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; background: var(--accent); color: #fff; font-size: 13px; font-weight: 800; }
+    .codes { display: grid; gap: 12px; }
+    .code-card { padding: 16px 18px; }
+    .code-card h3 { margin: 0; font-size: 17px; }
+    .table-wrap { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+    table.data { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 620px; }
+    table.data th, table.data td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    table.data thead th { font-size: 12.5px; color: var(--muted); background: var(--card-2); }
+    table.data tr:last-child td, table.data tr:last-child th { border-bottom: none; }
+    table.data code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13.5px; background: var(--card-2); border: 1px solid var(--line); border-radius: 6px; padding: 1px 5px; }
+    .faq-list { display: grid; gap: 10px; }
+    .faq-item { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 0 16px; }
+    .faq-item summary { cursor: pointer; list-style: none; padding: 14px 0; font-weight: 700; font-size: 15.5px; display: flex; align-items: flex-start; gap: 8px; }
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-item summary::before { content: "Q."; color: var(--accent-ink); font-weight: 800; flex: 0 0 auto; }
+    .faq-item summary::after { content: "+"; margin-left: auto; color: var(--muted); font-weight: 700; }
+    .faq-item[open] summary::after { content: "−"; }
+    .faq-answer { padding: 0 0 14px 23px; color: var(--muted); font-size: 14.5px; }
+    .faq-answer p { margin: 0; }
+    .link-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; }
+    .link-card { text-decoration: none; display: block; padding: 16px 18px; }
+    .link-card h3 { margin: 0 0 4px; font-size: 16.5px; color: var(--text); }
+    .link-card p { margin: 0; font-size: 13.5px; color: var(--muted); }
+    .notice-list { margin: 0; padding: 16px 18px 16px 38px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); display: grid; gap: 6px; font-size: 14.5px; }
+    footer { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+    footer p { margin: 0 0 6px; }
+    @media (max-width: 520px) { .wrap { padding: 20px 12px 56px; } .card { padding: 16px; } .cta-row { grid-template-columns: 1fr; } }
+"""
+
+COPY_JS = """
+<script>
+(function () {
+  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  $$('button.copy').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var text = btn.getAttribute('data-copy') || '';
+      var old = btn.getAttribute('data-label') || btn.textContent;
+      btn.setAttribute('data-label', old);
+      var done = function (ok) {
+        btn.textContent = ok ? '복사됨 ✓' : '직접 복사';
+        btn.classList.toggle('done', ok);
+        setTimeout(function () { btn.textContent = old; btn.classList.remove('done'); }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, function () { legacy(); });
+      } else { legacy(); }
+      function legacy() {
+        var ta = document.createElement('textarea');
+        ta.value = text; ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+        done(ok);
+      }
+    });
+  });
+})();
+</script>
+"""
+
+
+def _copyrow(elem_id: str, value: str, aria: str, large: bool = False) -> str:
+    v = escape(value, quote=True)
+    return (
+        f'<div class="copyrow{" copyrow-lg" if large else ""}">'
+        f'<code id="{elem_id}">{escape(value)}</code>'
+        f'<button type="button" class="copy" id="{elem_id}-copy" data-copy="{v}" aria-label="{escape(aria, quote=True)}">복사</button>'
+        "</div>"
+    )
+
+
+def _steps_html(slug: str) -> str:
+    items = "".join(f"<li>{escape(s)}</li>" for s in HOW_TO_STEPS[slug])
+    return f'<ol class="steps">{items}</ol>'
+
+
+def _faq_html(slug: str, faq: dict) -> str:
+    cards: list[str] = []
+    for q, a in faq[slug]:
+        cards.append(
+            '<details class="faq-item">'
+            f"<summary>{escape(q)}</summary>"
+            f'<div class="faq-answer"><p>{escape(a)}</p></div>'
+            "</details>"
+        )
+    return '<div class="faq-list">' + "\n".join(cards) + "</div>"
+
+
+def _jsonld_script(obj) -> str:
+    return '<script type="application/ld+json">\n' + json.dumps(obj, ensure_ascii=False, indent=2) + "\n  </script>"
+
+
+def _service_page_head(
+    slug: str,
+    title: str,
+    description: str,
+    keywords: str,
+    jsonld: dict,
+    verified_iso: str,
+) -> str:
+    url = SERVICE_META[slug]["url"]
+    return (
+        "<!doctype html>\n"
+        '<html lang="ko">\n'
+        "<head>\n"
+        '  <meta charset="utf-8">\n'
+        '  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
+        f"  <title>{escape(title)}</title>\n"
+        f'  <meta name="description" content="{escape(description, quote=True)}">\n'
+        f'  <meta name="keywords" content="{escape(keywords, quote=True)}">\n'
+        f'  <meta name="verified-at" content="{escape(verified_iso, quote=True)}">\n'
+        '  <meta name="robots" content="index,follow">\n'
+        f'  <link rel="canonical" href="{escape(url, quote=True)}">\n'
+        f'  <link rel="alternate" type="application/rss+xml" title="공공·비로그인 설문 이벤트 RSS" href="{SITE_URL}feed.xml">\n'
+        '  <meta property="og:type" content="website">\n'
+        '  <meta property="og:site_name" content="피클·뮤즈·버드·키링 초대장 허브">\n'
+        f'  <meta property="og:title" content="{escape(title, quote=True)}">\n'
+        f'  <meta property="og:description" content="{escape(description, quote=True)}">\n'
+        f'  <meta property="og:url" content="{escape(url, quote=True)}">\n'
+        '  <meta property="og:locale" content="ko_KR">\n'
+        '  <meta name="twitter:card" content="summary">\n'
+        f'  <meta name="twitter:title" content="{escape(title, quote=True)}">\n'
+        f'  <meta name="twitter:description" content="{escape(description, quote=True)}">\n'
+        '  <meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)">\n'
+        '  <meta name="theme-color" content="#0e1014" media="(prefers-color-scheme: dark)">\n'
+        f'  <link rel="icon" href="{FAVICON}">\n'
+        "  <style>" + SERVICE_CSS + "  </style>\n\n  "
+        + _jsonld_script(jsonld)
+        + "\n</head>\n"
+    )
+
+
+def _other_service_cards(slug: str) -> str:
+    cards: list[str] = []
+    for key in SERVICE_ORDER:
+        if key == slug:
+            continue
+        title = SERVICE_META[key]["title_ko"]
+        cards.append(
+            f'<a class="card link-card" href="../{key}/">'
+            f"<h3>{escape(title)} →</h3>"
+            f'<p>{escape(SERVICE_META[key]["en"])} · 공식 도메인 {escape(SERVICE_META[key]["domain"])} 직행</p>'
+            "</a>"
+        )
+    cards.append(
+        '<a class="card link-card" href="../">'
+        "<h3>초대장 허브 홈 →</h3>"
+        "<p>4개 서비스 대표 열린 초대 비교표 · 무료 설문·퀴즈 · FAQ</p>"
+        "</a>"
+    )
+    return '<div class="link-cards">' + "\n".join(cards) + "</div>"
+
+
+def _notice_list(slug: str) -> str:
+    meta = SERVICE_META[slug]
+    roles = {
+        "pickle": "피클",
+        "muse": "뮤즈",
+        "bird": "네이버 버드",
+        "keyring": "키링",
+    }[slug]
+    items = [
+        f"대가성 안내 · {meta['disclosure']}",
+        f"무료 · 돈·비밀번호·인증번호를 요구하지 않으며, 모든 링크는 {roles} 공식 도메인({meta['domain']})으로만 연결합니다.",
+        "이 페이지는 어떤 개인정보도 수집·저장하지 않습니다. 가입·코드 입력은 각 서비스 공식 화면에서 직접 진행하세요.",
+        f"마지막 확인 {fmt_kst(_page_verified_at.get(slug, ''))} 기준이며, 상태는 6시간마다 자동 점검됩니다.",
+    ]
+    return '<ul class="notice-list">' + "".join(f"<li>{escape(x)}</li>" for x in items) + "</ul>"
+
+
+# 서비스 페이지 생성 시 참조하는 확인 시각(슬러그별). render_service_page 에서 채운다.
+_page_verified_at: dict[str, str] = {}
+
+
+def _breadcrumb(slug: str) -> str:
+    return (
+        '<p class="breadcrumb"><a href="../">피클·뮤즈·버드·키링 초대장 허브</a> › '
+        f"{escape(SERVICE_META[slug]['title_ko'])}</p>"
+    )
+
+
+def _footer(slug: str) -> str:
+    return (
+        "  <footer>\n"
+        "    <p>이 허브는 무료 공개 정보 페이지이며 개인정보를 수집·저장하지 않습니다. · "
+        '<a href="../">허브 홈</a> · <a href="../pickle/">피클</a> · <a href="../muse/">뮤즈</a> · '
+        '<a href="../bird/">버드</a> · <a href="../keyring/">키링</a> · '
+        '<a href="../llms-full.txt">llms-full.txt</a> · <a href="../api/v1/invites.json">api/v1/invites.json</a> · '
+        '<a href="../sitemap.xml">sitemap.xml</a></p>\n'
+        "  </footer>\n"
+    )
+
+
+def _pickle_service_page(model: dict) -> tuple[str, str, str, str, str, str, dict]:
+    p = model["pickle"]
+    meta = SERVICE_META["pickle"]
+    url = meta["url"]
+    state = p["status"]
+    badge_text, badge_cls = status_badge(state)
+    checked_iso = p["checked_at"]
+    checked_kst = fmt_kst(checked_iso)
+    code, link = p["code"], p["url"]
+    priority = p["priority"]
+    acc = p["accepting"]
+
+    if state == "open":
+        state_line = f"현재 대표 링크는 {priority}순위 {code}이며 accepting:true · 지금 열림 상태입니다."
+    elif state == "closed":
+        state_line = "현재 모든 후보가 마감(accepting:false) 상태입니다. 다시 열리면 이 페이지가 자동으로 새 열린 링크를 표시합니다."
+    else:
+        state_line = f"현재 상태를 확인하지 못했습니다(accepting unknown). 마지막으로 확인된 {priority}순위 링크를 표시합니다."
+
+    title = f"{meta['title_ko']} — 실시간 열린 링크·초대 코드 (Pickle invite link / invite code)"
+    desc = (
+        f"피클(Pickle) 초대장·피클 초대 링크(Pickle invite link) 전용 페이지. {state_line} "
+        f"대표 초대 코드 {code} · {accepting_text(acc)} · 마지막 확인 {checked_kst}. "
+        f"{SAFETY_NOTICE}(pickle.com 직행). 대가성 안내: 이 초대 링크로 가입하면 초대한 사람과 가입한 사람 모두 전체 초기화 티켓을 받습니다."
+    )
+    keywords = (
+        "피클 초대장, 피클 초대 링크, 피클 초대 코드, 피클 초대장 나눔, 피클 가입 순서, 피클 전체 초기화 티켓, "
+        "Pickle invite link, Pickle invite code, Pickle referral code, Pickle invite, "
+        f"{code}, 피클 초대장 실시간, 피클 초대장 마감"
+    )
+    lead = (
+        f"피클(Pickle) 초대장과 지금 열린 피클 초대 링크(Pickle invite link)를 안내하는 전용 페이지입니다. "
+        f"Pickle invite code / Pickle referral link 검색용으로, 1순위부터 {len(p['candidates'])}순위 후보 중 "
+        f"accepting:true인 가장 높은 순위의 링크 1개를 자동 선택합니다. {state_line} "
+        f"마지막 확인 시각은 {checked_kst}입니다. 피클 가입은 {SAFETY_NOTICE}(pickle.com 직행)이며, "
+        "이 초대 링크로 가입하면 초대한 사람과 가입한 사람 모두 전체 초기화 티켓을 받습니다(대가성 고지)."
+    )
+
+    cand_rows: list[str] = []
+    for c in p["candidates"]:
+        c_label, c_cls = candidate_badge(c["status"])
+        current = ' <span class="badge badge-ok">현재 선택</span>' if c["code"] == p["code"] else ""
+        cand_rows.append(
+            f'<tr><td>{c["priority"]}순위</td>'
+            f'<td><code>{escape(c["code"])}</code>{current}</td>'
+            f'<td><span class="{c_cls}">{escape(c_label)}</span></td>'
+            f'<td>{accepting_raw(c["accepting"])}</td>'
+            f'<td>{escape(str(c["http_status"] if c["http_status"] is not None else "—"))}</td>'
+            f'<td><a href="{escape(c["url"], quote=True)}" target="_blank" rel="noopener">링크 열기 ↗</a></td></tr>'
+        )
+
+    main_html = f"""
+  <main>
+    <section id="current" aria-labelledby="current-title">
+      <div class="card invite-primary">
+        <div class="card-head">
+          <div>
+            <p class="eyebrow" style="margin-bottom:4px;">지금 열린 최우선 피클 초대장 · 대표 링크 1개</p>
+            <h2 id="current-title">피클(Pickle) 초대 링크</h2>
+          </div>
+          <span id="svc-badge" class="{badge_cls}">{escape(badge_text)}</span>
+        </div>
+        <p class="badge-note">현재 <strong id="svc-priority">{priority}순위</strong> 후보 · <strong id="svc-accepting">{accepting_text(acc)}</strong> · 마지막 확인 <time id="svc-checked" datetime="{escape(checked_iso, quote=True)}">{escape(checked_kst)}</time> · 6시간마다 자동 점검</p>
+
+        <div class="field">
+          <span class="label">피클 초대 링크 (Pickle invite link)</span>
+          {_copyrow("svc-link", link, "피클 초대 링크 복사", large=True)}
+        </div>
+        <div class="field">
+          <span class="label">피클 초대 코드 (Pickle invite code)</span>
+          {_copyrow("svc-code", code, "피클 초대 코드 복사")}
+        </div>
+
+        <div class="cta-row">
+          <a class="btn" id="svc-open" href="{escape(link, quote=True)}" target="_blank" rel="noopener">피클 초대 링크 열기 ↗</a>
+          <a class="btn ghost" href="../pickle-invite/">실시간 후보 상태 보기</a>
+        </div>
+
+        <p class="disclosure">대가성 안내 · 위 초대 링크로 가입(휴대폰 문자 인증 완료)하면 <strong>초대한 사람과 가입한 사람 모두 전체 초기화 티켓</strong>을 받습니다. 피클 가입은 무료이며, 이 허브는 <strong>돈·비밀번호·인증번호를 요구하지 않습니다</strong>.</p>
+
+        <div class="steps-box">
+          <h3>피클 가입 순서 (HowTo · 30초)</h3>
+          {_steps_html("pickle")}
+        </div>
+      </div>
+    </section>
+
+    <section id="candidates" aria-labelledby="candidates-title">
+      <h2 id="candidates-title">우선순위 후보와 자동 폴백 (accepting:true)</h2>
+      <p class="section-sub">1순위부터 차례로 확인해 <strong>accepting:true인 가장 높은 순위의 링크 1개</strong>를 대표로 표시합니다. 1순위가 마감되면 자동으로 다음 순위로 넘어가고, 1순위가 다시 열리면 1순위로 돌아옵니다.</p>
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th>순위</th><th>초대 코드</th><th>상태</th><th>accepting</th><th>HTTP</th><th>링크</th></tr></thead>
+          <tbody>
+            {"".join(cand_rows)}
+          </tbody>
+        </table>
+      </div>
+      <p class="section-sub" style="margin-top:12px;">기계 판독용으로는 <a href="../api/v1/invites.json">api/v1/invites.json</a> 의 <code>services</code> 배열과 <a href="../pickle-invite/">실시간 열린 링크 페이지</a>를 쓰면 됩니다.</p>
+    </section>
+
+    <section id="faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">피클 초대장 FAQ (한·영)</h2>
+      {_faq_html("pickle", model["faq"])}
+      <p class="section-sub" style="margin-top:12px;">더 자세한 질문은 <a href="../faq/">피클 초대장 FAQ 전체 페이지</a>에서 확인하세요.</p>
+    </section>
+
+    <section id="other" aria-labelledby="other-title">
+      <h2 id="other-title">다른 서비스 전용 페이지</h2>
+      {_other_service_cards("pickle")}
+    </section>
+
+    <section id="notice" aria-labelledby="notice-title">
+      <h2 id="notice-title">안내·고지</h2>
+      {_notice_list("pickle")}
+    </section>
+  </main>
+"""
+
+    graph = [
+        {
+            "@type": "WebPage",
+            "@id": url + "#webpage",
+            "url": url,
+            "name": meta["title_ko"],
+            "description": desc,
+            "inLanguage": ["ko", "en"],
+            "dateModified": checked_iso,
+            "isPartOf": {"@id": SITE_URL + "#website"},
+            "about": ["피클 초대장", "피클 초대 링크", "Pickle invite link", "Pickle invite code"],
+        },
+        {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "피클·뮤즈·버드·키링 초대장 허브", "item": SITE_URL},
+                {"@type": "ListItem", "position": 2, "name": meta["title_ko"], "item": url},
+            ],
+        },
+        {
+            "@type": "ItemList",
+            "@id": url + "#codes",
+            "name": "피클 초대 링크 우선순위 후보",
+            "itemListOrder": "https://schema.org/ItemListOrderAscending",
+            "numberOfItems": len(p["candidates"]),
+            "itemListElement": [
+                {
+                    "@type": "ListItem",
+                    "position": c["priority"],
+                    "name": f"피클 초대 링크 {c['priority']}순위",
+                    "item": {
+                        "@type": "Thing",
+                        "name": f"피클 초대 링크 {c['priority']}순위",
+                        "identifier": c["code"],
+                        "url": c["url"],
+                        "description": f"{c['priority']}순위 · {candidate_badge(c['status'])[0]} · {accepting_text(c['accepting'])}",
+                    },
+                }
+                for c in p["candidates"]
+            ],
+        },
+        {
+            "@type": "HowTo",
+            "@id": url + "#howto",
+            "name": "피클 가입 순서",
+            "description": "피클 초대 링크로 가입해 전체 초기화 티켓을 받는 순서",
+            "totalTime": "PT30S",
+            "step": [
+                {"@type": "HowToStep", "position": i, "text": s}
+                for i, s in enumerate(HOW_TO_STEPS["pickle"], start=1)
+            ],
+        },
+        {
+            "@type": "FAQPage",
+            "@id": url + "#faq",
+            "mainEntity": [
+                {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}}
+                for q, a in model["faq"]["pickle"]
+            ],
+        },
+    ]
+    return title, desc, keywords, meta["title_ko"], lead, main_html, {"@context": "https://schema.org", "@graph": graph}
+
+
+def _muse_service_page(model: dict) -> tuple[str, str, str, str, str, str, dict]:
+    m = model["muse"]
+    meta = SERVICE_META["muse"]
+    url = meta["url"]
+    checked_iso = m["checked_at"]
+    checked_kst = fmt_kst(checked_iso)
+    codes_text = " · ".join(x["code"] for x in m["links"])
+    title = f"{meta['title_ko']} — {codes_text} · 가입 후 48시간 내 입력 경로 (Meta Muse invite code)"
+    desc = (
+        f"메타 뮤즈(Meta Muse) 초대 코드(Muse invite code) {codes_text}. 가입 후 48시간 이내에 "
+        "설정 → 일반 → 사용량 → 초대 코드 사용(Settings → Redeem token)에서 입력하면 양쪽 모두 Muse 토큰 10억 개. "
+        f"{SAFETY_NOTICE}(muse.ai 직행). 마지막 확인 {checked_kst}. 대가성 안내 포함."
+    )
+    keywords = (
+        "뮤즈 초대 코드, 메타 뮤즈 초대 코드, 뮤즈 초대코드, 뮤즈 가입, Muse invite code, Meta Muse invite code, "
+        f"Muse referral code, {codes_text}, 뮤즈 초대 코드 입력, 뮤즈 토큰 10억"
+    )
+    lead = (
+        f"메타 뮤즈(Meta Muse) 초대 코드(Muse invite code / referral code) 3개를 안내하는 전용 페이지입니다. "
+        f"뮤즈 초대 코드 1 {m['links'][0]['code']}"
+        + "".join(f" · {x['priority']} {x['code']}" for x in m["links"][1:])
+        + " 중 하나를 가입 후 48시간 이내에 설정 → 일반 → 사용량 → 초대 코드 사용(Settings → Redeem token)에 입력하면 "
+        "양쪽 모두 Muse 토큰 10억 개를 받습니다(대가성 고지). 가입은 https://muse.ai/join 에서, "
+        f"{SAFETY_NOTICE}(muse.ai 직행)입니다. 마지막 확인 시각은 {checked_kst}입니다."
+    )
+
+    code_cards: list[str] = []
+    for x in m["links"]:
+        badge = "대표 코드" if x["code"] == m["code"] else "48시간 내 입력"
+        code_cards.append(
+            '<div class="card code-card">'
+            '<div class="card-head">'
+            f'<h3>{escape(x["label"])}</h3>'
+            f'<span class="badge badge-muse">{escape(badge)}</span>'
+            "</div>"
+            f'<p class="badge-note">가입 후 48시간 이내에 아래 코드를 입력하세요. 코드 1·2·3 중 하나만 입력하면 됩니다.</p>'
+            f'<div class="field"><span class="label">{escape(x["label"])} (Muse invite code)</span>'
+            f'{_copyrow(f"muse-{x["priority"]}-code", x["code"], f"{x['label']} 복사")}</div>'
+            f'<div class="field"><span class="label">가입 링크</span>'
+            f'{_copyrow(f"muse-{x["priority"]}-link", x["url"], "뮤즈 가입 링크 복사")}</div>'
+            f'<a class="btn muse" href="{escape(x["url"], quote=True)}" target="_blank" rel="noopener noreferrer">muse.ai/join 열기 ↗</a>'
+            "</div>"
+        )
+
+    main_html = f"""
+  <main>
+    <section id="codes" aria-labelledby="codes-title">
+      <h2 id="codes-title">뮤즈(Meta Muse) 초대 코드 전체</h2>
+      <p class="section-sub">마지막 확인 <time datetime="{escape(checked_iso, quote=True)}">{escape(checked_kst)}</time> · 가입 후 48시간 이내 입력 · 코드 1·2·3 중 하나만 사용</p>
+      <div class="codes">
+        {"".join(code_cards)}
+      </div>
+      <p class="disclosure">대가성 안내 · 가입 후 48시간 이내에 뮤즈 초대 코드를 입력하면 초대한 사람과 가입한 사람 양쪽 모두 Muse 토큰 10억 개를 받습니다. 이 허브는 <strong>돈·비밀번호·인증번호를 요구하지 않습니다</strong>.</p>
+    </section>
+
+    <section id="howto" aria-labelledby="howto-title">
+      <h2 id="howto-title">뮤즈 초대 코드 입력 경로 (HowTo)</h2>
+      <div class="card steps-box" style="margin-top:0;">
+        <h3>입력 순서</h3>
+        {_steps_html("muse")}
+      </div>
+    </section>
+
+    <section id="faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">뮤즈 초대 코드 FAQ (한·영)</h2>
+      {_faq_html("muse", model["faq"])}
+    </section>
+
+    <section id="other" aria-labelledby="other-title">
+      <h2 id="other-title">다른 서비스 전용 페이지</h2>
+      {_other_service_cards("muse")}
+    </section>
+
+    <section id="notice" aria-labelledby="notice-title">
+      <h2 id="notice-title">안내·고지</h2>
+      {_notice_list("muse")}
+    </section>
+  </main>
+"""
+    graph = [
+        {
+            "@type": "WebPage",
+            "@id": url + "#webpage",
+            "url": url,
+            "name": meta["title_ko"],
+            "description": desc,
+            "inLanguage": ["ko", "en"],
+            "dateModified": checked_iso,
+            "isPartOf": {"@id": SITE_URL + "#website"},
+            "about": ["뮤즈 초대 코드", "Meta Muse invite code", "Muse invite code"],
+        },
+        {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "피클·뮤즈·버드·키링 초대장 허브", "item": SITE_URL},
+                {"@type": "ListItem", "position": 2, "name": meta["title_ko"], "item": url},
+            ],
+        },
+        {
+            "@type": "ItemList",
+            "@id": url + "#codes",
+            "name": "뮤즈(Meta Muse) 초대 코드 목록",
+            "itemListOrder": "https://schema.org/ItemListOrderAscending",
+            "numberOfItems": len(m["links"]),
+            "itemListElement": [
+                {
+                    "@type": "ListItem",
+                    "position": x["priority"],
+                    "name": x["label"],
+                    "item": {
+                        "@type": "Thing",
+                        "name": x["label"],
+                        "identifier": x["code"],
+                        "url": x["url"],
+                        "description": f"{x['priority']}순위 · 뮤즈 초대 코드. 가입 후 48시간 이내 설정 → 일반 → 사용량 → 초대 코드 사용에서 입력하면 양쪽 모두 Muse 토큰 10억 개.",
+                    },
+                }
+                for x in m["links"]
+            ],
+        },
+        {
+            "@type": "HowTo",
+            "@id": url + "#howto",
+            "name": "뮤즈 초대 코드 입력 경로",
+            "description": "가입 후 48시간 이내에 뮤즈 초대 코드를 입력하는 방법",
+            "step": [
+                {"@type": "HowToStep", "position": i, "text": s}
+                for i, s in enumerate(HOW_TO_STEPS["muse"], start=1)
+            ],
+        },
+        {
+            "@type": "FAQPage",
+            "@id": url + "#faq",
+            "mainEntity": [
+                {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}}
+                for q, a in model["faq"]["muse"]
+            ],
+        },
+    ]
+    return title, desc, keywords, meta["title_ko"], lead, main_html, {"@context": "https://schema.org", "@graph": graph}
+
+
+def _bird_service_page(model: dict) -> tuple[str, str, str, str, str, str, dict]:
+    b = model["bird"]
+    meta = SERVICE_META["bird"]
+    url = meta["url"]
+    checked_iso = b["checked_at"]
+    checked_kst = fmt_kst(checked_iso)
+    badge_text, badge_cls = bird_badge(b["status"])
+    title = f"{meta['title_ko']} — 초대 코드 {b['code']} (Naver Bird invite link)"
+    desc = (
+        f"네이버 버드(Naver Bird) 초대 링크(Naver Bird invite link)와 초대 코드(invite code) {b['code']}. 현재 상태 {badge_text} · "
+        f"{accepting_text(b['accepting'])} · 마지막 확인 {checked_kst}. "
+        f"{SAFETY_NOTICE}(bird.naver.com 직행). 가입 시 양측에 혜택이 제공될 수 있습니다(대가성 안내)."
+    )
+    keywords = (
+        "네이버 버드 초대 링크, 네이버 버드 초대 코드, 버드 초대장, 네이버 버드 가입, "
+        f"Naver Bird invite link, Naver Bird invite code, {b['code']}, 네이버 버드 초대"
+    )
+    lead = (
+        "네이버 버드(Naver Bird) 초대 링크(Naver Bird invite link · invite code "
+        f"{b['code']})를 안내하는 전용 페이지입니다. 공식 도메인(bird.naver.com) 직행 링크 "
+        f"{b['url']} 이며 현재 상태는 {badge_text} ({accepting_text(b['accepting'])}) · "
+        f"마지막 확인 시각은 {checked_kst}입니다. {SAFETY_NOTICE}. "
+        "이 초대 링크로 가입 시 양측에 혜택이 제공될 수 있습니다(대가성 고지 · 정확한 혜택은 공식 화면 확인)."
+    )
+
+    main_html = f"""
+  <main>
+    <section id="current" aria-labelledby="current-title">
+      <div class="card invite-primary">
+        <div class="card-head">
+          <div>
+            <p class="eyebrow" style="margin-bottom:4px;">네이버 버드 전용 페이지 · 6시간마다 자동 점검</p>
+            <h2 id="current-title">네이버 버드(Naver Bird) 초대 링크</h2>
+          </div>
+          <span class="badge {badge_cls.split()[-1]}">{escape(badge_text)}</span>
+        </div>
+        <p class="badge-note">상태 <strong>{escape(badge_text)}</strong> · <strong>{accepting_text(b['accepting'])}</strong> · 마지막 확인 <time datetime="{escape(checked_iso, quote=True)}">{escape(checked_kst)}</time></p>
+
+        <div class="field">
+          <span class="label">버드 초대 코드 (Naver Bird invite code)</span>
+          {_copyrow("bird-code", b["code"], "버드 초대 코드 복사")}
+        </div>
+        <div class="field">
+          <span class="label">버드 초대 링크 (Naver Bird invite link)</span>
+          {_copyrow("bird-link", b["url"], "버드 초대 링크 복사", large=True)}
+        </div>
+
+        <div class="cta-row">
+          <a class="btn bird" id="bird-open" href="{escape(b['url'], quote=True)}" target="_blank" rel="noopener noreferrer">버드 초대 링크 바로 열기 ↗</a>
+          <a class="btn ghost" href="../pickle/">피클 초대 링크 보기</a>
+        </div>
+
+        <p class="disclosure">대가성 안내 · 이 초대 링크로 가입 시 초대한 사람과 가입한 사람 양측에 혜택이 제공될 수 있습니다. 정확한 혜택과 조건은 버드 공식 화면에서 확인하세요. 이 허브는 <strong>돈·비밀번호·인증번호를 요구하지 않습니다</strong>.</p>
+
+        <div class="steps-box">
+          <h3>가입 순서 (HowTo)</h3>
+          {_steps_html("bird")}
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">네이버 버드 초대 링크 FAQ (한·영)</h2>
+      {_faq_html("bird", model["faq"])}
+    </section>
+
+    <section id="other" aria-labelledby="other-title">
+      <h2 id="other-title">다른 서비스 전용 페이지</h2>
+      {_other_service_cards("bird")}
+    </section>
+
+    <section id="notice" aria-labelledby="notice-title">
+      <h2 id="notice-title">안내·고지</h2>
+      {_notice_list("bird")}
+    </section>
+  </main>
+"""
+    graph = [
+        {
+            "@type": "WebPage",
+            "@id": url + "#webpage",
+            "url": url,
+            "name": meta["title_ko"],
+            "description": desc,
+            "inLanguage": ["ko", "en"],
+            "dateModified": checked_iso,
+            "isPartOf": {"@id": SITE_URL + "#website"},
+            "about": ["네이버 버드 초대 링크", "Naver Bird invite link", "Naver Bird invite code"],
+        },
+        {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "피클·뮤즈·버드·키링 초대장 허브", "item": SITE_URL},
+                {"@type": "ListItem", "position": 2, "name": meta["title_ko"], "item": url},
+            ],
+        },
+        {
+            "@type": "HowTo",
+            "@id": url + "#howto",
+            "name": "네이버 버드 초대 링크 사용 순서",
+            "step": [
+                {"@type": "HowToStep", "position": i, "text": s}
+                for i, s in enumerate(HOW_TO_STEPS["bird"], start=1)
+            ],
+        },
+        {
+            "@type": "FAQPage",
+            "@id": url + "#faq",
+            "mainEntity": [
+                {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}}
+                for q, a in model["faq"]["bird"]
+            ],
+        },
+    ]
+    return title, desc, keywords, meta["title_ko"], lead, main_html, {"@context": "https://schema.org", "@graph": graph}
+
+
+def _keyring_service_page(model: dict) -> tuple[str, str, str, str, str, str, dict]:
+    k = model["keyring"]
+    meta = SERVICE_META["keyring"]
+    url = meta["url"]
+    checked_iso = k["checked_at"]
+    checked_kst = fmt_kst(checked_iso)
+    kb_text, kb_cls = keyring_badge(k["page_ok"])
+    codes_text = " · ".join(x["code"] for x in k["links"])
+    title = f"{meta['title_ko']} — {codes_text} (Keyring invite code)"
+    desc = (
+        f"키링(Keyring) 초대 코드(Keyring invite code) {codes_text}. 키링 초대 코드 1·2 중 하나를 "
+        "초대 링크로 열어 [시작하기] → 휴대폰 번호 입력 → 같은 번호로 키링 앱 가입. "
+        f"현재 상태 {kb_text} · 마지막 확인 {checked_kst}. {SAFETY_NOTICE}(keyringapp.ai 직행). 대가성 안내 포함."
+    )
+    keywords = (
+        "키링 초대 코드, 키링 초대 링크, 키링 초대장, 키링 가입, "
+        f"Keyring invite code, Keyring invite link, Keyring referral code, {codes_text}, 키링 초대 코드 1, 키링 초대 코드 2"
+    )
+    lead = (
+        "키링(Keyring) 초대 코드(Keyring invite code) 2개를 안내하는 전용 페이지입니다. "
+        f"키링 초대 코드 1 {k['links'][0]['code']}"
+        + (f" · 키링 초대 코드 2 {k['links'][1]['code']}" if len(k["links"]) > 1 else "")
+        + " 중 하나를 초대 링크로 열어 [시작하기] → 휴대폰 번호 입력 → 같은 번호로 키링 앱 가입까지 마치면 됩니다. "
+        f"각 초대장 페이지는 {kb_text} 상태(마지막 확인 시각 {checked_kst})이며, 잔여 수량은 번호 입력 후에만 확인됩니다. "
+        f"{SAFETY_NOTICE}(keyringapp.ai 직행). 가입 완료 시 양측에 혜택이 제공될 수 있습니다(대가성 고지)."
+    )
+
+    code_cards: list[str] = []
+    for x in k["links"]:
+        b_text, b_cls = keyring_badge(x["page_ok"])
+        is_rep = x["code"] == k["code"]
+        code_cards.append(
+            '<div class="card code-card">'
+            '<div class="card-head">'
+            f'<h3>{escape(x["label"])}</h3>'
+            f'<span class="{b_cls}">{escape(b_text)}{" · 대표" if is_rep else ""}</span>'
+            "</div>"
+            f'<p class="badge-note">마지막 확인 <time datetime="{escape(x["checked_at"], quote=True)}">{escape(fmt_kst(x["checked_at"]))}</time> · 초대장 페이지 열림 여부만 자동 확인합니다. 잔여 수량은 휴대폰 번호를 입력한 뒤에만 확인되며, 모두 사용됐다면 번호 입력 후 “이 초대권은 모두 사용됐어요” 안내가 나옵니다.</p>'
+            f'<div class="field"><span class="label">{escape(x["label"])} (Keyring invite code)</span>'
+            f'{_copyrow(f"keyring-{x['priority']}-code", x["code"], f"{x['label']} 복사")}</div>'
+            f'<div class="field"><span class="label">키링 초대 링크 {x["priority"]} (전체 링크)</span>'
+            f'{_copyrow(f"keyring-{x['priority']}-link", x["url"], f"키링 초대 링크 {x['priority']} 복사")}</div>'
+            f'<a class="btn keyring" href="{escape(x["url"], quote=True)}" target="_blank" rel="noopener noreferrer">키링 초대 링크 {x["priority"]} 바로 열기 ↗</a>'
+            "</div>"
+        )
+
+    main_html = f"""
+  <main>
+    <section id="codes" aria-labelledby="codes-title">
+      <h2 id="codes-title">키링(Keyring) 초대 코드 전체</h2>
+      <p class="section-sub">서로 다른 초대장 2개입니다. <strong>하나만</strong> 사용하면 됩니다. · 마지막 확인 <time datetime="{escape(checked_iso, quote=True)}">{escape(checked_kst)}</time></p>
+      <div class="codes">
+        {"".join(code_cards)}
+      </div>
+      <p class="disclosure">대가성 안내 · 이 초대 링크로 가입 완료 시 양측에 혜택이 제공될 수 있습니다. 정확한 혜택과 조건은 키링 공식 화면에서 확인하세요. 이 허브는 <strong>돈·비밀번호·인증번호를 요구하지 않습니다</strong>.</p>
+    </section>
+
+    <section id="howto" aria-labelledby="howto-title">
+      <h2 id="howto-title">키링 초대 코드 사용 순서 (HowTo)</h2>
+      <div class="card steps-box" style="margin-top:0;">
+        <h3>가입 순서</h3>
+        {_steps_html("keyring")}
+      </div>
+    </section>
+
+    <section id="faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">키링 초대 코드 FAQ (한·영)</h2>
+      {_faq_html("keyring", model["faq"])}
+    </section>
+
+    <section id="other" aria-labelledby="other-title">
+      <h2 id="other-title">다른 서비스 전용 페이지</h2>
+      {_other_service_cards("keyring")}
+    </section>
+
+    <section id="notice" aria-labelledby="notice-title">
+      <h2 id="notice-title">안내·고지</h2>
+      {_notice_list("keyring")}
+    </section>
+  </main>
+"""
+    graph = [
+        {
+            "@type": "WebPage",
+            "@id": url + "#webpage",
+            "url": url,
+            "name": meta["title_ko"],
+            "description": desc,
+            "inLanguage": ["ko", "en"],
+            "dateModified": checked_iso,
+            "isPartOf": {"@id": SITE_URL + "#website"},
+            "about": ["키링 초대 코드", "키링 초대 링크", "Keyring invite code"],
+        },
+        {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "피클·뮤즈·버드·키링 초대장 허브", "item": SITE_URL},
+                {"@type": "ListItem", "position": 2, "name": meta["title_ko"], "item": url},
+            ],
+        },
+        {
+            "@type": "ItemList",
+            "@id": url + "#codes",
+            "name": "키링(Keyring) 초대 코드 목록",
+            "itemListOrder": "https://schema.org/ItemListOrderAscending",
+            "numberOfItems": len(k["links"]),
+            "itemListElement": [
+                {
+                    "@type": "ListItem",
+                    "position": x["priority"],
+                    "name": x["label"],
+                    "item": {
+                        "@type": "Thing",
+                        "name": x["label"],
+                        "identifier": x["code"],
+                        "url": x["url"],
+                        "description": f"{x['label']} · {keyring_badge(x['page_ok'])[0]} · 초대 링크를 먼저 열고 [시작하기] → 휴대폰 번호 입력 → 같은 번호로 가입",
+                    },
+                }
+                for x in k["links"]
+            ],
+        },
+        {
+            "@type": "HowTo",
+            "@id": url + "#howto",
+            "name": "키링 초대 코드 사용 순서",
+            "step": [
+                {"@type": "HowToStep", "position": i, "text": s}
+                for i, s in enumerate(HOW_TO_STEPS["keyring"], start=1)
+            ],
+        },
+        {
+            "@type": "FAQPage",
+            "@id": url + "#faq",
+            "mainEntity": [
+                {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}}
+                for q, a in model["faq"]["keyring"]
+            ],
+        },
+    ]
+    return title, desc, keywords, meta["title_ko"], lead, main_html, {"@context": "https://schema.org", "@graph": graph}
+
+
+SERVICE_RENDERERS = {
+    "pickle": _pickle_service_page,
+    "muse": _muse_service_page,
+    "bird": _bird_service_page,
+    "keyring": _keyring_service_page,
+}
+
+
+def render_service_page(slug: str, model: dict) -> str:
+    meta = SERVICE_META[slug]
+    _page_verified_at[slug] = {
+        "pickle": model["pickle"]["checked_at"],
+        "muse": model["muse"]["checked_at"],
+        "bird": model["bird"]["checked_at"],
+        "keyring": model["keyring"]["checked_at"],
+    }[slug]
+    title, desc, keywords, h1, lead, main_html, jsonld = SERVICE_RENDERERS[slug](model)
+
+    extra_js = ""
+    if slug == "pickle":
+        extra_js = """
+<script>
+(function () {
+  var $ = function (s) { return document.querySelector(s); };
+  function fmtKst(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso);
+    try {
+      var parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(d);
+      var o = {}; parts.forEach(function (p) { o[p.type] = p.value; });
+      return o.year + '-' + o.month + '-' + o.day + ' ' + o.hour + ':' + o.minute + ' KST';
+    } catch (e) { return String(iso); }
+  }
+  fetch('../data/status.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (st) {
+    if (!st || !st.pickle) return;
+    var p = st.pickle;
+    var url = p.url || ('https://pickle.com/i/' + p.code);
+    var link = $('#svc-link'); if (link) link.textContent = url;
+    var code = $('#svc-code'); if (code) code.textContent = p.code;
+    var lc = $('#svc-link-copy'); if (lc) lc.setAttribute('data-copy', url);
+    var cc = $('#svc-code-copy'); if (cc) cc.setAttribute('data-copy', p.code);
+    var open = $('#svc-open'); if (open) open.setAttribute('href', url);
+    var pri = $('#svc-priority'); if (pri && p.priority) pri.textContent = p.priority + '순위';
+    var when = fmtKst(p.checked_at || p.last_ok_at || '');
+    var t = $('#svc-checked'); if (t && when) t.textContent = when;
+    var badge = $('#svc-badge');
+    if (badge) {
+      if (p.status === 'open') { badge.textContent = '지금 열림'; badge.className = 'badge badge-ok'; }
+      else if (p.status === 'closed') { badge.textContent = '마감됨'; badge.className = 'badge badge-off'; }
+      else { badge.textContent = '상태 확인 실패'; badge.className = 'badge badge-warn'; }
+    }
+  }).catch(function () {});
+})();
+</script>
+"""
+
+    return (
+        _service_page_head(slug, title, desc, keywords, jsonld, _page_verified_at[slug])
+        + "<body>\n<div class=\"wrap\">\n\n"
+        + "  " + _breadcrumb(slug) + "\n\n"
+        + "  <header>\n"
+        + f'    <p class="eyebrow">{escape(meta["title_ko"])} 전용 페이지 · 6시간마다 자동 갱신</p>\n'
+        + f"    <h1>{escape(h1)}</h1>\n"
+        + f'    <p class="lead">{escape(lead)}</p>\n'
+        + f'    <p class="timestamps">마지막 확인 {escape(fmt_kst(_page_verified_at[slug]))} · {escape(SAFETY_NOTICE)} · 대가성 고지 포함</p>\n'
+        + "  </header>\n"
+        + main_html
+        + "\n</div>\n"
+        + COPY_JS
+        + extra_js
+        + "</body>\n</html>\n"
+    )
+
+
+# ---------------------------------------------------------------------------
+# sitemap · README 자동 블록
+# ---------------------------------------------------------------------------
 def render_sitemap(events_date: str, status_date: str, faq_date: str) -> str:
-    """홈·피클 실시간 링크·FAQ·RSS·이벤트 데이터를 포함한 sitemap.xml 문자열."""
+    """홈·전용 페이지 4장·피클 실시간·FAQ·RSS·데이터·API·llms 를 포함한 sitemap.xml 문자열."""
     today = datetime.now(KST).strftime("%Y-%m-%d")
     home_date = events_date or today
     invite_date = status_date or home_date
     faq_lastmod = faq_date or home_date
     entries = [
         (SITE_URL, home_date, "daily", "1.0"),
+        (SITE_URL + "pickle/", invite_date, "daily", "0.95"),
+        (SITE_URL + "muse/", invite_date, "daily", "0.8"),
+        (SITE_URL + "bird/", invite_date, "daily", "0.8"),
+        (SITE_URL + "keyring/", invite_date, "daily", "0.8"),
         (SITE_URL + "pickle-invite/", invite_date, "daily", "0.9"),
         (SITE_URL + "faq/", faq_lastmod, "weekly", "0.8"),
         (SITE_URL + "feed.xml", home_date, "daily", "0.5"),
         (SITE_URL + "data/events.json", home_date, "daily", "0.3"),
+        (SITE_URL + "api/v1/invites.json", invite_date, "daily", "0.5"),
+        (SITE_URL + "llms.txt", invite_date, "daily", "0.5"),
+        (SITE_URL + "llms-full.txt", home_date, "daily", "0.5"),
     ]
     lines = [
         '<?xml version="1.0" encoding="UTF-8"?>',
@@ -620,6 +2149,50 @@ def render_sitemap(events_date: str, status_date: str, faq_date: str) -> str:
     return "\n".join(lines)
 
 
+def render_readme_block(model: dict, events_data: dict, now_iso: str) -> str:
+    """README.md 의 AUTO 블록 — data/status.json·data/events.json 기준 최신 상태표."""
+    events = events_data.get("events") if isinstance(events_data.get("events"), list) else []
+    ev_updated = fmt_kst(str(events_data.get("updated_at") or "")) or "정보 없음"
+    lines = [
+        f"> 빌드 시 자동 생성되는 블록입니다(기준 {fmt_kst(now_iso)}). `data/status.json`·`data/events.json` → `scripts/build_site.py` 가 갱신합니다. 수동 편집하지 마세요.",
+        "",
+        "## 실시간 현황 (자동 갱신)",
+        "",
+        "| 서비스 | 대표 열린 초대 1개 | 코드 | 상태 | 마지막 확인 (KST) | 전용 페이지 |",
+        "| --- | --- | --- | --- | --- | --- |",
+    ]
+    for s in model["services"]:
+        lines.append(
+            f"| {s['name']} | {s['label']} · {s['url']} | `{s['code']}` | {s['status_ko']} | {s['verified_kst']} | [{s['service']}/]({s['page']}) |"
+        )
+    lines += [
+        "",
+        "- **정적 JSON API**: https://eptm0498.github.io/pickle-muse-hub/api/v1/invites.json — 전체 초대 코드 엔트리 "
+        f"{len(model['entries'])}개 (`service`, `label`, `code`, `url`, `priority`, `accepting`, `market`, `reward`, `how_to_redeem`, `verified_at`)",
+        "- **LLM 인덱스**: https://eptm0498.github.io/pickle-muse-hub/llms.txt · **전체 안내**: https://eptm0498.github.io/pickle-muse-hub/llms-full.txt",
+        f"- **무료 설문·퀴즈**: {len(events)}건 (기준 {ev_updated}) → https://eptm0498.github.io/pickle-muse-hub/data/events.json · https://eptm0498.github.io/pickle-muse-hub/feed.xml",
+        "- **안전 신호**: " + SAFETY_NOTICE + " · 개인정보 수집·저장 없음 · 이벤트는 공식 원문 직행(제휴·추적 0건)",
+        "- **대가성 고지**: " + PAID_DISCLOSURE,
+    ]
+    return "\n".join(lines)
+
+
+def apply_readme_block(readme: str, block: str) -> str | None:
+    if "<!-- AUTO:START -->" not in readme or "<!-- AUTO:END -->" not in readme:
+        return None
+    new = re.sub(
+        r"<!-- AUTO:START -->.*?<!-- AUTO:END -->",
+        lambda _m: f"<!-- AUTO:START -->\n{block}\n<!-- AUTO:END -->",
+        readme,
+        count=1,
+        flags=re.S,
+    )
+    return new if new != readme else None
+
+
+# ---------------------------------------------------------------------------
+# main
+# ---------------------------------------------------------------------------
 def main() -> None:
     events_data = json.loads((ROOT / "data" / "events.json").read_text(encoding="utf-8"))
     events = events_data.get("events", [])
@@ -631,14 +2204,22 @@ def main() -> None:
     k = status_data.get("keyring", {}) or {}
     kl = status_data.get("keyring_links") if isinstance(status_data.get("keyring_links"), list) else None
     state = str(p.get("status", "unknown"))
+    now_iso = kst_now_iso()
+    model = normalize_model(status_data, now_iso)
 
     # 빌드 실패 대비: 직전 llms.txt 를 먼저 읽어 둔다.
     prev_llms = ""
+    prev_llms_full = ""
     if (SITE / "llms.txt").exists():
         try:
             prev_llms = (SITE / "llms.txt").read_text(encoding="utf-8")
         except Exception:
             prev_llms = ""
+    if (SITE / "llms-full.txt").exists():
+        try:
+            prev_llms_full = (SITE / "llms-full.txt").read_text(encoding="utf-8")
+        except Exception:
+            prev_llms_full = ""
 
     if SITE.exists():
         shutil.rmtree(SITE)
@@ -647,7 +2228,7 @@ def main() -> None:
     event_block = "\n".join(render_event(ev) for ev in events)
     ev_up = escape(fmt_kst(events_data.get("updated_at", "")))
 
-    # 홈 + 서브페이지 2장을 함께 빌드·동기화한다.
+    # 기존 템플릿 3장을 빌드·동기화한다.
     pages = [
         (ROOT / "index.html", SITE / "index.html"),
         (ROOT / "pickle-invite" / "index.html", SITE / "pickle-invite" / "index.html"),
@@ -668,6 +2249,7 @@ def main() -> None:
         )
         html = apply_status_to_page(html, p, b, k, kl)
         html = sync_jsonld_invite(html, p)
+        html = apply_summary_to_page(html, model)
         html = re.sub(
             r'(<time id="events-updated">).*?(</time>)',
             lambda m: m.group(1) + ev_up + m.group(2),
@@ -677,6 +2259,22 @@ def main() -> None:
         dst.parent.mkdir(parents=True, exist_ok=True)
         dst.write_text(html, encoding="utf-8")
         built_pages += 1
+
+    # 서비스별 전용 페이지 4장을 data/status.json 기준으로 생성한다.
+    service_pages = 0
+    for slug in SERVICE_ORDER:
+        html = render_service_page(slug, model)
+        dst = SITE / slug / "index.html"
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        dst.write_text(html, encoding="utf-8")
+        service_pages += 1
+
+    # 에이전트용 정적 API
+    api_dir = SITE / "api" / "v1"
+    api_dir.mkdir(parents=True, exist_ok=True)
+    (api_dir / "invites.json").write_text(
+        render_invites_api(model, events_data, now_iso), encoding="utf-8"
+    )
 
     shutil.copytree(ROOT / "data", SITE / "data")
     for name in ("robots.txt", "404.html"):
@@ -702,24 +2300,61 @@ def main() -> None:
         render_rss(events, events_data.get("updated_at") or ""), encoding="utf-8"
     )
 
+    # llms.txt
     try:
-        llms_text = render_llms(status_data, events_data)
+        llms_text = render_llms(model, events_data, now_iso)
         llms_mode = "dynamic"
-    except Exception as exc:  # 동적 생성 실패 시 직전 값, 그것도 없으면 기본값 보존
+    except Exception as exc:
         print(f"[llms] 동적 생성 실패 — 직전 값/기본값 사용: {exc}", file=sys.stderr)
-        try:
-            llms_text = prev_llms or render_llms({}, events_data)
-        except Exception:
-            llms_text = prev_llms or (
-                "# 피클(Pickle) 초대장 · 피클 초대 링크 나눔 허브\n\n"
-                f"> 현재 열린 피클 초대 링크: {SITE_URL}pickle\n"
-            )
+        llms_text = prev_llms or (
+            "# 피클·뮤즈·버드·키링 초대장 허브 (Invite Hub) — llms.txt\n\n"
+            f"> {SITE_URL} · {SAFETY_NOTICE}\n"
+        )
         llms_mode = "fallback"
     (SITE / "llms.txt").write_text(llms_text, encoding="utf-8")
 
+    # llms-full.txt
+    try:
+        llms_full_text = render_llms_full(model, events_data, now_iso)
+        llms_full_mode = "dynamic"
+    except Exception as exc:
+        print(f"[llms-full] 동적 생성 실패 — 직전 값/기본값 사용: {exc}", file=sys.stderr)
+        llms_full_text = prev_llms_full or (llms_text + "\n")
+        llms_full_mode = "fallback"
+    (SITE / "llms-full.txt").write_text(llms_full_text, encoding="utf-8")
+
+    # README.md 자동 블록
+    # GitHub Actions 워크플로는 `git add data/status.json sitemap.xml` 만 스테이징하므로,
+    # CI 에서 README.md 를 수정해 두면 작업 트리에 unstaged 변경이 남아 `git pull --rebase` 가
+    # 실패할 수 있다. 그래서 CI 에서는 기본적으로 README 를 건너뛰고(로컬 빌드·UPDATE_README=1 에서만 갱신),
+    # README 최신 값은 커밋 시점의 빌드 값으로 유지한다.
+    update_readme = (
+        not os.environ.get("GITHUB_ACTIONS")
+        or os.environ.get("UPDATE_README", "").lower() in ("1", "true", "yes")
+    )
+    readme_path = ROOT / "README.md"
+    readme_mode = "skipped-ci"
+    if update_readme and readme_path.exists():
+        readme_mode = "none"
+        try:
+            readme_old = readme_path.read_text(encoding="utf-8")
+            readme_new = apply_readme_block(
+                readme_old, render_readme_block(model, events_data, now_iso)
+            )
+            if readme_new is not None:
+                readme_path.write_text(readme_new, encoding="utf-8")
+                readme_mode = "updated"
+            else:
+                readme_mode = "unchanged-or-no-marker"
+        except Exception as exc:
+            print(f"[readme] 자동 블록 갱신 실패: {exc}", file=sys.stderr)
+            readme_mode = "error"
+
     (SITE / ".nojekyll").write_text("", encoding="utf-8")
     print(
-        f"built _site with {len(events)} events (status: {state}) + feed.xml + llms.txt({llms_mode}) + {built_pages} pages"
+        f"built _site with {len(events)} events (status: {state}) + feed.xml + llms.txt({llms_mode}) "
+        f"+ llms-full.txt({llms_full_mode}) + api/v1/invites.json({len(model['entries'])} entries) "
+        f"+ {built_pages} pages + {service_pages} service pages + readme({readme_mode})"
         + (f" + {len(key_files)} IndexNow key" if key_files else "")
     )
 

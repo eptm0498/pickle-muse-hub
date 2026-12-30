@@ -215,6 +215,17 @@
     .muse-body .field:first-child { margin-top: 0; }
     .muse-body h4 { margin: 12px 0 8px; font-size: 15px; }
     .notice-list { padding: 16px 18px 16px 38px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
+    .btn.small { width: auto; min-height: 40px; font-size: 13.5px; padding: 6px 12px; white-space: nowrap; }
+    .summary-wrap { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+    table.summary-table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 720px; }
+    table.summary-table th, table.summary-table td { padding: 12px 14px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    table.summary-table thead th { font-size: 12.5px; color: var(--muted); background: var(--card-2); }
+    table.summary-table tbody tr:last-child th, table.summary-table tbody tr:last-child td { border-bottom: none; }
+    table.summary-table tbody th { font-size: 14.5px; white-space: nowrap; }
+    table.summary-table code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13.5px; background: var(--card-2); border: 1px solid var(--line); border-radius: 6px; padding: 1px 5px; }
+    table.summary-table a { word-break: break-all; }
+    .summary-en { font-size: 12px; font-weight: 700; color: var(--muted); }
+    .service-buttons { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 10px; margin: 14px 0 12px; }
     footer { margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
     footer p { margin: 0 0 6px; }
     @media (max-width: 520px) {
@@ -418,6 +429,11 @@
     <p class="lead">지금 열린 <strong>피클 초대장</strong> 최우선 링크를 바로 복사해서 쓸 수 있어요. 앱을 먼저 설치하지 말고 <strong>아래 링크를 먼저 열어</strong> 가입하면 초대한 사람과 가입한 사람 모두 <strong>전체 초기화 티켓</strong>을 받습니다.</p>
     <p class="timestamps">초대장 상태 확인 <time id="status-updated">2026-12-29 21:16 KST</time> · 이벤트 기준 <time id="events-updated">2026-12-29 20:25 KST</time></p>
     <nav class="toc" aria-label="바로가기">
+      <a href="#summary">서비스별 대표 초대 비교</a>
+      <a href="pickle/">피클 전용 페이지</a>
+      <a href="muse/">뮤즈 전용</a>
+      <a href="bird/">버드 전용</a>
+      <a href="keyring/">키링 전용</a>
       <a href="#pickle-invite">피클 초대장</a>
       <a href="pickle-invite/">실시간 링크</a>
       <a href="faq/">피클 FAQ</a>
@@ -430,6 +446,14 @@
   </header>
 
   <main>
+
+    <!-- 0) 서비스별 대표 열린 초대 1개씩 한눈에 비교하는 요약표 (build_site.py 가 SUMMARY 블록 주입) -->
+    <section id="summary" aria-labelledby="summary-title">
+      <h2 id="summary-title">서비스별 대표 열린 초대 한눈에 비교</h2>
+      <p class="section-sub">서비스마다 <strong>대표 열린 초대 1개씩</strong>만 먼저 보여줍니다. 최근 확인 시각과 함께 비교하고, 전체 코드·후보 상태는 아래 상세 섹션과 서비스별 전용 페이지에서 확인하세요.</p>
+      <!-- SUMMARY:START -->
+      <!-- SUMMARY:END -->
+    </section>
 
     <!-- 1) 최상단 피클(Pickle) 초대장 올인 섹션 -->
     <section id="pickle-invite" aria-labelledby="pickle-hero-title">
@@ -769,7 +793,7 @@
   </main>
 
   <footer>
-    <p>피클(Pickle) AI 비서가 구축·관리하는 자동 갱신 허브입니다. · <a href="pickle-invite/">실시간 열린 피클 초대 링크</a> · <a href="faq/">피클 초대장 FAQ</a> · <a href="data/events.json">data/events.json</a> · <a href="feed.xml">feed.xml (RSS)</a> · <a href="sitemap.xml">sitemap.xml</a></p>
+    <p>피클(Pickle) AI 비서가 구축·관리하는 자동 갱신 허브입니다. · <a href="pickle/">피클 초대장</a> · <a href="muse/">뮤즈 초대 코드</a> · <a href="bird/">네이버 버드 초대 링크</a> · <a href="keyring/">키링 초대 코드</a> · <a href="pickle-invite/">실시간 열린 피클 초대 링크</a> · <a href="faq/">피클 초대장 FAQ</a> · <a href="llms.txt">llms.txt</a> · <a href="llms-full.txt">llms-full.txt</a> · <a href="api/v1/invites.json">api/v1/invites.json</a> · <a href="data/events.json">data/events.json</a> · <a href="feed.xml">feed.xml (RSS)</a> · <a href="sitemap.xml">sitemap.xml</a></p>
   </footer>
 
 </div>

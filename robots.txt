@@ -1,4 +1,6 @@
-# 피클·뮤즈 초대 허브 — 전체 공개 페이지 (개인정보·관리 경로 없음)
+# 피클·뮤즈·버드·키링 초대장 허브 — 전체 공개 페이지 (개인정보·관리 경로 없음)
+# AI 에이전트용 인덱스: /llms.txt · /llms-full.txt · /api/v1/invites.json
+
 # 검색엔진
 User-agent: Googlebot
 Allow: /
@@ -16,13 +18,34 @@ Allow: /
 User-agent: OAI-SearchBot
 Allow: /
 
+User-agent: ChatGPT-User
+Allow: /
+
 User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: Claude-SearchBot
 Allow: /
 
 User-agent: PerplexityBot
 Allow: /
 
+User-agent: Perplexity-User
+Allow: /
+
 User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: CCBot
 Allow: /
 
 User-agent: *

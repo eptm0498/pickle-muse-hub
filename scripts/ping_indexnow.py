@@ -20,9 +20,15 @@ SITE_URL = "https://eptm0498.github.io/pickle-muse-hub/"
 ENDPOINT = "https://api.indexnow.org/indexnow"
 URLS = [
     SITE_URL,
+    SITE_URL + "pickle/",
+    SITE_URL + "muse/",
+    SITE_URL + "bird/",
+    SITE_URL + "keyring/",
     SITE_URL + "pickle-invite/",
     SITE_URL + "faq/",
     SITE_URL + "llms.txt",
+    SITE_URL + "llms-full.txt",
+    SITE_URL + "api/v1/invites.json",
 ]
 KEY_FILE_RE = re.compile(r"^[0-9a-f]{32}\.txt$")
 KEY_RE = re.compile(r"^[0-9a-f]{32}$")
