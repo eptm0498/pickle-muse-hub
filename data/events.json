@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-30T10:30:00+09:00",
+ "updated_at": "2026-12-30T20:25:00+09:00",
  "timezone": "Asia/Seoul",
  "policy": "주최 기관의 공식 원문 링크 직행 · 제휴·추적·추천인 파라미터 0건 · 로그인 없이 참여 가능한 공개 항목만 수록",
  "events": [
@@ -202,6 +202,24 @@
    "updated_at": "2026-12-28T10:25:00+09:00"
   },
   {
+   "title": "우체국물류지원단 — 국민 눈높이 기준 예산 운용 적정성 평가 (비대면 설문)",
+   "organizer": "우체국물류지원단 (소통24·모두의 광장 공고)",
+   "deadline": "2027-01-08 23:30 KST (공고 평가기간 2026-12-29~2027-01-08 · 폼 표기 2026-12-23 19:31~2027-01-08 23:30)",
+   "prize": "설문 참여자 대상 '경품 추첨 응모' 선택 항목 있음 (공식 공고·폼에 경품 품목·인원 미표기)",
+   "login_required": false,
+   "source_url": "https://modu.go.kr/front/qustnrNew/qustnrNewFrontView.do?qustnr_id=4ecb760a98f54879b5995bc8669ee0cb",
+   "updated_at": "2026-12-30T20:25:00+09:00"
+  },
+  {
+   "title": "맥스봉 탐구생활 — 2027년 맥스봉에게 새해 덕담 한마디 (네이버페이 포인트 쿠폰 3,000원, 참여자 전원)",
+   "organizer": "맥스봉 탐구생활 (맥소노미)",
+   "deadline": "2027-01-08 (참여 기간 2026-12-28~2027-01-08 · 시각 미표기 · 수령 정보 확인 2027-01-13 · 선물 발송 2027-01-15)",
+   "prize": "네이버페이 포인트 쿠폰 3,000원 — 이벤트 참여자 전원 (마이크로소프트 폼 공개, 로그인 불필요, 질문 1개+이메일)",
+   "login_required": false,
+   "source_url": "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=xfVq7k9oOUWetmR5OvCAJ4TgmR4Tbg1IkriubUI5MFpUNUhSTkZWUVFTS0ZURlJLT1czNVJLTkk0Ty4u",
+   "updated_at": "2026-12-30T20:25:00+09:00"
+  },
+  {
    "title": "「흥미진진 공주」 2027년 1월호(제382호) 공주말 학력고사 1교시(속담/사투리 편)",
    "organizer": "충청남도 공주시",
    "deadline": "2027-01-09 00:00 KST (지면 표기 1월 8일까지)",
@@ -220,6 +238,15 @@
    "updated_at": "2026-12-28T20:20:00+09:00"
   },
   {
+   "title": "서울특별시 강서구 — 「강서까치뉴스」 2027년 1월호 우리말 퀴즈",
+   "organizer": "서울특별시 강서구 (강서까치뉴스 · 문의 홍보소통과 02-2600-6518)",
+   "deadline": "2027-01-10 (지면 표기 1월 10일(일)까지 · 시각 미표기)",
+   "prize": "모바일문화상품권 추첨 (인원 미표기 · 정답자 대상)",
+   "login_required": false,
+   "source_url": "http://gangseokkachi.kr/e-book/access/ecatalogt.php?Dir=119",
+   "updated_at": "2026-12-30T20:25:00+09:00"
+  },
+  {
    "title": "대구광역시 북구 — 「행복나눔」 2027년 1월호 퀴즈퀴즈 '부키의 돋보기'",
    "organizer": "대구광역시 북구",
    "deadline": "2027-01-11 00:00 KST (발표 2027년 2월호 지면)",
@@ -227,6 +254,15 @@
    "login_required": false,
    "source_url": "https://form.naver.com/response/CGHggrazAZM",
    "updated_at": "2026-12-28T20:20:00+09:00"
+  },
+  {
+   "title": "서울특별시 성북구 — 「성북소리」 2027년 1월호 독자퀴즈",
+   "organizer": "서울특별시 성북구 (성북소리 · 문의 홍보전산과 02-2241-2104)",
+   "deadline": "2027-01-11 00:00 KST (폼 응답기간 2026-12-28 00:00~2027-01-11 00:00 · 지면 표기 1월 10일(일)까지 · 당첨자 2027년 2월호 성북소리 발표)",
+   "prize": "정답자 중 20명 추첨 모바일 쿠폰 1매",
+   "login_required": false,
+   "source_url": "https://sb.newstool.co.kr/view.php?aid=18744&eid=9076",
+   "updated_at": "2026-12-30T20:25:00+09:00"
   },
   {
    "title": "「용산구소식」 vol.603 다른 그림 찾기 (용산구민 모여라)",
@@ -254,6 +290,15 @@
    "login_required": false,
    "source_url": "https://www.labor21.kr/2027/01/event.php",
    "updated_at": "2026-12-27T20:15:00+09:00"
+  },
+  {
+   "title": "한국토익위원회(YBM) — 글로벌 시대에 필요한 영어 커뮤니케이션 역량! 설문 이벤트",
+   "organizer": "한국토익위원회 (YBM)",
+   "deadline": "2027-01-20 (이벤트 안내 기준 · 시각 미표기 · 당첨자 발표 2027-01-27)",
+   "prize": "토익 응시권 10명 · 토익스피킹 응시권 10명 · YBM어학원 수강권 20만원 5명 · 맥도날드 빅맥 세트 125명 (추첨)",
+   "login_required": false,
+   "source_url": "https://docs.google.com/forms/d/e/1FAIpQLSeJf6cnHxVzIXAJj10R5lAGAUA3t74L9h_ZP9CcBdfAinf70Q/viewform",
+   "updated_at": "2026-12-30T20:25:00+09:00"
   },
   {
    "title": "한국방송통신전파진흥원(KCA) — 《미디어 이슈&트렌드》 77호 독자 퀴즈 이벤트",
