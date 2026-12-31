@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-31T01:20:59Z",
-  "checked_at": "2026-12-31T01:20:59Z",
+  "updated_at": "2026-12-31T03:54:00Z",
+  "checked_at": "2026-12-31T03:54:00Z",
   "ttl_hours": 24,
   "expires_rule": "expires_at = created_at + 24h (UTC). 수정·재개·재검증으로 만료를 연장하지 않습니다.",
   "source_type": "community",
@@ -15,13 +15,6 @@
   "items": [],
   "recent_checks": [
     {
-      "checked_at": "2026-12-30T22:58:09Z",
-      "open": 0,
-      "page_ok": 0,
-      "unverified": 0,
-      "closed_excluded": 0
-    },
-    {
       "checked_at": "2026-12-31T00:30:53Z",
       "open": 0,
       "page_ok": 0,
@@ -34,14 +27,21 @@
       "page_ok": 0,
       "unverified": 0,
       "closed_excluded": 0
+    },
+    {
+      "checked_at": "2026-12-31T03:54:00Z",
+      "open": 0,
+      "page_ok": 0,
+      "unverified": 0,
+      "closed_excluded": 0
     }
   ],
   "stats": {
-    "issues_seen": 0,
+    "issues_seen": 1,
     "pr_excluded": 0,
     "closed_excluded": 0,
     "expired_excluded": 0,
-    "rejected_invalid": 0,
+    "rejected_invalid": 1,
     "rejected_operator_duplicate": 0,
     "rejected_duplicate": 0,
     "rejected_account_limit": 0,
