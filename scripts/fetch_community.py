@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
 """24시간 TTL 커뮤니티 나눔 풀 수집·검증 — data/community.json 생성.
 
-- GitHub Issues API에서 최근 24시간 이내에 만들어진 Issue만 읽는다(PR 제외, 제목 필드는 읽지 않음).
-- 본문은 4000자로 잘라 Issue Form 섹션(`### service` / `### code`)만 정규식으로 파싱한다.
+- GitHub Issues API에서 최근 24시간 이내에 만들어진 Issue만 읽는다(PR 제외).
+- 본문은 4000자로 잘라 Issue Form 섹션(`### service` / `### code`)을 우선 파싱한다.
   자유 텍스트·메모·닉네임·URL은 전부 버리고, service enum + ASCII 전체 일치 code만 통과시킨다.
+- Issue Form 섹션(`service`/`code`)이 전혀 없는 자유형 글(중국어·영어·한국어 등)은
+  `parse_free_form` 으로만 보수적으로 파싱한다: 서비스 키워드 1종 확정 + 코드 라벨에 붙은
+  엄격한 대문자 코드(또는 공식 URL 경로의 코드) 후보가 정확히 1개이고 기존 CODE_PATTERNS 를
+  다시 통과할 때만 허용한다. 제목·본문 원문은 출력에 절대 쓰지 않는다.
+  폼 섹션이 있는데 값이 잘못된 Issue는 자유형으로 우회하지 않고 거절한다.
 - 숫자 user.id 기준 1계정당 최대 2개, 운영자 고정 10개와 (service, code) 중복 금지,
   커뮤니티 전체 최대 50개(created_at 빠른 순 선착순).
 - 공식 URL은 서버가 직접 조립한다:
@@ -27,6 +32,7 @@ import tempfile
 import time
 import urllib.error
 import urllib.request
+import unicodedata
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlparse
@@ -41,6 +47,7 @@ TTL_HOURS = 24
 MAX_ENTRIES = 50
 PER_ACCOUNT_MAX = 2
 BODY_LIMIT = 4000
+TITLE_LIMIT = 300
 SLEEP_SECONDS = 2.0
 TIMEOUT = 15
 MAX_READ_BYTES = 512 * 1024
@@ -72,6 +79,66 @@ CODE_PATTERNS = {
     "keyring": re.compile(r"^[A-Za-z0-9]{4,24}$"),
     "bird": re.compile(r"^[A-Za-z0-9][A-Za-z0-9-]{3,31}$"),
 }
+# ---------------------------------------------------------------------------
+# 자유형(비템플릿) 보수 파싱 규칙
+# ---------------------------------------------------------------------------
+# 서비스 키워드: 라틴 단어 경계 + 한국어 표기. 2종 이상/0종이면 모호하므로 거절한다.
+SERVICE_KEYWORD_PATTERNS = {
+    "pickle": re.compile(r"(?<![A-Za-z0-9])pickle(?![A-Za-z0-9])|피클", re.I),
+    "muse": re.compile(r"(?<![A-Za-z0-9])muse(?![A-Za-z0-9])|뮤즈", re.I),
+    "bird": re.compile(r"(?<![A-Za-z0-9])bird(?![A-Za-z0-9])|버드", re.I),
+    "keyring": re.compile(r"(?<![A-Za-z0-9])keyring(?:app)?(?![A-Za-z0-9])|키링", re.I),
+}
+# 코드 라벨(한국어·영어·중국어·일본어). 라벨 바로 뒤 같은 줄·비영숫자 12자 이내에 있는 코드만 읽는다.
+CODE_LABEL_ALT = "|".join(
+    sorted(
+        (
+            "초대 코드", "초대코드", "추천 코드", "추천코드", "초대 링크", "초대링크",
+            "invite code", "invitation code", "referral code", "invite link", "invite",
+            "邀请码", "邀請碼", "邀请碼", "推薦碼", "推荐码", "邀请代码", "邀請代碼", "兌換碼", "兑换码",
+            "招待コード", "紹介コード", "コード",
+            "code", "코드", "码", "碼",
+        ),
+        key=len,
+        reverse=True,
+    )
+)
+# 자유형에서만 쓰는 서비스별 엄격 코드 패턴(대문자 영숫자·서비스 접두 규칙). 폼 입력보다 넓히지 않는다.
+FREEFORM_LABELED_CODE = {
+    "pickle": r"[A-Z0-9]{8,16}",
+    "muse": r"[A-Z0-9]{6}",
+    "bird": r"BIRD-[A-Z0-9]{4,16}",
+    "keyring": r"[A-Z0-9]{6,12}",
+}
+# 공식 URL 경로에 코드가 실려 오는 서비스(뮤즈는 코드별 URL 이 없어 라벨만 쓴다).
+# 여기서 뽑은 코드도 원문 URL 은 버리고 build_url() 로 공식 URL 을 다시 조립한다.
+FREEFORM_URL_CODE = {
+    "pickle": re.compile(
+        r"(?<![A-Za-z0-9./@-])(?:https?://)?(?:www\.)?pickle\.com/i/(?P<code>[A-Za-z0-9]{4,24})(?![A-Za-z0-9])"
+    ),
+    "bird": re.compile(
+        r"(?<![A-Za-z0-9./@-])(?:https?://)?bird\.naver\.com/invite/(?P<code>[A-Za-z0-9][A-Za-z0-9-]{3,31})(?![A-Za-z0-9-])"
+    ),
+    "keyring": re.compile(
+        r"(?<![A-Za-z0-9./@-])(?:https?://)?(?:www\.)?keyringapp\.ai/invite\?i=(?P<code>[A-Za-z0-9]{4,24})(?![A-Za-z0-9])"
+    ),
+}
+FREEFORM_LABELED_PATTERNS = {
+    service: re.compile(
+        r"(?i:" + CODE_LABEL_ALT + r")"
+        r"[^\nA-Za-z0-9]{0,12}?"
+        r"(?<![A-Za-z0-9])(?P<code>" + code_re + r")(?![A-Za-z0-9-])"
+    )
+    for service, code_re in FREEFORM_LABELED_CODE.items()
+}
+# 본문·제목 어디서든 같은 서비스의 엄격 코드 패턴과 똑같이 생긴 토큰(라벨 글자 내부 제외).
+# 라벨에 붙은 코드 하나라도 다른 토큰이 또 있으면 다중 코드로 보고 거절한다.
+FREEFORM_TOKEN_PATTERNS = {
+    service: re.compile(r"(?<![A-Za-z0-9])(?P<code>" + code_re + r")(?![A-Za-z0-9-])")
+    for service, code_re in FREEFORM_LABELED_CODE.items()
+}
+CODE_LABEL_RE = re.compile(r"(?i:" + CODE_LABEL_ALT + r")")
+
 COMMUNITY_NOTICE = (
     "비공식 나눔 허브입니다. 열람·복사는 무료이며 로그인·비밀번호·인증번호·결제를 요구하지 않습니다. "
     "커뮤니티 등록에는 GitHub 로그인이 필요하며 작성자 계정과 Issue 내용은 공개됩니다. "
@@ -172,6 +239,83 @@ def parse_issue_form(body) -> tuple[str, str] | None:
     return service, code_raw
 
 
+def _has_form_sections(body) -> bool:
+    """Issue Form 의 `service`/`code` 섹션 헤더가 하나라도 있으면 폼 제출로 본다."""
+    if not isinstance(body, str) or not body.strip():
+        return False
+    text = unicodedata.normalize("NFKC", body[:BODY_LIMIT]).replace("\r\n", "\n").replace("\r", "\n")
+    for line in text.split("\n"):
+        m = re.match(r"^\s{0,3}#{1,6}\s+(.+?)\s*$", line)
+        if m and m.group(1).strip().lower() in ("service", "code"):
+            return True
+    return False
+
+
+def parse_free_form(title, body) -> tuple[str, str] | None:
+    """Issue Form 양식이 없는 자유형 글에서 서비스 1종·코드 1개가 모호함 없이 확정될 때만 허용.
+
+    - 제목(300자)·본문(4000자)을 NFKC 정규화한 뒤 서비스 키워드가 정확히 1종일 때만 진행.
+    - 코드 후보는 (a) 공식 URL 경로 또는 (b) 코드 라벨 바로 뒤 같은 줄의 엄격한 대문자 토큰에서만 뽑는다.
+    - 서로 다른 코드 후보가 2개 이상이거나 본문·제목 다른 곳에 같은 패턴의 토큰이 더 있으면 거절.
+      출력에는 service enum 과 CODE_PATTERNS 전체 일치를 통과한 ASCII 코드만 넘긴다
+      (원문·URL·제목·메모는 절대 넘기지 않는다).
+    """
+    if body is not None and not isinstance(body, str):
+        return None
+    if title is not None and not isinstance(title, str):
+        return None
+    title_text = (title or "")[:TITLE_LIMIT]
+    body_text = (body or "")[:BODY_LIMIT]
+    text = unicodedata.normalize("NFKC", title_text + "\n" + body_text)
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    if not text.strip():
+        return None
+
+    detected = [svc for svc in SERVICES if SERVICE_KEYWORD_PATTERNS[svc].search(text)]
+    if len(detected) != 1:
+        return None  # 서비스 키워드가 없거나 2종 이상이면 모호 → 거절
+    service = detected[0]
+
+    candidates: set[str] = set()
+    url_pattern = FREEFORM_URL_CODE.get(service)
+    if url_pattern is not None:
+        for m in url_pattern.finditer(text):
+            candidates.add(m.group("code"))
+    for m in FREEFORM_LABELED_PATTERNS[service].finditer(text):
+        candidates.add(m.group("code"))
+    if len(candidates) != 1:
+        return None  # 라벨·공식 URL에 붙은 코드 후보 0개 또는 2개 이상 → 거절
+    code = next(iter(candidates))
+
+    # 같은 서비스 코드 모양의 토큰이 본문·제목 다른 곳에 하나라도 더 있으면 다중 코드로 거절.
+    label_spans = [(m.start(), m.end()) for m in CODE_LABEL_RE.finditer(text)]
+    extra = set()
+    for m in FREEFORM_TOKEN_PATTERNS[service].finditer(text):
+        if any(m.start() < e and m.end() > s for s, e in label_spans):
+            continue  # "INVITE" 같은 라벨 글자 자체는 코드 후보가 아니다
+        extra.add(m.group("code"))
+    if extra - candidates:
+        return None
+
+    pattern = CODE_PATTERNS.get(service)
+    if pattern is None or not pattern.fullmatch(code):
+        return None
+    return service, code
+
+
+def parse_issue_submission(title, body) -> tuple[str, str] | None:
+    """폼 양식(`### service`/`### code`)을 우선 파싱하고, 폼 섹션이 전혀 없는 자유형만 보수적으로 파싱한다.
+
+    폼 섹션이 있는데 값이 잘못된 Issue 는 자유형 파서로 우회하지 않고 거절한다.
+    """
+    form = parse_issue_form(body)
+    if form is not None:
+        return form
+    if _has_form_sections(body):
+        return None
+    return parse_free_form(title, body)
+
+
 def build_url(service: str, code: str) -> str:
     """공식 URL을 서버측에서 직접 조립한다(사용자가 준 URL은 쓰지 않는다)."""
     if service == "pickle":
@@ -239,7 +383,7 @@ def select_entries(issues, now: datetime, operator_codes=None):
         if not isinstance(issue, dict):
             stats["rejected_invalid"] += 1
             continue
-        # PR 제외 (제목은 읽지 않는다)
+        # PR 제외 (제목은 자유형 파서의 키워드·코드 추출에만 쓰고 원문은 출력하지 않는다)
         if "pull_request" in issue:
             stats["pr_excluded"] += 1
             continue
@@ -259,7 +403,7 @@ def select_entries(issues, now: datetime, operator_codes=None):
         if not isinstance(uid, int) or isinstance(uid, bool):
             stats["rejected_invalid"] += 1
             continue
-        parsed = parse_issue_form(issue.get("body"))
+        parsed = parse_issue_submission(issue.get("title"), issue.get("body"))
         if parsed is None:
             stats["rejected_invalid"] += 1
             continue

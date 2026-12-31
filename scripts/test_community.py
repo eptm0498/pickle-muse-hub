@@ -23,6 +23,11 @@ import build_site as bs  # noqa: E402
 import fetch_community as fc  # noqa: E402
 
 NOW = datetime(2026, 12, 31, 0, 0, 0, tzinfo=timezone.utc)
+PASS_ITEM_KEYS = {
+    "id", "service", "label", "code", "url", "created_at", "expires_at", "checked_at",
+    "verified_at", "verification_method", "accepting", "http_status", "status",
+    "source_type", "is_operator_pinned", "ttl_hours",
+}
 
 
 def iso(dt: datetime) -> str:
@@ -104,12 +109,7 @@ class TestParseAndSecurity(unittest.TestCase):
         self.assertNotIn("evil.example", dumped)
         self.assertNotIn("홍길동", dumped)
         self.assertNotIn("제목은 안 씀", dumped)
-        allowed_keys = {
-            "id", "service", "label", "code", "url", "created_at", "expires_at", "checked_at",
-            "verified_at", "verification_method", "accepting", "http_status", "status",
-            "source_type", "is_operator_pinned", "ttl_hours",
-        }
-        self.assertEqual(set(item.keys()), allowed_keys)
+        self.assertEqual(set(item.keys()), PASS_ITEM_KEYS)
 
     def test_multiple_codes_rejected(self):
         for multi in ("ABC123\nDEF456", "ABC123, DEF456", "ABC123 DEF456", "ABC123 / DEF456", "ABC123\n\nDEF456"):
@@ -196,6 +196,170 @@ class TestParseAndSecurity(unittest.TestCase):
         self.assertEqual(stats["rejected_cap"], 5)
         self.assertEqual(accepted[0]["code"], "CAP00001")
         self.assertEqual(accepted[-1]["code"], "CAP00050")
+
+
+ISSUE_1_TITLE = "Muse 邀请码分享 JWVEM5（2026-12-31）"
+ISSUE_1_BODY = (
+    "分享 Muse 邀请码：JWVEM5\n"
+    "加入链接：https://muse.ai/join\n"
+    "兑换方式：新用户须在注册后 48 小时内手动兑换——App：设置 > Redeem referral code；"
+    "网页：Settings > General > Usage > Redeem invite code。只点链接不算兑换，必须手动输入邀请码。\n"
+    "奖励：兑换成功双方各得 10 亿词元（以邀请页条款为准）。\n"
+    "披露：本帖由码主授权、由其 Muse 助手代发；兑换成功码主也会获得奖励。\n"
+    "注意：免费使用，请勿付费购买邀请码，勿向任何人分享密码或验证码。剩余可用次数以邀请页为准。\n"
+    "发布日期：2026-12-31"
+)
+
+
+class TestFreeFormParsing(unittest.TestCase):
+    def test_issue_1_chinese_freeform_accepted(self):
+        # 실제 외부 첫 이슈 #1(ydjc233-a11y, 2026-12-31 12:16 KST)은 Issue Form 양식이 아닌 중국어 자유형 글이었다.
+        self.assertEqual(fc.parse_issue_submission(ISSUE_1_TITLE, ISSUE_1_BODY), ("muse", "JWVEM5"))
+        issue = make_issue(1, 267209348, "muse", "JWVEM5", NOW - timedelta(hours=1),
+                           title=ISSUE_1_TITLE, body=ISSUE_1_BODY)
+        doc = fc.build_document([issue], NOW, fetcher=ok_fetcher, sleep_seconds=0,
+                                sleep_fn=lambda *_: None, operator_codes=fc.OPERATOR_DEFAULTS)
+        self.assertEqual(len(doc["items"]), 1)
+        it = doc["items"][0]
+        self.assertEqual(it["id"], "community-1")
+        self.assertEqual(it["service"], "muse")
+        self.assertEqual(it["code"], "JWVEM5")
+        self.assertEqual(it["url"], "https://muse.ai/join")  # 원문 URL 이 아닌 서버 재조립 공식 URL
+        self.assertEqual(it["status"], "listed")
+        self.assertIsNone(it["accepting"])
+        self.assertEqual(it["expires_at"], iso(NOW - timedelta(hours=1) + timedelta(hours=24)))
+        self.assertEqual(it["source_type"], "community")
+        self.assertIs(it["is_operator_pinned"], False)
+        self.assertEqual(it["ttl_hours"], 24)
+        dumped = json.dumps(doc, ensure_ascii=False)
+        for raw in ("邀请码", "Redeem", "Settings", "亿词元", "助手", "发布日期"):
+            self.assertNotIn(raw, dumped)
+
+    def test_multilingual_freeform_accepted(self):
+        cases = [
+            ("피클 초대코드: ABCD1234EFGH", "", "pickle", "ABCD1234EFGH"),
+            ("Pickle invite code: ABCD1234EFGH", "", "pickle", "ABCD1234EFGH"),
+            ("PICKLE INVITE CODE: ABCD1234EFGH", "", "pickle", "ABCD1234EFGH"),
+            ("Pickle link https://pickle.com/i/AbCd1234EFGH", "", "pickle", "AbCd1234EFGH"),
+            ("Muse 초대코드: NY99AA", "", "muse", "NY99AA"),
+            ("MUSE INVITE CODE: ABC123", "", "muse", "ABC123"),
+            ("Bird invite code: BIRD-ABCD1234", "", "bird", "BIRD-ABCD1234"),
+            ("네이버 버드 초대 코드 BIRD-ABCD1234", "", "bird", "BIRD-ABCD1234"),
+            ("버드 https://bird.naver.com/invite/BIRD-ABCD1234", "", "bird", "BIRD-ABCD1234"),
+            ("키링 초대코드: K1K2K3K4", "", "keyring", "K1K2K3K4"),
+            ("Keyring invite link: https://keyringapp.ai/invite?i=K1K2K3K4&share_id=x", "", "keyring", "K1K2K3K4"),
+            ("Ｍｕｓｅ 邀请码：ＪＷＶＥＭ５", "", "muse", "JWVEM5"),  # 전각 문자 NFKC 정규화
+            ("", "Here is my keyring invite code: K1K2K3K4", "keyring", "K1K2K3K4"),
+            ("Muse 邀请码: JWVEM5", "링크: https://evil.example/phish?x=1", "muse", "JWVEM5"),  # 외부 URL 은 무시·공식 URL 재조립
+        ]
+        for title, body, svc, code in cases:
+            self.assertEqual(fc.parse_issue_submission(title, body), (svc, code), (title, body))
+
+    def test_freeform_ambiguous_and_multi_code_rejected(self):
+        rejects = [
+            ("Muse 초대코드 JWVEM5 and Pickle invite code ABCD1234EFGH", ""),  # 서비스 2종
+            ("Muse / Pickle 초대코드: JWVEM5", ""),
+            ("초대코드 JWVEM5", ""),  # 서비스 키워드 없음
+            ("Muse 邀请码：JWVEM5 / ABCDEF", ""),  # 같은 라벨 뒤 코드 2개
+            ("Muse 邀请码：JWVEM5\n다른 코드 ABCDEF", ""),  # 다른 줄의 코드 2개
+            ("Muse 邀请码", ""),  # 코드 없음
+            ("Muse JWVEM5", ""),  # 코드 라벨에 붙지 않은 토큰
+            ("Muse 邀请码: abcdef", ""),  # 소문자 토큰은 코드로 보지 않음
+            ("Muse 邀请码: JWVEM", ""),  # 6자가 아님
+            ("Muse 邀请码: JWVEM5-EXTRA", ""),  # 더 긴 토큰의 일부
+            ("Muse 邀请码: JWVEM5", "also https://evil.example/muse.ai/join?code=ABCDEF"),  # 불일치 코드 2개
+            ("Pickle 초대코드: ABCD1234EFGH", "also https://pickle.com/i/OTHER12345678"),
+            ("Bird invite code: ABCD1234", ""),  # BIRD- 접두 없음
+            ("Muse 邀请码: JWVEM5", "Pickle invite code: JWVEM5"),  # 서비스 2종(제목+본문)
+        ]
+        for title, body in rejects:
+            self.assertIsNone(fc.parse_issue_submission(title, body), (title, body))
+
+    def test_freeform_xss_and_injection_rejected_or_dropped(self):
+        # 코드 자리에 HTML·명령·사칭 URL 만 있으면 깨끗한 코드가 나오지 않으므로 거절
+        for bad in (
+            "Muse 邀请码：<script>alert(1)</script>",
+            "Muse 邀请码: <img src=x onerror=alert(1)>",
+            "Pickle invite code: $(curl http://evil.example)",
+            "Pickle invite code https://evil.example/pickle.com/i/EVIL1234",  # 사칭 도메인 경로
+            "Bird invite code: <svg/onload=alert(1)>",
+        ):
+            self.assertIsNone(fc.parse_issue_submission("", bad), bad)
+        # 유효한 코드 토큰 뒤에 HTML·명령이 붙여도 추출은 깨끗한 ASCII 코드만, 나머지는 버림
+        for text, expected in (
+            ("Muse 邀请码：JWVEM5<script>alert(1)</script>", ("muse", "JWVEM5")),
+            ("Pickle invite code: ABCD1234EFGH; rm -rf /", ("pickle", "ABCD1234EFGH")),
+            ("Bird invite code: BIRD-ABCD<img/src=x onerror=alert(1)>", ("bird", "BIRD-ABCD")),
+        ):
+            self.assertEqual(fc.parse_issue_submission("", text), expected, text)
+        # 제목·본문에 XSS·개인정보가 섞여도 코드만 뽑고 원문은 절대 출력에 넣지 않는다
+        title = "Muse 邀请码 JWVEM5 <img src=x onerror=alert(1)>"
+        body = "分享 Muse 邀请码：JWVEM5\n<script>alert('x')</script> 昵称 홍길동 https://evil.example\n"
+        issue = make_issue(7, 909, "muse", "JWVEM5", NOW - timedelta(minutes=10), title=title, body=body)
+        doc = fc.build_document([issue], NOW, fetcher=ok_fetcher, sleep_seconds=0,
+                                sleep_fn=lambda *_: None, operator_codes=fc.OPERATOR_DEFAULTS)
+        self.assertEqual(len(doc["items"]), 1)
+        it = doc["items"][0]
+        self.assertEqual((it["service"], it["code"], it["url"]), ("muse", "JWVEM5", "https://muse.ai/join"))
+        dumped = json.dumps(doc, ensure_ascii=False)
+        for needle in ("<script", "onerror", "evil.example", "홍길동", "alert"):
+            self.assertNotIn(needle, dumped)
+        self.assertEqual(set(it.keys()), PASS_ITEM_KEYS)
+
+    def test_freeform_cannot_bypass_form_validation(self):
+        # 폼 섹션(service/code)이 하나라도 있으면 값이 잘못된 경우 자유형 파서로 우회하지 않는다
+        self.assertIsNone(fc.parse_issue_submission(
+            "Muse 邀请码 JWVEM5", "### service\n\npickle\n\n### code\n\n<script>alert(1)</script>"))
+        self.assertIsNone(fc.parse_issue_submission("Muse 邀请码 JWVEM5", "### code\n\nMuse 邀请码 JWVEM5"))
+        self.assertIsNone(fc.parse_issue_submission(
+            "Muse 邀请码 JWVEM5", "### service\n\nmuse\n\n### code\n\nJWVEM5\n메모"))
+        # 정상 폼은 제목에 무엇이 있어도 그대로 폼 값만 우선 파싱한다
+        self.assertEqual(fc.parse_issue_submission("무시되는 제목", form_body("muse", "JWVEM5")), ("muse", "JWVEM5"))
+        self.assertEqual(
+            fc.parse_issue_submission("<script>alert(1)</script> Muse JWVEM5", form_body("muse", "JWVEM5")),
+            ("muse", "JWVEM5"),
+        )
+
+    def test_freeform_limits_ttl_and_operator_duplicate_enforced(self):
+        # 자유형으로 적어도 운영자 코드 중복은 거절
+        op_issue = make_issue(1, 11, "muse", "OOCCS3", NOW - timedelta(hours=1), title="Muse 邀请码 OOCCS3", body="")
+        accepted, stats = fc.select_entries([op_issue], NOW, fc.OPERATOR_DEFAULTS)
+        self.assertEqual(accepted, [])
+        self.assertEqual(stats["rejected_operator_duplicate"], 1)
+        # 자유형이라도 24시간 TTL 경계는 그대로(정각 만료 차단)
+        old = make_issue(2, 12, "muse", "JWVEM5", NOW - timedelta(hours=24), title="Muse 邀请码 JWVEM5", body="")
+        accepted, stats = fc.select_entries([old], NOW, fc.OPERATOR_DEFAULTS)
+        self.assertEqual(accepted, [])
+        self.assertEqual(stats["expired_excluded"], 1)
+        # 자유형이라도 계정당 2개 상한
+        issues = [
+            make_issue(3, 77, "muse", "AAA111", NOW - timedelta(hours=3), title="Muse 邀请码 AAA111", body=""),
+            make_issue(4, 77, "muse", "BBB222", NOW - timedelta(hours=2), title="Muse 邀请码 BBB222", body=""),
+            make_issue(5, 77, "muse", "CCC333", NOW - timedelta(hours=1), title="Muse 邀请码 CCC333", body=""),
+        ]
+        accepted, stats = fc.select_entries(issues, NOW, fc.OPERATOR_DEFAULTS)
+        self.assertEqual(sorted(c["code"] for c in accepted), ["AAA111", "BBB222"])
+        self.assertEqual(stats["rejected_account_limit"], 1)
+
+    def test_cli_mock_issue_1_freeform_no_network(self):
+        with tempfile.TemporaryDirectory() as td:
+            issue = make_issue(1, 267209348, "muse", "JWVEM5", NOW - timedelta(hours=1),
+                               title=ISSUE_1_TITLE, body=ISSUE_1_BODY)
+            fp = Path(td) / "issues.json"
+            fp.write_text(json.dumps({"issues": [issue]}), encoding="utf-8")
+            out = Path(td) / "community.json"
+            res = subprocess.run(
+                [sys.executable, str(ROOT / "scripts" / "fetch_community.py"),
+                 "--issues-file", str(fp), "--out", str(out), "--now", iso(NOW), "--no-network", "--sleep", "0"],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(res.returncode, 0, res.stderr)
+            doc = json.loads(out.read_text(encoding="utf-8"))
+            self.assertEqual(doc["api_status"], "ok")
+            self.assertEqual(len(doc["items"]), 1)
+            it = doc["items"][0]
+            self.assertEqual((it["service"], it["code"], it["url"]), ("muse", "JWVEM5", "https://muse.ai/join"))
+            self.assertEqual(it["status"], "unknown")
 
 
 class TestVerification(unittest.TestCase):
@@ -406,8 +570,12 @@ class TestBuildAndRegression(unittest.TestCase):
             self.assertNotIn("TOP SECRET INTERNAL LOG", all_site_text)
             self.assertNotIn("should-not-leak", all_site_text)
 
-            # events 37건 보존
-            self.assertEqual(len(json.loads((site / "data" / "events.json").read_text(encoding="utf-8"))["events"]), 37)
+            # 이벤트는 빌드 전후 개수가 보존된다(개수는 data/events.json 최신값 기준)
+            src_events = json.loads((data_dir / "events.json").read_text(encoding="utf-8"))["events"]
+            self.assertEqual(
+                len(json.loads((site / "data" / "events.json").read_text(encoding="utf-8"))["events"]),
+                len(src_events),
+            )
 
             # _site/api/v1/community.json 정상 생성 + 빌드 TTL 재계산
             comm = json.loads((site / "api" / "v1" / "community.json").read_text(encoding="utf-8"))
