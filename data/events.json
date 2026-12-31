@@ -1,26 +1,8 @@
 {
- "updated_at": "2026-12-31T10:30:00+09:00",
+ "updated_at": "2026-12-31T20:30:00+09:00",
  "timezone": "Asia/Seoul",
  "policy": "주최 기관의 공식 원문 링크 직행 · 제휴·추적·추천인 파라미터 0건 · 로그인 없이 참여 가능한 공개 항목만 수록",
  "events": [
-  {
-   "title": "2026년도 한국철도 베스트 서비스 국민투표",
-   "organizer": "한국철도공사(코레일)",
-   "deadline": "2026-12-31 14:00 KST",
-   "prize": "아메리카노 1잔 500명 추첨",
-   "login_required": false,
-   "source_url": "https://info.korail.com/info/selectBbsNttView.do?bbsNo=200&integrDeptCode=&key=910&nttNo=27711&pageIndex=1&searchCnd=all&searchCtgry=&searchKrwd=",
-   "updated_at": "2026-12-27T02:35:00+09:00"
-  },
-  {
-   "title": "국립항공박물관 — 홈페이지 오픈 기념 댓글 이벤트",
-   "organizer": "국립항공박물관",
-   "deadline": "2026-12-31 18:00 KST",
-   "prize": "투썸플레이스 아메리카노 1잔 모바일 쿠폰 100명 추첨",
-   "login_required": false,
-   "source_url": "https://www.aviation.or.kr/kor/51/event",
-   "updated_at": "2026-12-28T10:25:00+09:00"
-  },
   {
    "title": "2026 공공자전거 '광명이' 이용실태 및 시민 만족도 조사",
    "organizer": "광명시",
@@ -166,6 +148,15 @@
    "updated_at": "2026-12-27T02:35:00+09:00"
   },
   {
+   "title": "서민금융진흥원 — 신규 정책서민금융상품(현 가칭 '민생지킴크레딧') 대국민 명칭 공모 (온누리상품권 10만원 5명·5천원 100명)",
+   "organizer": "서민금융진흥원 (공식 공지 2026-12-31 · 당첨자 2027년 1월 중 홈페이지 게시 및 개별 연락)",
+   "deadline": "2027-01-08 16:00 KST (네이버폼 응답기간 2026-12-30 14:11~2027-01-08 16:00)",
+   "prize": "우수작 5명 모바일 온누리상품권 10만원(선정) · 참가상 100명 모바일 온누리상품권 5천원(추첨) · 대한민국 국민 누구나 · 네이버폼 무로그인 (성명·휴대전화 번호·신상품 명칭 1개·제안 취지 및 의미 작성, 개인정보 수집·이용 및 제3자 제공 동의와 응모작 활용 동의 필수)",
+   "login_required": false,
+   "source_url": "https://form.naver.com/response/3FwTbOpVay2",
+   "updated_at": "2026-12-31T20:30:00+09:00"
+  },
+  {
    "title": "2027년 시민과의 대화 사전 설문조사",
    "organizer": "광명시",
    "deadline": "2027-01-08 18:00 KST",
@@ -265,6 +256,15 @@
    "updated_at": "2026-12-31T10:30:00+09:00"
   },
   {
+   "title": "안양시 — 「우리안양」 2027년 1월호 숨은 낱말 찾기 (커피 기프티콘 추첨)",
+   "organizer": "안양시 (공식 전자책 1월호 67면 낱말 판 · 네이버폼 무로그인)",
+   "deadline": "2027-01-12 00:00 KST (네이버폼 응답기간 2026-12-28 00:00~2027-01-12 00:00 · 지면 표기 '제출 기한 ~1.11.(월)')",
+   "prize": "선정자에게 커피 기프티콘 (인원 미표기 · 안양 관련 단어 2개를 찾아 입력 + 성함·휴대폰 번호·개인정보 동의 · 힌트 '철도지하화'·'주야로')",
+   "login_required": false,
+   "source_url": "https://form.naver.com/response/8vxeIC8p6rW",
+   "updated_at": "2026-12-31T20:30:00+09:00"
+  },
+  {
    "title": "「용산구소식」 vol.603 다른 그림 찾기 (용산구민 모여라)",
    "organizer": "서울특별시 용산구",
    "deadline": "2027-01-12 23:59 KST",
@@ -272,6 +272,15 @@
    "login_required": false,
    "source_url": "https://www.yongsannews.com/vol603/sub16.html",
    "updated_at": "2026-12-27T02:35:00+09:00"
+  },
+  {
+   "title": "피넛Pick — 피넛PM 출시 기념 퀴즈 이벤트 (스타벅스 아메리카노 T 기프티콘 10명 추첨)",
+   "organizer": "피넛Pick (당첨자 2027-01-15 개별 문자 발표)",
+   "deadline": "2027-01-14 23:59 KST (이벤트 기간 2026-12-31~2027-01-14 23:59)",
+   "prize": "스타벅스 아메리카노 T 기프티콘 10명 추첨 · 누구나 · 웹 폼 무로그인 (피넛PM 첫 화면 큰 버튼 문구 퀴즈 정답 + 한 줄 사용후기(선택) + 휴대폰 번호 + 피클 앱 프로필 아이디, 1인 1회)",
+   "login_required": false,
+   "source_url": "https://peanutpick.com/e/ev-2988/",
+   "updated_at": "2026-12-31T20:30:00+09:00"
   },
   {
    "title": "부산광역시 동래구 — 「동래고을」 366호 얼쑤동래퀴즈",
@@ -317,6 +326,15 @@
    "login_required": false,
    "source_url": "https://docs.google.com/forms/d/e/1FAIpQLSeZ4TJBXgXbmovKL2hotrlXYm2aulNE0HCLENkET9Zf6fP2hQ/viewform",
    "updated_at": "2026-12-31T10:30:00+09:00"
+  },
+  {
+   "title": "서울주택도시개발공사(SH) — 웹진 「서울을 Shㅏ랑해」 VOL.57 독자퀴즈 이벤트 (커피 모바일 쿠폰 20명 추첨)",
+   "organizer": "서울주택도시개발공사(SH) 웹진 (당첨자 2027-02-04 이후 인스타그램 발표 · 구글폼 무로그인)",
+   "deadline": "2027-01-24 (이벤트 기간 2026-12-30~2027-01-24 · 마감 시각 미표기)",
+   "prize": "커피 모바일 쿠폰 20명 추첨 · 웹진 VOL.57 <SH 포커스 2> 읽고 퀴즈 정답 + 성함·인스타그램 아이디·연락처 제출 (SNS 팔로우·댓글 조건 없음)",
+   "login_required": false,
+   "source_url": "https://webzine.i-sh.co.kr/",
+   "updated_at": "2026-12-31T20:30:00+09:00"
   },
   {
    "title": "한국방송통신전파진흥원(KCA) — 《미디어 이슈&트렌드》 77호 독자 퀴즈 이벤트",
