@@ -4,7 +4,7 @@
 - GitHub Issues API에서 최근 24시간 이내에 만들어진 Issue만 읽는다(PR 제외, 제목 필드는 읽지 않음).
 - 본문은 4000자로 잘라 Issue Form 섹션(`### service` / `### code`)만 정규식으로 파싱한다.
   자유 텍스트·메모·닉네임·URL은 전부 버리고, service enum + ASCII 전체 일치 code만 통과시킨다.
-- 숫자 user.id 기준 1계정당 최대 2개, 운영자 고정 9개와 (service, code) 중복 금지,
+- 숫자 user.id 기준 1계정당 최대 2개, 운영자 고정 10개와 (service, code) 중복 금지,
   커뮤니티 전체 최대 50개(created_at 빠른 순 선착순).
 - 공식 URL은 서버가 직접 조립한다:
     pickle  https://pickle.com/i/{code}
@@ -82,7 +82,7 @@ API_URL = "https://eptm0498.github.io/pickle-muse-hub/api/v1/community.json"
 EXPIRES_RULE = "expires_at = created_at + 24h (UTC). 수정·재개·재검증으로 만료를 연장하지 않습니다."
 FILTER_HINT = "items.filter(x => Date.parse(x.expires_at) > Date.now())"
 
-# 운영자 고정 9개 — data/status.json 을 못 읽어도 이 기본값은 항상 중복 제외한다.
+# 운영자 고정 10개 — data/status.json 을 못 읽어도 이 기본값은 항상 중복 제외한다.
 OPERATOR_DEFAULTS = {
     ("pickle", "6YGG9CQRK5BB"),
     ("pickle", "T5WH68BXHB4V"),
@@ -93,6 +93,7 @@ OPERATOR_DEFAULTS = {
     ("bird", "BIRD-JMCYVJDX"),
     ("keyring", "A3B5ZTA9"),
     ("keyring", "P2FW9DYP"),
+    ("keyring", "QEPZMKMN"),
 }
 
 

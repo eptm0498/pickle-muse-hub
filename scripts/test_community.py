@@ -144,7 +144,7 @@ class TestParseAndSecurity(unittest.TestCase):
 
     def test_operator_code_duplicate_rejected(self):
         operator = fc.load_operator_codes(ROOT / "data" / "status.json")
-        for svc, code in [("pickle", "6YGG9CQRK5BB"), ("muse", "OOCCS3"), ("bird", "BIRD-JMCYVJDX"), ("keyring", "A3B5ZTA9")]:
+        for svc, code in [("pickle", "6YGG9CQRK5BB"), ("muse", "OOCCS3"), ("bird", "BIRD-JMCYVJDX"), ("keyring", "A3B5ZTA9"), ("keyring", "QEPZMKMN")]:
             self.assertIn((svc, code), operator)
         issues = [
             make_issue(1, 1, "pickle", "6YGG9CQRK5BB", NOW - timedelta(hours=2)),
@@ -444,9 +444,11 @@ class TestBuildAndRegression(unittest.TestCase):
 
             # ② 운영자 API 확장 필드 + 뮤즈 정직 표기
             inv = json.loads((site / "api" / "v1" / "invites.json").read_text(encoding="utf-8"))
-            self.assertEqual(len(inv["services"]), 9)
+            self.assertEqual(len(inv["services"]), 10)
             muse_entries = [e for e in inv["services"] if e["service"] == "muse"]
             self.assertEqual(len(muse_entries), 3)
+            keyring_entries = [e for e in inv["services"] if e["service"] == "keyring"]
+            self.assertEqual(len(keyring_entries), 3)
             for e in inv["services"]:
                 self.assertEqual(e["source_type"], "operator")
                 self.assertIs(e["is_operator_pinned"], True)
@@ -478,7 +480,7 @@ class TestBuildAndRegression(unittest.TestCase):
             for p in ("pickle/index.html", "muse/index.html", "bird/index.html", "keyring/index.html",
                       "pickle-invite/index.html", "faq/index.html", "feed.xml", "sitemap.xml", "robots.txt", "404.html"):
                 self.assertTrue((site / p).exists(), p)
-            self.assertEqual(len(json.loads((site / "api" / "v1" / "invites.json").read_text(encoding="utf-8"))["services"]), 9)
+            self.assertEqual(len(json.loads((site / "api" / "v1" / "invites.json").read_text(encoding="utf-8"))["services"]), 10)
 
             # 금지 문구·과장 표현 없음
             for banned in ("매일 재등록 유도", "로그인 0%", "개인정보 수집·저장 없음", "개인정보를 수집·저장하지 않습니다",

@@ -8,8 +8,8 @@
   후보별 결과는 candidates 배열에 남긴다. 모두 마감이면 status 는 closed.
 - 보조 섹션의 네이버 버드(Bird) 초대 링크는 별도로 가볍게 확인해 bird 필드에 남긴다.
   버드 확인이 실패해도 pickle·muse 기록과 스크립트 종료 코드에는 영향을 주지 않는다.
-- 보조 섹션의 키링(Keyring) 초대 링크 2개는 각각 초대장 페이지가 열리는지(HTTP 200 + 초대장 문구)만
-  가볍게 확인해 keyring_links 배열(1호·2호)에 남기고, 기존 호환용 keyring 필드에는 1호 결과를 둔다.
+- 보조 섹션의 키링(Keyring) 초대 링크 3개는 각각 초대장 페이지가 열리는지(HTTP 200 + 초대장 문구)만
+  가볍게 확인해 keyring_links 배열(1호·2호·3호)에 남기고, 기존 호환용 keyring 필드에는 1호 결과를 둔다.
   잔여 수량은 휴대폰 번호를 보내야만(가입 API 호출) 판별되므로 이 점검은 번호를 보내지 않고
   status 를 항상 "unknown" 으로 둔다(오탐 closed 방지).
   키링 확인이 실패해도 pickle·muse·bird 기록과 종료 코드에는 영향을 주지 않는다.
@@ -48,10 +48,10 @@ BIRD_CODE = "BIRD-JMCYVJDX"
 BIRD_URL = f"https://bird.naver.com/invite/{BIRD_CODE}"
 BIRD_API = f"https://bird.naver.com/api/invites/v1/{BIRD_CODE}"
 
-# 보조 섹션: 키링(Keyring) 초대 링크 2개. 각 초대장 페이지 열림 여부만 확인한다.
+# 보조 섹션: 키링(Keyring) 초대 링크 3개. 각 초대장 페이지 열림 여부만 확인한다.
 # 잔여 수량은 번호를 넣고 POST /v1/invites/claim 을 호출한 뒤에야 알 수 있어(409 = 모두 사용됨)
 # 이 점검은 번호를 보내지 않으므로 status 는 항상 unknown 으로 둔다.
-# 순서(1호 → 2호)는 화면·llms.txt 표시 순서와 같다. 새 링크는 아래 배열에 한 줄 추가하면 된다.
+# 순서(1호 → 2호 → 3호)는 화면·llms.txt 표시 순서와 같다. 새 링크는 아래 배열에 한 줄 추가하면 된다.
 KEYRING_INVITES = [
     {
         "slot": 1,
@@ -70,6 +70,13 @@ KEYRING_INVITES = [
             "https://keyringapp.ai/invite?i=P2FW9DYP"
             "&share_id=933c6e15-a7a0-4cc4-8229-f860332f8d3d&share_channel=copy"
         ),
+    },
+    {
+        "slot": 3,
+        "label": "키링 초대 링크 3",
+        "code": "QEPZMKMN",
+        # 공개용 정제 URL — share_id·share_channel 추적 파라미터 없음.
+        "url": "https://keyringapp.ai/invite?i=QEPZMKMN",
     },
 ]
 
@@ -228,7 +235,7 @@ def check_keyring_link(invite: dict, prev_link: dict) -> dict:
 
 
 def check_keyring(prev_keyring: dict, prev_links: list | None = None) -> list[dict]:
-    """키링(Keyring) 초대 링크 전체(1호·2호)를 확인해 결과 배열을 돌려준다."""
+    """키링(Keyring) 초대 링크 전체(1호·2호·3호)를 확인해 결과 배열을 돌려준다."""
     prev_keyring = prev_keyring if isinstance(prev_keyring, dict) else {}
     prev_by_code: dict = {}
     if isinstance(prev_links, list):

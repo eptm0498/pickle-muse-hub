@@ -64,6 +64,12 @@ DEFAULT_KEYRING_LINKS = [
             "&share_id=933c6e15-a7a0-4cc4-8229-f860332f8d3d&share_channel=copy"
         ),
     },
+    {
+        "slot": 3,
+        "label": "키링 초대 링크 3",
+        "code": "QEPZMKMN",
+        "url": "https://keyringapp.ai/invite?i=QEPZMKMN",
+    },
 ]
 
 SAFETY_NOTICE = "비공식 나눔 허브 · 열람·복사 무료 · 로그인·비밀번호·인증번호·결제 요구 없음"
@@ -146,7 +152,7 @@ SERVICE_META = {
         "market": "KR",
         "reward": "가입 완료 시 양측에 혜택이 제공될 수 있음 (정확한 혜택·조건은 공식 화면에서 확인)",
         "how_to_redeem": "앱을 먼저 설치하지 말고 초대 링크를 먼저 연다 → [시작하기] → 휴대폰 번호 입력 → 같은 번호로 키링 앱 가입·문자 인증",
-        "disclosure": "이 초대 링크로 가입 완료 시 양측에 혜택이 제공될 수 있습니다. 정확한 혜택과 조건은 키링 공식 화면에서 확인하세요. 두 링크는 각각 다른 초대장이며 한쪽만 사용하면 됩니다. 이는 대가성 안내입니다.",
+        "disclosure": "이 초대 링크로 가입 완료 시 양측에 혜택이 제공될 수 있습니다. 정확한 혜택과 조건은 키링 공식 화면에서 확인하세요. 각 링크는 서로 다른 초대장이며 하나만 사용하면 됩니다. 이는 대가성 안내입니다.",
     },
 }
 
@@ -169,7 +175,7 @@ HOW_TO_STEPS = {
         "초대 화면 안내에 따라 가입을 마친다.",
     ],
     "keyring": [
-        "앱을 먼저 설치하지 말고 키링 초대 링크 1·2 중 하나를 먼저 연다.",
+        "앱을 먼저 설치하지 말고 키링 초대 링크 1·2·3 중 하나를 먼저 연다.",
         "[시작하기]를 누른다.",
         "휴대폰 번호를 입력한 뒤, 같은 번호로 키링 앱에 가입·문자 인증을 마친다.",
     ],
@@ -513,7 +519,7 @@ def _operator_meta(verification_method: str) -> dict:
 
 
 def build_entries(model: dict) -> list[dict]:
-    """에이전트 API·llms-full 용 초대 코드 엔트리 전체(피클 3 + 뮤즈 3 + 버드 1 + 키링 2)."""
+    """에이전트 API·llms-full 용 초대 코드 엔트리 전체(피클 3 + 뮤즈 3 + 버드 1 + 키링 3)."""
     entries: list[dict] = []
     p = model["pickle"]
     for c in p["candidates"]:
@@ -776,15 +782,15 @@ def build_faq(model: dict) -> dict[str, list[tuple[str, str]]]:
         "keyring": [
             (
                 "키링 초대 코드는 어떻게 사용하나요?",
-                "앱을 먼저 설치하지 말고 키링 초대 링크 1·2 중 하나를 연 뒤 [시작하기] → 휴대폰 번호 입력 → 같은 번호로 키링 앱에 가입·문자 인증을 마칩니다.",
+                "앱을 먼저 설치하지 말고 키링 초대 링크 1·2·3 중 하나를 연 뒤 [시작하기] → 휴대폰 번호 입력 → 같은 번호로 키링 앱에 가입·문자 인증을 마칩니다.",
             ),
             (
                 "키링 초대 잔여 수량은 확인되나요?",
                 "잔여 수량은 휴대폰 번호를 입력한 뒤에만 확인됩니다. 모두 사용된 초대장이면 번호 입력 후 “이 초대권은 모두 사용됐어요” 안내가 나옵니다. 이 허브는 번호를 보내지 않고 초대장 페이지 열림 여부만 확인합니다.",
             ),
             (
-                "키링 초대 코드 1과 2는 무엇이 다른가요?",
-                f"{kr_codes} 은 서로 다른 초대장입니다. 둘 중 하나만 사용하면 됩니다.",
+                "키링 초대 코드 1·2·3은 무엇이 다른가요?",
+                f"{kr_codes} 은 서로 다른 초대장입니다. 그중 하나만 사용하면 됩니다.",
             ),
             (
                 "How do I redeem a Keyring invite code?",
@@ -1519,7 +1525,7 @@ def render_llms_full(model: dict, events_data: dict, now_iso: str, community: di
         "- 규약: source_type:community · is_operator_pinned:false · ttl_hours:24 · expires_at = created_at + 24h (UTC). 수정·재개·재검증으로 만료를 연장하지 않습니다.",
         "- 만료 필터(필수): `items.filter(x => Date.parse(x.expires_at) > Date.now())` — expires_at 이 지금(UTC)과 같거나 이전이면 노출·복사·사용 금지.",
         "- 항목 공개 필드: id · service(pickle|muse|bird|keyring) · label · code · url · created_at · expires_at · checked_at · verified_at · verification_method · accepting · http_status · status(open|closed|page_ok|page_error|listed|unknown) · source_type · is_operator_pinned · ttl_hours.",
-        "- 등록 규칙: GitHub Issues 템플릿(submit-invite.yml)의 service enum + ASCII 코드 1개만 수집. 제목·자유 텍스트·메모·닉네임·URL은 버리며 원문은 어떤 출력에도 남지 않습니다. 1계정(user.id) 최대 2개, 운영자 고정 9개와 (service, code) 중복 금지, 전체 최대 50개 선착순, 24시간이 지난 Issue·닫힌 Issue·PR 제외.",
+        "- 등록 규칙: GitHub Issues 템플릿(submit-invite.yml)의 service enum + ASCII 코드 1개만 수집. 제목·자유 텍스트·메모·닉네임·URL은 버리며 원문은 어떤 출력에도 남지 않습니다. 1계정(user.id) 최대 2개, 운영자 고정 10개와 (service, code) 중복 금지, 전체 최대 50개 선착순, 24시간이 지난 Issue·닫힌 Issue·PR 제외.",
         "- 검증: 공식 URL을 서버가 직접 조립(pickle.com/i/{code}, bird.naver.com/invite/{code}, keyringapp.ai/invite?i={code}, muse.ai/join), 직렬 2초 간격, 리디렉션 호스트 검증, 403/429/타임아웃은 unknown.",
         "- 링크는 모든 페이지에서 rel=\"ugc noopener noreferrer\"로만 표시합니다.",
         "- 최근 3회 점검 집계(checked_at · open · page_ok · unverified · closed_excluded):",
@@ -2256,18 +2262,17 @@ def _keyring_service_page(model: dict) -> tuple[str, str, str, str, str, str, di
     codes_text = " · ".join(x["code"] for x in k["links"])
     title = f"{meta['title_ko']} — {codes_text} (Keyring invite code)"
     desc = (
-        f"키링(Keyring) 초대 코드(Keyring invite code) {codes_text}. 키링 초대 코드 1·2 중 하나를 "
+        f"키링(Keyring) 초대 코드(Keyring invite code) {codes_text}. 키링 초대 코드 1·2·3 중 하나를 "
         "초대 링크로 열어 [시작하기] → 휴대폰 번호 입력 → 같은 번호로 키링 앱 가입. "
         f"현재 상태 {kb_text} · 마지막 확인 {checked_kst}. {SAFETY_NOTICE}(keyringapp.ai 직행). 대가성 안내 포함."
     )
     keywords = (
         "키링 초대 코드, 키링 초대 링크, 키링 초대장, 키링 가입, "
-        f"Keyring invite code, Keyring invite link, Keyring referral code, {codes_text}, 키링 초대 코드 1, 키링 초대 코드 2"
+        f"Keyring invite code, Keyring invite link, Keyring referral code, {codes_text}, 키링 초대 코드 1, 키링 초대 코드 2, 키링 초대 코드 3"
     )
     lead = (
-        "키링(Keyring) 초대 코드(Keyring invite code) 2개를 안내하는 전용 페이지입니다. "
-        f"키링 초대 코드 1 {k['links'][0]['code']}"
-        + (f" · 키링 초대 코드 2 {k['links'][1]['code']}" if len(k["links"]) > 1 else "")
+        f"키링(Keyring) 초대 코드(Keyring invite code) {len(k['links'])}개를 안내하는 전용 페이지입니다. "
+        + " · ".join(f"키링 초대 코드 {i} {x['code']}" for i, x in enumerate(k["links"], start=1))
         + " 중 하나를 초대 링크로 열어 [시작하기] → 휴대폰 번호 입력 → 같은 번호로 키링 앱 가입까지 마치면 됩니다. "
         f"각 초대장 페이지는 {kb_text} 상태(마지막 확인 시각 {checked_kst})이며, 잔여 수량은 번호 입력 후에만 확인됩니다. "
         f"{SAFETY_NOTICE}(keyringapp.ai 직행). 가입 완료 시 양측에 혜택이 제공될 수 있습니다(대가성 고지)."
@@ -2296,7 +2301,7 @@ def _keyring_service_page(model: dict) -> tuple[str, str, str, str, str, str, di
   <main>
     <section id="codes" aria-labelledby="codes-title">
       <h2 id="codes-title">키링(Keyring) 초대 코드 전체</h2>
-      <p class="section-sub">서로 다른 초대장 2개입니다. <strong>하나만</strong> 사용하면 됩니다. · 마지막 확인 <time datetime="{escape(checked_iso, quote=True)}">{escape(checked_kst)}</time></p>
+      <p class="section-sub">서로 다른 초대장 {len(k["links"])}개입니다. <strong>하나만</strong> 사용하면 됩니다. · 마지막 확인 <time datetime="{escape(checked_iso, quote=True)}">{escape(checked_kst)}</time></p>
       <div class="codes">
         {"".join(code_cards)}
       </div>
