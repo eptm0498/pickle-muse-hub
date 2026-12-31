@@ -4,8 +4,8 @@
     "code": "6YGG9CQRK5BB",
     "accepting": true,
     "http_status": 200,
-    "checked_at": "2026-12-31T13:15:42+09:00",
-    "last_ok_at": "2026-12-31T13:15:42+09:00",
+    "checked_at": "2026-12-31T15:21:44+09:00",
+    "last_ok_at": "2026-12-31T15:21:44+09:00",
     "status": "open",
     "priority": 1,
     "candidates": [
@@ -36,7 +36,7 @@
     "code": "OOCCS3",
     "join_url": "https://muse.ai/join",
     "status": "active",
-    "checked_at": "2026-12-31T13:15:42+09:00",
+    "checked_at": "2026-12-31T15:21:44+09:00",
     "links": [
       {
         "slot": 1,
@@ -64,8 +64,8 @@
     "usable": true,
     "http_status": 200,
     "status": "open",
-    "checked_at": "2026-12-31T13:15:45+09:00",
-    "last_ok_at": "2026-12-31T13:15:45+09:00"
+    "checked_at": "2026-12-31T15:21:47+09:00",
+    "last_ok_at": "2026-12-31T15:21:47+09:00"
   },
   "keyring": {
     "slot": 1,
@@ -75,8 +75,8 @@
     "page_ok": true,
     "http_status": 200,
     "status": "unknown",
-    "checked_at": "2026-12-31T13:15:42+09:00",
-    "last_ok_at": "2026-12-31T13:15:42+09:00"
+    "checked_at": "2026-12-31T15:21:44+09:00",
+    "last_ok_at": "2026-12-31T15:21:44+09:00"
   },
   "keyring_links": [
     {
@@ -87,8 +87,8 @@
       "page_ok": true,
       "http_status": 200,
       "status": "unknown",
-      "checked_at": "2026-12-31T13:15:42+09:00",
-      "last_ok_at": "2026-12-31T13:15:42+09:00"
+      "checked_at": "2026-12-31T15:21:44+09:00",
+      "last_ok_at": "2026-12-31T15:21:44+09:00"
     },
     {
       "slot": 2,
@@ -98,8 +98,8 @@
       "page_ok": true,
       "http_status": 200,
       "status": "unknown",
-      "checked_at": "2026-12-31T13:15:43+09:00",
-      "last_ok_at": "2026-12-31T13:15:43+09:00"
+      "checked_at": "2026-12-31T15:21:45+09:00",
+      "last_ok_at": "2026-12-31T15:21:45+09:00"
     },
     {
       "slot": 3,
@@ -109,8 +109,8 @@
       "page_ok": true,
       "http_status": 200,
       "status": "unknown",
-      "checked_at": "2026-12-31T13:15:44+09:00",
-      "last_ok_at": "2026-12-31T13:15:44+09:00"
+      "checked_at": "2026-12-31T15:21:46+09:00",
+      "last_ok_at": "2026-12-31T15:21:46+09:00"
     }
   ]
 }
