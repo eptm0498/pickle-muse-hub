@@ -1,35 +1,8 @@
 {
- "updated_at": "2026-12-30T20:25:00+09:00",
+ "updated_at": "2026-12-31T10:30:00+09:00",
  "timezone": "Asia/Seoul",
  "policy": "주최 기관의 공식 원문 링크 직행 · 제휴·추적·추천인 파라미터 0건 · 로그인 없이 참여 가능한 공개 항목만 수록",
  "events": [
-  {
-   "title": "서울특별시의회 — 월간 <서울의회> 웹진 vol.290(2026년 12월호) 가로세로 낱말퀴즈",
-   "organizer": "서울특별시의회 (월간 서울의회)",
-   "deadline": "2026-12-30 23:59 KST (당첨자 <서울의회> 2027년 1월호 웹진 발표)",
-   "prize": "투썸플레이스 떠먹는 아박+아메리카노 (10명 추첨 · SMS/카카오톡 발송)",
-   "login_required": false,
-   "source_url": "https://webzine.smc.seoul.kr/2026/12/event.html",
-   "updated_at": "2026-12-29T20:25:00+09:00"
-  },
-  {
-   "title": "한국콘텐츠진흥원(KOCCA) — 2026년 SNS 이용 만족도 및 정책사업 체감도 조사",
-   "organizer": "한국콘텐츠진흥원(KOCCA)",
-   "deadline": "2026-12-30 23:59 KST (조사기간 2026-12-21 10:00~12-30 23:59)",
-   "prize": "네이버페이 포인트 1만원권 (250명 추첨)",
-   "login_required": false,
-   "source_url": "https://form.naver.com/response/9y1ZKj5HJeS",
-   "updated_at": "2026-12-30T10:30:00+09:00"
-  },
-  {
-   "title": "유네스코창의도시청주 — Cheongju Guardian 공예문화상품 소비자 반응 및 선호도 조사",
-   "organizer": "유네스코창의도시청주 (공식 인스타그램 @cheongjucity_uccn)",
-   "deadline": "2026-12-30 (마감 시각 미표기 · 당첨 발표 2026-12-31 개별 연락)",
-   "prize": "청주 공예문화상품 3종(청주 수호 오브제 세트·자개 텀블러·트윌리 스카프) 중 1종 랜덤 (30명 추첨 · 수령 후 사용후기 회신 조건)",
-   "login_required": false,
-   "source_url": "https://docs.google.com/forms/d/e/1FAIpQLSf0iMz6HkmyyuxsP_-3vtHQ33oS2_r4i9-7YqkoAml_Hrj6mQ/viewform",
-   "updated_at": "2026-12-30T10:30:00+09:00"
-  },
   {
    "title": "2026년도 한국철도 베스트 서비스 국민투표",
    "organizer": "한국철도공사(코레일)",
@@ -157,6 +130,15 @@
    "updated_at": "2026-12-29T10:40:00+09:00"
   },
   {
+   "title": "인천교통공사 — 2026년 Highlights Report 의견 조사 (스타벅스 모바일 교환권 1만원 상당 10명 추첨)",
+   "organizer": "인천교통공사 (공식 블로그 · 네이버폼 응답 · 당첨자 발표 2027-01-06)",
+   "deadline": "2027-01-03 23:30 KST (네이버폼 응답기간 2026-12-28 09:56~2027-01-03 23:30 · 공식 블로그 참여기간 2026-12-30~2027-01-03)",
+   "prize": "스타벅스 모바일 교환권 1만원 상당 10명 추첨 (시민 누구나 · 네이버폼 무로그인 9문항: 경영성과 평가·우수 성과 3개·기대 사업 3개·의견 서술·성명·연락처)",
+   "login_required": false,
+   "source_url": "https://blog.naver.com/iammetro/224536270734",
+   "updated_at": "2026-12-31T10:30:00+09:00"
+  },
+  {
    "title": "「일본여행 다이어리」 신규 에피소드 방영 기념 이벤트 (여행 취향 테스트)",
    "organizer": "채널J",
    "deadline": "2027-01-03 23:59 KST",
@@ -209,6 +191,15 @@
    "login_required": false,
    "source_url": "https://modu.go.kr/front/qustnrNew/qustnrNewFrontView.do?qustnr_id=4ecb760a98f54879b5995bc8669ee0cb",
    "updated_at": "2026-12-30T20:25:00+09:00"
+  },
+  {
+   "title": "수달코리아 — 신제품 '멀티 스프레이' 출시 기념 퀴즈 이벤트 (스타벅스 5만원 3명·3만원 5명·멀티 스프레이 100명)",
+   "organizer": "수달코리아 (네이버폼 무로그인)",
+   "deadline": "2027-01-08 23:30 KST (폼 표기 2026-12-24 12:00~2027-01-08 23:30)",
+   "prize": "스타벅스 모바일 상품권 5만원 3명 · 3만원 5명 · 멀티 스프레이 100명 (합계 108명 추첨 · 네이버폼 무로그인 6문항)",
+   "login_required": false,
+   "source_url": "https://form.naver.com/response/APdqZKtiNhC",
+   "updated_at": "2026-12-31T10:30:00+09:00"
   },
   {
    "title": "맥스봉 탐구생활 — 2027년 맥스봉에게 새해 덕담 한마디 (네이버페이 포인트 쿠폰 3,000원, 참여자 전원)",
@@ -265,6 +256,15 @@
    "updated_at": "2026-12-30T20:25:00+09:00"
   },
   {
+   "title": "펀키스(FUNKEYS) — '펀키스 타자왕 챌린지' 참여 이벤트 (네이버페이 5,000원 쿠폰 10명 등 12명)",
+   "organizer": "펀키스 (브라보텍 키보드 브랜드 · 당첨자 발표 2027-01-12)",
+   "deadline": "2027-01-11 (이벤트 기간 2026-12-28~2027-01-11 · 마감 시각 미표기)",
+   "prize": "네이버페이 5,000원 쿠폰 10명 · 펀키스 타건샵 오프라인 상품권 5만원 1명 · 선택한 키보드 1명 (웹 타자 게임 60초 플레이 후 결과 화면에서 참여 정보 입력, 로그인 불필요)",
+   "login_required": false,
+   "source_url": "https://funkeys.co.kr/bbs/board.php?bo_table=notice&wr_id=2854",
+   "updated_at": "2026-12-31T10:30:00+09:00"
+  },
+  {
    "title": "「용산구소식」 vol.603 다른 그림 찾기 (용산구민 모여라)",
    "organizer": "서울특별시 용산구",
    "deadline": "2027-01-12 23:59 KST",
@@ -283,6 +283,15 @@
    "updated_at": "2026-12-29T10:40:00+09:00"
   },
   {
+   "title": "브라보 마이 라이프 — 요즘말 능력고사 1탄, 나는 몇 점? (커피 쿠폰 추첨)",
+   "organizer": "브라보 마이 라이프 (이투데이피엔씨)",
+   "deadline": "2027-01-15 (폼 안내 기간 2027-01-15까지 · 시각 미표기 · 당첨자 이벤트 종료 후 개별 연락)",
+   "prize": "응모자 중 추첨 커피 쿠폰 (인원 미표기 · 구글폼 무로그인 15문항 · 약 4분)",
+   "login_required": false,
+   "source_url": "https://docs.google.com/forms/d/e/1FAIpQLSdiSTxQnnhkIXU3uq_OpbLplxnTb5DFetv1thHoOKIOplbnXQ/viewform",
+   "updated_at": "2026-12-31T10:30:00+09:00"
+  },
+  {
    "title": "웹진 「월간 내일」 2027년 1월호(VOL.620) 독자 퀴즈",
    "organizer": "고용노동부",
    "deadline": "2027-01-20 (마감 시각 미표기)",
@@ -299,6 +308,15 @@
    "login_required": false,
    "source_url": "https://docs.google.com/forms/d/e/1FAIpQLSeJf6cnHxVzIXAJj10R5lAGAUA3t74L9h_ZP9CcBdfAinf70Q/viewform",
    "updated_at": "2026-12-30T20:25:00+09:00"
+  },
+  {
+   "title": "대전광역시 중구 — 2026년 중구소식지 만족도 설문조사 (중구통 포인트 5,000원 추첨)",
+   "organizer": "대전광역시 중구 기획홍보과 (공지 2026-12-27 · 문의 042-606-6164)",
+   "deadline": "2027-01-22 (공식 공지·행사 안내 기준 · 시각 미표기)",
+   "prize": "대전 중구 지역화폐 '중구통 포인트' 5,000원 추첨 (인원 미표기 · 구글폼 무로그인, 마지막 선택 입력에서 '설문 이벤트 응모' 체크)",
+   "login_required": false,
+   "source_url": "https://docs.google.com/forms/d/e/1FAIpQLSeZ4TJBXgXbmovKL2hotrlXYm2aulNE0HCLENkET9Zf6fP2hQ/viewform",
+   "updated_at": "2026-12-31T10:30:00+09:00"
   },
   {
    "title": "한국방송통신전파진흥원(KCA) — 《미디어 이슈&트렌드》 77호 독자 퀴즈 이벤트",
