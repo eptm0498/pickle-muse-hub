@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2027-01-01T01:41:01Z",
-  "checked_at": "2027-01-01T01:41:01Z",
+  "updated_at": "2027-01-01T06:54:44Z",
+  "checked_at": "2027-01-01T06:54:44Z",
   "ttl_hours": 24,
   "expires_rule": "expires_at = created_at + 24h (UTC). 수정·재개·재검증으로 만료를 연장하지 않습니다.",
   "source_type": "community",
@@ -14,24 +14,6 @@
   "filter_hint": "items.filter(x => Date.parse(x.expires_at) > Date.now())",
   "items": [
     {
-      "id": "community-1",
-      "service": "muse",
-      "label": "커뮤니티 뮤즈 코드",
-      "code": "JWVEM5",
-      "url": "https://muse.ai/join",
-      "created_at": "2026-12-31T03:16:54Z",
-      "expires_at": "2027-01-01T03:16:54Z",
-      "checked_at": "2027-01-01T01:41:01Z",
-      "verified_at": "2027-01-01T01:41:01Z",
-      "verification_method": "join_page_reachable",
-      "accepting": null,
-      "http_status": 200,
-      "status": "listed",
-      "source_type": "community",
-      "is_operator_pinned": false,
-      "ttl_hours": 24
-    },
-    {
       "id": "community-2",
       "service": "muse",
       "label": "커뮤니티 뮤즈 코드",
@@ -39,8 +21,8 @@
       "url": "https://muse.ai/join",
       "created_at": "2026-12-31T15:52:41Z",
       "expires_at": "2027-01-01T15:52:41Z",
-      "checked_at": "2027-01-01T01:41:01Z",
-      "verified_at": "2027-01-01T01:41:01Z",
+      "checked_at": "2027-01-01T06:54:44Z",
+      "verified_at": "2027-01-01T06:54:44Z",
       "verification_method": "join_page_reachable",
       "accepting": null,
       "http_status": 200,
@@ -57,8 +39,8 @@
       "url": "https://muse.ai/join",
       "created_at": "2026-12-31T16:30:09Z",
       "expires_at": "2027-01-01T16:30:09Z",
-      "checked_at": "2027-01-01T01:41:01Z",
-      "verified_at": "2027-01-01T01:41:01Z",
+      "checked_at": "2027-01-01T06:54:44Z",
+      "verified_at": "2027-01-01T06:54:44Z",
       "verification_method": "join_page_reachable",
       "accepting": null,
       "http_status": 200,
@@ -66,16 +48,45 @@
       "source_type": "community",
       "is_operator_pinned": false,
       "ttl_hours": 24
+    },
+    {
+      "id": "community-5",
+      "service": "pickle",
+      "label": "커뮤니티 피클 코드",
+      "code": "JF873RQY24L7",
+      "url": "https://pickle.com/i/JF873RQY24L7",
+      "created_at": "2027-01-01T05:10:32Z",
+      "expires_at": "2027-01-02T05:10:32Z",
+      "checked_at": "2027-01-01T06:54:44Z",
+      "verified_at": "2027-01-01T06:54:44Z",
+      "verification_method": "invite_page_accepting",
+      "accepting": true,
+      "http_status": 200,
+      "status": "open",
+      "source_type": "community",
+      "is_operator_pinned": false,
+      "ttl_hours": 24
+    },
+    {
+      "id": "community-6",
+      "service": "pickle",
+      "label": "커뮤니티 피클 코드",
+      "code": "SDJJNVTZN76H",
+      "url": "https://pickle.com/i/SDJJNVTZN76H",
+      "created_at": "2027-01-01T06:15:17Z",
+      "expires_at": "2027-01-02T06:15:17Z",
+      "checked_at": "2027-01-01T06:54:44Z",
+      "verified_at": "2027-01-01T06:54:44Z",
+      "verification_method": "invite_page_accepting",
+      "accepting": true,
+      "http_status": 200,
+      "status": "open",
+      "source_type": "community",
+      "is_operator_pinned": false,
+      "ttl_hours": 24
     }
   ],
   "recent_checks": [
-    {
-      "checked_at": "2026-12-31T20:16:38Z",
-      "open": 0,
-      "page_ok": 0,
-      "unverified": 3,
-      "closed_excluded": 1
-    },
     {
       "checked_at": "2027-01-01T01:18:18Z",
       "open": 0,
@@ -89,19 +100,26 @@
       "page_ok": 0,
       "unverified": 3,
       "closed_excluded": 1
+    },
+    {
+      "checked_at": "2027-01-01T06:54:44Z",
+      "open": 2,
+      "page_ok": 0,
+      "unverified": 2,
+      "closed_excluded": 1
     }
   ],
   "stats": {
-    "issues_seen": 4,
+    "issues_seen": 6,
     "pr_excluded": 0,
     "closed_excluded": 1,
-    "expired_excluded": 0,
+    "expired_excluded": 1,
     "rejected_invalid": 0,
     "rejected_operator_duplicate": 0,
     "rejected_duplicate": 0,
     "rejected_account_limit": 0,
     "rejected_cap": 0,
-    "accepted": 3
+    "accepted": 4
   },
   "api_status": "ok"
 }
