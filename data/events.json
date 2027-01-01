@@ -1,116 +1,8 @@
 {
- "updated_at": "2026-12-31T20:30:00+09:00",
+ "updated_at": "2027-01-01T10:40:00+09:00",
  "timezone": "Asia/Seoul",
  "policy": "주최 기관의 공식 원문 링크 직행 · 제휴·추적·추천인 파라미터 0건 · 로그인 없이 참여 가능한 공개 항목만 수록",
  "events": [
-  {
-   "title": "2026 공공자전거 '광명이' 이용실태 및 시민 만족도 조사",
-   "organizer": "광명시",
-   "deadline": "2026-12-31 23:30 KST",
-   "prize": "모바일 커피 쿠폰 50명 추첨",
-   "login_required": false,
-   "source_url": "https://blog.naver.com/gmcityhall/224529213971",
-   "updated_at": "2026-12-27T20:15:00+09:00"
-  },
-  {
-   "title": "보라매병원 홈페이지 이용 만족도 조사",
-   "organizer": "서울특별시보라매병원",
-   "deadline": "2026-12-31 23:59 KST",
-   "prize": "스타벅스 기프트콘 5,000원 100명 추첨",
-   "login_required": false,
-   "source_url": "https://www.brmh.org/board_manage/view.do?no=7808&site=001&user_code=003007001",
-   "updated_at": "2026-12-27T02:35:00+09:00"
-  },
-  {
-   "title": "솔의 삶 — 2027 노션 다이어리 커스텀 이벤트 (맞춤 제작 2명 선정)",
-   "organizer": "솔의 삶 (한국 노션 크리에이터 유튜브 채널)",
-   "deadline": "2026-12-31 23:59 KST (선정 2명 · 발표 2027-01-04 오전)",
-   "prize": "맞춤 제작 커스텀 노션 다이어리 (핵심 기능 1가지·신규 DB 최대 3개 · 2명 선정)",
-   "login_required": false,
-   "source_url": "https://docs.google.com/forms/d/e/1FAIpQLScvAgzvh-E7CZKkAzM5Se9lkKIG7FDvhA4l7tHb8F9nk9JnJw/viewform",
-   "updated_at": "2026-12-28T20:20:00+09:00"
-  },
-  {
-   "title": "한국콘텐츠진흥원(KOCCA) — 글로벌 게임산업 트렌드 Vol.79 만족도 조사",
-   "organizer": "한국콘텐츠진흥원(KOCCA)",
-   "deadline": "2026-12-31 23:59 KST (경품 응모 기간 2026-11-02~12-31 · 1인 1회)",
-   "prize": "배달의민족 2만원권 (20명) · KOCCA LED 키캡 키링 (10명) 추첨",
-   "login_required": false,
-   "source_url": "https://www.kocca.kr/global/2026_9+10/survey.html",
-   "updated_at": "2026-12-29T20:25:00+09:00"
-  },
-  {
-   "title": "서울특별시교육청 — 「서울, 모두를 위한 기본교육」 다음 공익캠페인 참여 이벤트 3종 (퀴즈·짝꿍 맞추기·정책 선택)",
-   "organizer": "서울특별시교육청 (다음 공익캠페인)",
-   "deadline": "2026-12-31 23:59 KST (당첨자 발표 2027-01-08 11:00 캠페인 페이지)",
-   "prize": "3종 합산 495명 추첨 — BHC 후라이드콤보+콜라 1.25L 15명·메가MGC커피 달콤 한잔 세트 150명 / 뚜레쥬르 진한 가나슈 케이크 15명·이디야 HOT 아메리카노 150명 / 도미노피자 슈퍼디럭스 M 15명·투썸플레이스 아메리카노 R 150명",
-   "login_required": false,
-   "source_url": "https://campaign.daum-kg.net/edu4all/",
-   "updated_at": "2026-12-30T10:30:00+09:00"
-  },
-  {
-   "title": "통일플러스센터 2026년도 만족도 설문조사",
-   "organizer": "통일부 통일플러스센터",
-   "deadline": "2026-12-31 (마감 시각 미표기)",
-   "prize": "스타벅스 아메리카노 Tall 모바일 상품권 50명 추첨",
-   "login_required": false,
-   "source_url": "https://unipluscenter.go.kr/web/main/bbs/commu_notice/2238",
-   "updated_at": "2026-12-27T02:35:00+09:00"
-  },
-  {
-   "title": "2026년 에어코리아 고객만족도 조사",
-   "organizer": "한국환경공단 에어코리아",
-   "deadline": "2026-12-31 (마감 시각 미표기)",
-   "prize": "GS25 모바일 상품권 5,000원권 200명 추첨",
-   "login_required": false,
-   "source_url": "https://www.airkorea.or.kr/web/eventPopup",
-   "updated_at": "2026-12-27T02:35:00+09:00"
-  },
-  {
-   "title": "월간 [통상] 12월 퀴즈 EVENT (통상 12월호 Vol.175)",
-   "organizer": "산업통상부",
-   "deadline": "2026-12-31 (마감 시각 미표기)",
-   "prize": "커피 기프티콘 10명 추첨",
-   "login_required": false,
-   "source_url": "https://tongsangnews.kr/common/post/event.html",
-   "updated_at": "2026-12-27T02:35:00+09:00"
-  },
-  {
-   "title": "정식품 — 2026 Q4 웹진 「건강한 사람들의 건강한 이야기」 낱말 퀴즈 이벤트",
-   "organizer": "정식품 (정식품 웹진)",
-   "deadline": "2026-12-31 (마감 시각 미표기 · 이벤트 기간 2026-09-01~12-31)",
-   "prize": "1등 신세계 모바일 백화점 상품권 5만원권 1명 · 2등 넬보스코 남촌빵집 쿠키 3종 세트 2명 · 3등 GS25 모바일 상품권 5천원권 5명 (총 8명 추첨)",
-   "login_required": false,
-   "source_url": "https://www.vegemil.co.kr/webzine/Q4_2026/event/2",
-   "updated_at": "2026-12-28T10:25:00+09:00"
-  },
-  {
-   "title": "고양시덕양행신종합사회복지관 — 「행복웹진」 2026년 12월호 독자 이벤트 (독자 퀴즈 + 사연)",
-   "organizer": "고양시덕양행신종합사회복지관",
-   "deadline": "2026-12-31 (마감 시각 미표기)",
-   "prize": "모바일 상품권 10명 추첨",
-   "login_required": false,
-   "source_url": "https://sites.google.com/gdhwelfare.or.kr/26-12",
-   "updated_at": "2026-12-28T10:25:00+09:00"
-  },
-  {
-   "title": "한국교통안전공단 — 《TS 매거진》 겨울호(vol.89) 독자 후기 이벤트",
-   "organizer": "한국교통안전공단 (TS 매거진)",
-   "deadline": "2026-12-31 (마감 시각 미표기 · 당첨자 개별 이메일 안내)",
-   "prize": "커피 교환권 추첨 (인원 미표기 · 이메일 발송)",
-   "login_required": false,
-   "source_url": "http://tsmagazine.co.kr/page/vol89/21.html",
-   "updated_at": "2026-12-29T10:40:00+09:00"
-  },
-  {
-   "title": "재정경제부 — 양극화 완화 정책제안 공모 (설문·의견 제출)",
-   "organizer": "재정경제부 경제구조개혁국 경제구조분석과 (소통24)",
-   "deadline": "2027-01-01 00:00 KST (공고 2026-12-18~2027-01-01)",
-   "prize": "문화상품권 2만원 상당 (200명 추첨 · 1인 1회)",
-   "login_required": false,
-   "source_url": "https://modu.go.kr/front/qustnrNew/qustnrNewFrontView.do?menu_id=421&qustnr_id=1151d62f47f6435093f8bf4f2b5beff2",
-   "updated_at": "2026-12-29T10:40:00+09:00"
-  },
   {
    "title": "인천교통공사 — 2026년 Highlights Report 의견 조사 (스타벅스 모바일 교환권 1만원 상당 10명 추첨)",
    "organizer": "인천교통공사 (공식 블로그 · 네이버폼 응답 · 당첨자 발표 2027-01-06)",
@@ -137,6 +29,24 @@
    "login_required": false,
    "source_url": "http://klidwz.or.kr/webzine/vol152/sub_4_5.html",
    "updated_at": "2026-12-29T20:25:00+09:00"
+  },
+  {
+   "title": "피넛Pick — 2027 새해 이용 만족도 조사 (스타벅스 아메리카노 T 기프티콘 3명 추첨)",
+   "organizer": "피넛Pick (기간 2026-12-31~2027-01-03 23:59 · 당첨자 2027-01-04 문자 안내)",
+   "deadline": "2027-01-03 23:59 KST",
+   "prize": "스타벅스 아메리카노 T 기프티콘 3명 추첨 · 로그인 없이 약 10초 4문항(만족도·알게 된 경로·참여 방식·개선 의견) + 휴대전화 번호·개인정보 수집·이용 동의 · 휴대폰 번호당 1회 · SNS 조건 없음",
+   "login_required": false,
+   "source_url": "https://peanutpick.com/survey-2027/",
+   "updated_at": "2027-01-01T10:40:00+09:00"
+  },
+  {
+   "title": "매일노동뉴스 — 2026 노동법 OX퀴즈 왕중왕전 (모바일 상품권 1만원권 5명 추첨)",
+   "organizer": "매일노동뉴스 (응모 2026-12-28~2027-01-03 · 당첨자 2027-01-04 지면·홈페이지 발표)",
+   "deadline": "2027-01-03 (응모 기간 2026-12-28~2027-01-03 · 마감 시각 미표기)",
+   "prize": "모바일 상품권 1만원권 5명 추첨(만점자 중, 만점자 5명 미만 시 차순위 추가 추첨) · 만 14세 이상 누구나·1인 1회 · OX 8문항(2026-12-28 시행법 기준) 정답 + 이름·휴대전화 번호·개인정보 수집·이용 및 제3자 제공 동의(필수) · 자체 웹 퀴즈 폼 무로그인 · 마케팅 동의 없음",
+   "login_required": false,
+   "source_url": "https://slv.labortoday.co.kr/news/articleView.html?idxno=238438",
+   "updated_at": "2027-01-01T10:40:00+09:00"
   },
   {
    "title": "웹진 「무돌씨의 마르지 않는 샘」 2026년 만족도 조사 이벤트",
@@ -337,6 +247,15 @@
    "updated_at": "2026-12-31T20:30:00+09:00"
   },
   {
+   "title": "서울특별시의회 — 월간 <서울의회> 웹진 vol.291 가로세로 낱말퀴즈 (투썸 떠먹는 아박+아메리카노 10명 추첨)",
+   "organizer": "서울특별시의회 웹진 (응모 2026-12-31~2027-01-24 · 당첨자 <서울의회> 2027년 2월호 웹진 발표 · SMS/카카오톡 발송)",
+   "deadline": "2027-01-24 (공식 웹진 표기 2026-12-31~2027-01-24 · 마감 시각 미표기)",
+   "prize": "투썸플레이스 떠먹는 아박+아메리카노 10명 추첨 · 웹진 vol.291 읽고 가로 3·세로 3 낱말 정답 + 이름·휴대폰 번호·개인정보 수집·이용 동의(필수) · 페이지 내 자체 폼 무로그인 · SNS 조건 없음 · 중복 당첨 불가",
+   "login_required": false,
+   "source_url": "https://webzine.smc.seoul.kr/2027/01/event.html",
+   "updated_at": "2027-01-01T10:40:00+09:00"
+  },
+  {
    "title": "한국방송통신전파진흥원(KCA) — 《미디어 이슈&트렌드》 77호 독자 퀴즈 이벤트",
    "organizer": "한국방송통신전파진흥원(KCA)",
    "deadline": "2027-01-31 23:59 KST (발표 《미디어 이슈&트렌드》 78호 웹진)",
@@ -355,6 +274,15 @@
    "updated_at": "2026-12-29T20:25:00+09:00"
   },
   {
+   "title": "아이스크림 홈런 — 「오늘보다 더 멀리, 내일도 홈런!」 홈런송 가사 맞히기 이벤트 (총 330명 추첨)",
+   "organizer": "아이스크림에듀 아이스크림 홈런 (기간 2026-12-21~2027-01-31 · 당첨자 2027-02-11 발표)",
+   "deadline": "2027-01-31 (이벤트 기간 2026-12-21~2027-01-31 · 마감 시각 미표기)",
+   "prize": "신세계 상품권 5만원 5명·배달의민족 상품권 2만원 15명·치킨 10명·다이소 모바일 금액권 5천원 100명·홈런볼 200명 = 330명 추첨 · 만 14세 이상 누구나·1인 1회 · 자체 웹 댓글 폼 무로그인: 빈칸 두 글자(초성 ㅎ,ㄹ) 정답과 응원 댓글 + 이름·전화번호·만 14세 이상 확인·개인정보 수집·이용 동의",
+   "login_required": false,
+   "source_url": "https://www.home-learn.co.kr/event/evt26H2CfExpEdu.do",
+   "updated_at": "2027-01-01T10:40:00+09:00"
+  },
+  {
    "title": "기후에너지환경부 국립생물자원관 — 2026 생물지기 겨울호 이모지 퀴즈",
    "organizer": "기후에너지환경부 국립생물자원관",
    "deadline": "2027-02-26 23:59 KST (응모 기간 2026-12-15~2027-02-26 · 당첨자 발표 2027-03-15)",
@@ -371,6 +299,15 @@
    "login_required": false,
    "source_url": "https://webzine.eco-g.or.kr/index.do?command=view&contentId=52a0edbf7b0d31458afc521585810ba2042591da45d9171f48db002c73f11c41&wr_id=8592",
    "updated_at": "2026-12-28T20:20:00+09:00"
+  },
+  {
+   "title": "국립농업박물관 — 『농업박물관 소식』 2026년 겨울호 감상평 이벤트 (1만 원 상당 기프티콘 5명 추첨)",
+   "organizer": "국립농업박물관 (응모 ~2027-03-07 · 당첨자 2027-03-12 개별 통보)",
+   "deadline": "2027-03-07 (공식 블로그·폼 표기 '~2027년 3월 7일(일)' · 마감 시각 미표기)",
+   "prize": "10,000원 상당 기프티콘 5명 추첨 · 웹진 2026 겨울호(Vol.17) 읽고 별점·감상평 + 이름·연락처·개인정보 수집 동의 · 이메일·뉴스레터 구독은 선택(구독 시 당첨 확률 상승) · 구글폼 무로그인 · SNS 조건 없음 (웹진: https://www.namuk.or.kr/sites/kr/magazine/no.17/index.html)",
+   "login_required": false,
+   "source_url": "https://docs.google.com/forms/d/e/1FAIpQLSfk0hP-ZVF7sDYsBM-80Yruf5Q2FVF1V44bC19LchjkejDo3w/viewform",
+   "updated_at": "2027-01-01T10:40:00+09:00"
   }
  ]
 }
