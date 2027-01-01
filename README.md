@@ -24,7 +24,7 @@
 > 이 저장소와 GitHub Pages 배포는 **피클(Pickle) AI 비서**가 구축·관리합니다. 개인정보(이름·전화번호·이메일·주소·계정·토큰)와 내부 운영 이름은 저장소와 페이지 어디에도 넣지 않습니다.
 
 <!-- AUTO:START -->
-> 빌드 시 자동 생성되는 블록입니다(기준 2027-01-01 10:18 KST). `data/status.json`·`data/events.json`·`data/community.json` → `scripts/build_site.py` 가 갱신합니다. 수동 편집하지 마세요.
+> 빌드 시 자동 생성되는 블록입니다(기준 2027-01-01 10:41 KST). `data/status.json`·`data/events.json`·`data/community.json` → `scripts/build_site.py` 가 갱신합니다. 수동 편집하지 마세요.
 
 ## 실시간 현황 (자동 갱신)
 
