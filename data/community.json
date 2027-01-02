@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2027-01-02T10:52:05Z",
-  "checked_at": "2027-01-02T10:52:05Z",
+  "updated_at": "2027-01-02T11:04:34Z",
+  "checked_at": "2027-01-02T11:04:34Z",
   "ttl_hours": 24,
   "expires_rule": "expires_at = created_at + 24h (UTC). 수정·재개·재검증으로 만료를 연장하지 않습니다.",
   "source_type": "community",
@@ -21,8 +21,8 @@
       "url": "https://bird.naver.com/invite/BIRD-T4NUG3XJ",
       "created_at": "2027-01-01T12:03:48Z",
       "expires_at": "2027-01-02T12:03:48Z",
-      "checked_at": "2027-01-02T10:52:05Z",
-      "verified_at": "2027-01-02T10:52:05Z",
+      "checked_at": "2027-01-02T11:04:34Z",
+      "verified_at": "2027-01-02T11:04:34Z",
       "verification_method": "bird_invite_api_usable",
       "accepting": true,
       "http_status": 200,
@@ -39,8 +39,8 @@
       "url": "https://bird.naver.com/invite/BIRD-AGCASXV5",
       "created_at": "2027-01-02T00:34:29Z",
       "expires_at": "2027-01-03T00:34:29Z",
-      "checked_at": "2027-01-02T10:52:05Z",
-      "verified_at": "2027-01-02T10:52:05Z",
+      "checked_at": "2027-01-02T11:04:34Z",
+      "verified_at": "2027-01-02T11:04:34Z",
       "verification_method": "bird_invite_api_usable",
       "accepting": true,
       "http_status": 200,
@@ -57,8 +57,8 @@
       "url": "https://pickle.com/i/X6HLN652VGZ2",
       "created_at": "2027-01-02T04:28:10Z",
       "expires_at": "2027-01-03T04:28:10Z",
-      "checked_at": "2027-01-02T10:52:05Z",
-      "verified_at": "2027-01-02T10:52:05Z",
+      "checked_at": "2027-01-02T11:04:34Z",
+      "verified_at": "2027-01-02T11:04:34Z",
       "verification_method": "invite_page_accepting",
       "accepting": true,
       "http_status": 200,
@@ -70,13 +70,6 @@
   ],
   "recent_checks": [
     {
-      "checked_at": "2027-01-02T03:42:44Z",
-      "open": 4,
-      "page_ok": 0,
-      "unverified": 0,
-      "closed_excluded": 0
-    },
-    {
       "checked_at": "2027-01-02T06:14:47Z",
       "open": 4,
       "page_ok": 0,
@@ -85,6 +78,13 @@
     },
     {
       "checked_at": "2027-01-02T10:52:05Z",
+      "open": 3,
+      "page_ok": 0,
+      "unverified": 0,
+      "closed_excluded": 0
+    },
+    {
+      "checked_at": "2027-01-02T11:04:34Z",
       "open": 3,
       "page_ok": 0,
       "unverified": 0,
